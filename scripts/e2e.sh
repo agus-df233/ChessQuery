@@ -8,5 +8,5 @@ start_stack
 
 echo "== Playwright"
 cd "$ROOT/apps/web"
-npx playwright install chromium >/dev/null
+npx playwright install chromium webkit >/dev/null   # webkit: el proyecto «iphone» (Safari)
 npx playwright test "$@"

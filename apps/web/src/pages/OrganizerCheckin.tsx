@@ -1,12 +1,14 @@
-import { FormEvent, useCallback, useState } from 'react';
+import { FormEvent, Suspense, lazy, useCallback, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { Badge, Button, Card, ErrorAlert, Skeleton } from '@chessquery/ui-lib';
 import { publicTournamentsApi, tournamentsApi } from '../api/tournaments';
 import type { CheckinResult, RegistrationView } from '../api/tournamentTypes';
 import { StatusMessage } from '../components/StatusMessage';
-import { QrScanner } from '../components/tournament/QrScanner';
 import { registrationsKey, useRegistrationAction } from '../components/tournament/RegistrationsCard';
+
+// El lector de QR (zxing) pesa más que el resto de la app junta: solo se baja al abrir la acreditación
+const QrScanner = lazy(() => import('../components/tournament/QrScanner').then((m) => ({ default: m.QrScanner })));
 
 /** Lo que dice la pantalla tras leer un QR (también para lectores de pantalla). */
 const resultMessage = (r: CheckinResult) =>
@@ -41,7 +43,7 @@ export const OrganizerCheckin = () => {
       <p role="status" aria-live="polite"><strong>{done} de {confirmed.length}</strong> jugadores acreditados.
         {last && <> Último: <strong>{resultMessage(last)}</strong>.</>}</p>
       <Card header="Leer el QR del jugador">
-        <QrScanner onCode={onCode} />
+        <Suspense fallback={<Skeleton height={200} />}><QrScanner onCode={onCode} /></Suspense>
         <form className="cq-actions" onSubmit={submit} style={{ marginTop: 8 }}>
           <label>Código de acreditación
             <input value={code} onChange={(e) => setCode(e.target.value)} autoComplete="off" />

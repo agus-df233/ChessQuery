@@ -8,8 +8,8 @@ contra el stack local**; contra la nube, como mucho una revisión pasiva. Ningun
 Lichess ni Chess.com reales: se usan dobles con el mismo contrato.
 
 ```bash
-make test         # Java (mvn clean verify + JaCoCo ≥ 90 % por módulo) + ETL (pytest ≥ 90 %) + web (vitest + axe)
-make e2e          # Playwright: 10 recorridos (incluida la suite de seguridad) contra el stack local completo
+make test         # Java (JaCoCo ≥ 90 % por módulo) + ETL (pytest ≥ 90 %) + web (vitest + axe + presupuesto del bundle)
+make e2e          # Playwright: recorridos, seguridad, galería, visual, teclado; escritorio + iPhone + Pixel
 make complexity   # CCN ≤ 10 por función (lizard)
 make tf-check     # terraform fmt + validate
 ```
@@ -35,7 +35,33 @@ make tf-check     # terraform fmt + validate
 | 2 · Organizador | `organizador.spec.ts`, `torneo-completo.spec.ts`, `roster-invitacion.spec.ts` | CSV con filas inválidas y duplicadas; cupo lleno y lista de espera; aprobación; acreditación repetida; no presentados; retiro a mitad de torneo; invitación usada una vez |
 | 3 · Sala en vivo | `sala-apoderado.spec.ts` | dos dispositivos (monitor y celular); se actualiza sin recargar |
 | 4 · Clase | `sala.spec.ts` | cupo de la sala; espectadores; cambiar la cantidad de tableros con partidas en curso |
-| Todas las vistas | `vistas.spec.ts` | axe WCAG 2 A/AA y sin scroll horizontal en 375 px |
+| Todas las vistas | `vistas.spec.ts`, `galeria.spec.ts` | axe WCAG 2 A/AA y sin scroll horizontal en 375 px; la galería (31 vistas en 375, 768 y 1280 px) falla con controles cortados, objetivos táctiles < 24 px o títulos pegados al borde |
+
+**Calidad del front** (acompaña el trabajo de diseño; ninguna es una herramienta nueva):
+
+| Qué | Archivo | Qué hace fallar |
+|---|---|---|
+| Regresión visual | `visual.spec.ts` + `visual.spec.ts-snapshots/` | una captura distinta (> 1 % de píxeles) de la portada, el torneo público (375 y 1280 px) y el monitor (1920 px), con datos fijos y reloj congelado. Un cambio intencional se acepta con `--update-snapshots` y el diff va en el PR |
+| Celulares emulados | proyectos `iphone` (WebKit) y `pixel` en `playwright.config.ts` | los recorridos de jugador, desafío abierto, sala en vivo y torneo completo, también en Safari de iPhone y Chrome de Android |
+| Solo teclado | `teclado.spec.ts` | «Saltar al contenido», foco atrapado y devuelto en un diálogo, desafío y carga de un resultado sin mouse |
+| Preferencias del sistema | `preferencias.spec.ts` | una animación de más de 10 ms con «reducir movimiento»; axe con colores forzados (alto contraste de Windows) |
+| Gráficos | `apps/web/src/charts.a11y.spec.tsx` | 0, 1 y muchos puntos sin `NaN`, resumen en texto y axe; pauta para el kit de gráficos |
+| Presupuesto del bundle | `apps/web/scripts/bundle-budget.mjs` (`npm run budget -w web`, en el CI y en `make test`) | JS + CSS inicial sobre 161 KB gzip (base del 10-10-2026: 146 KB + 10 %) |
+
+**Hallazgos al correr estas pruebas en serie (10-10-2026, corregidos, cada uno con su prueba de regresión):**
+
+- **El rival podía no recibir el mate por WebSocket** (`jugador.spec.ts`, ~1 de cada 4 corridas). Al terminar la
+  partida, el ganador cierra su socket y su conexión se borra. Si eso coincidía con el envío del estado final,
+  `deleteById` lanzaba `StaleObjectStateException` y cortaba el envío a las demás conexiones. Ahora se usa
+  `WsConnectionRepository.deleteIfPresent`, un delete que no falla si la fila ya no está
+  (`LiveApiGatewayIntegrationTest.unaConexionBorradaEnParaleloNoDejaSinMensajeAlRival`).
+- **El organizador podía no ver un resultado recién cargado durante 25 s** (`organizador.spec.ts`). El long poll del
+  torneo leía dos veces en la misma sesión de Hibernate. Si el resultado se guardaba entre ambas, la segunda lectura
+  devolvía la versión nueva con las mesas viejas de la caché. Ahora se vacía la sesión antes de releer
+  (`LiveTournamentIntegrationTest.unResultadoQueLlegaMientrasSeRegistraLaEsperaSaleEnLaRespuesta`).
+- **Una respuesta atrasada podía pisar un estado más nuevo** en la caché de la web: la de la jugada propia contra la
+  jugada del rival ya recibida por el socket. Ahora toda escritura de un estado con versión pasa por `newest`
+  (`lib/versioned.ts`, con prueba).
 
 **Contrato de la API:**
 

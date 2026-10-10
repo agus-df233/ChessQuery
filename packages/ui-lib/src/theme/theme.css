@@ -150,6 +150,17 @@ a:hover { color: var(--accent-hi); }
   outline: none;
 }
 
+/* Colores forzados (alto contraste de Windows): texto, enlaces, botones y campos usan los colores de sistema del
+   modo, no los del tema oscuro (si no, el texto claro queda sobre el fondo claro que impone el sistema). !important: este modo manda
+   sobre cualquier regla del tema o de la app. */
+@media (forced-colors: active) {
+  body, body * { color: CanvasText !important; }
+  a, a * { color: LinkText !important; }
+  .btn, .btn *, button, button * { color: ButtonText !important; }
+  .btn, button { border: 1px solid ButtonText; }
+  input, select, textarea { color: FieldText !important; background-color: Field !important; border-color: FieldText !important; }
+}
+
 /* «Saltar al contenido»: invisible hasta recibir el foco con el teclado */
 .skip-link {
   position: absolute;

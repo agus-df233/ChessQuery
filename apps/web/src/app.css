@@ -9,13 +9,15 @@
 /* Controles de formulario: mismo estilo dentro y fuera de .cq-form (resultados de mesa, filtros, asignación de tableros) y
    alto táctil de 40 px. En el celular, fuente de 16 px: con menos, iOS hace zoom al enfocar. */
 .cq-form input, .cq-form select, .cq-form textarea, .cq-input,
-.main select, .cq-public select, .cq-public input:not([type='checkbox']):not([type='radio']) {
+.main select, .cq-public select,
+.main input:not([type='checkbox']):not([type='radio']):not([type='file']),
+.cq-public input:not([type='checkbox']):not([type='radio']) {
   background: var(--bg-elevated, #1a1b18); color: var(--text); border: 1px solid var(--border);
   border-radius: 8px; padding: 8px 10px; font: inherit; min-height: 40px;
 }
 .main select:focus-visible, .cq-public select:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 @media (max-width: 640px) {
-  .cq-form input, .cq-form select, .cq-form textarea, .cq-input, .main select, .cq-public select, .cq-public input { font-size: 16px; }
+  .cq-form input, .cq-form select, .cq-form textarea, .cq-input, .main select, .main input, .cq-public select, .cq-public input { font-size: 16px; }
   .table-stack select { width: 100%; }
 }
 /* Coronación: cuatro piezas como botones */

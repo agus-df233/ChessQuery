@@ -96,6 +96,7 @@ test-etl: etl/.venv
 
 test-web:
 	npm run test -w web
+	npm run build -w web && npm run budget -w web
 
 # Levanta todo lo necesario (infra, servicios, receptor SNS del ETL, Federación falsa, web), corre Playwright y apaga.
 e2e:

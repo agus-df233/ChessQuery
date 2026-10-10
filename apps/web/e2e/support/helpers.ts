@@ -1,4 +1,4 @@
-import { expect, type Browser, type Page } from '@playwright/test';
+import { expect, type Browser, type BrowserContextOptions, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
 /** Sufijo único por corrida: permite repetir el E2E sin limpiar la base de datos. */
@@ -14,8 +14,8 @@ export const persona = (firstName: string): Persona => ({
  * Login por la portada con el IdP simulado (hace de Entra): "Entrar con mi correo" → formulario del IdP con el
  * sujeto y los claims que Entra entregaría (email, given_name, family_name).
  */
-export async function login(browser: Browser, who: Persona): Promise<Page> {
-  const context = await browser.newContext();
+export async function login(browser: Browser, who: Persona, options: BrowserContextOptions = {}): Promise<Page> {
+  const context = await browser.newContext(options);
   const page = await context.newPage();
   await page.goto('/');
   await page.getByRole('button', { name: 'Entrar con mi correo' }).click();

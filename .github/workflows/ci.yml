@@ -60,6 +60,8 @@ jobs:
         run: npm run test -w web
       - name: Typecheck + build de producción
         run: npm run build -w web
+      - name: Presupuesto del bundle inicial (gzip)
+        run: npm run budget -w web
 
   # Trivy (ADR-0002, enmienda 2026-09-29): dependencias con vulnerabilidades conocidas y configuración de Terraform.
   # La acción se fija a un commit exacto, no a una etiqueta: las etiquetas se pueden reescribir (así pasó con esta

@@ -10,8 +10,8 @@ import { type Actor, actor, json, ok, tournamentBody } from './support/api';
  *   - controles cortados por el borde (fuera de un contenedor con scroll propio),
  *   - objetivos táctiles de menos de 24 px (WCAG 2.5.8),
  *   - títulos pegados al borde.
- * Las fallas de axe y el scroll horizontal son blandas (expect.soft): la corrida termina y deja el informe completo en
- * e2e/capturas/galeria/hallazgos.json, que alimenta docs/verificacion/auditoria-ux.md.
+ * Todo es obligatorio (expect.soft: la corrida termina igual y deja el informe completo en
+ * e2e/capturas/galeria/hallazgos.json, que alimenta docs/verificacion/auditoria-ux.md, pero la prueba falla).
  */
 const WIDTHS = [375, 768, 1280] as const;
 const OUT = 'e2e/capturas/galeria';
@@ -30,8 +30,9 @@ const measure = (page: Page) => page.evaluate(() => {
     }
     return false;
   };
+  // Visibles en pantalla; los ocultos a propósito (1 px, como el input real de FileInput) no cuentan
   const visible = [...document.querySelectorAll('a[href],button,input,select,textarea,[role="button"]')]
-    .filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.right > 0 && r.left < vw; });
+    .filter((e) => { const r = e.getBoundingClientRect(); return r.width > 1 && r.height > 1 && r.right > 0 && r.left < vw; });
   const cut = visible.filter((e) => { const r = e.getBoundingClientRect(); return (r.right > vw + 1 || r.left < -1) && !insideScroller(e); });
   const small = visible.filter((e) => {
     const r = e.getBoundingClientRect();
@@ -59,6 +60,8 @@ async function audit(page: Page, view: View) {
     findings.push({ vista: view.name, rol: view.who, ancho: width, ...m });
     expect.soft(m.overflow, `${view.name} @${width}: scroll horizontal`).toBeLessThanOrEqual(1);
     expect.soft(m.cut, `${view.name} @${width}: controles cortados`).toEqual([]);
+    expect.soft(m.small, `${view.name} @${width}: objetivos táctiles de menos de 24 px`).toEqual([]);
+    expect.soft(m.tight, `${view.name} @${width}: títulos pegados al borde`).toEqual([]);
   }
   await page.setViewportSize({ width: 1280, height: 900 });
   await expectAccessibleSoft(page, view.name);
