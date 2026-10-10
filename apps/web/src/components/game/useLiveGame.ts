@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { gamesApi } from '../../api/games';
 import type { GameView } from '../../api/gameTypes';
 import { tokenStore } from '../../auth/tokenStore';
+import { newest } from '../../lib/versioned';
 
 const RETRY_AFTER_ERROR_MS = 3_000;
 const PING_EVERY_MS = 5 * 60_000; // API Gateway corta las conexiones con 10 min sin tráfico
@@ -76,7 +77,7 @@ export const useLiveGame = (id: number) => {
   const live = !!game.data && (game.data.status === 'PENDING' || game.data.status === 'ACTIVE');
 
   const apply = useCallback((latest: GameView) => {
-    qc.setQueryData<GameView>(['game', id], (prev) => (prev && prev.version > latest.version ? prev : latest));
+    qc.setQueryData<GameView>(['game', id], newest(latest));
   }, [qc, id]);
 
   const wsUrl = import.meta.env.VITE_WS_URL as string | undefined;

@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { roomsApi } from '../../api/rooms';
 import type { RoomView } from '../../api/roomTypes';
 import { openLiveChannel } from '../game/useLiveGame';
+import { newest } from '../../lib/versioned';
 
 const RETRY_AFTER_ERROR_MS = 3_000;
 
@@ -22,7 +23,7 @@ export const useLiveRoom = (id: number) => {
   const live = room.data?.status === 'OPEN';
 
   const apply = useCallback((latest: RoomView) => {
-    qc.setQueryData<RoomView>(roomKey(id), (prev) => (prev && prev.version > latest.version ? prev : latest));
+    qc.setQueryData<RoomView>(roomKey(id), newest(latest));
   }, [qc, id]);
 
   const wsUrl = import.meta.env.VITE_WS_URL as string | undefined;

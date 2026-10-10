@@ -121,7 +121,7 @@ public class LiveConnections {
 
     @Transactional
     public void disconnect(String connectionId) {
-        if (connectionId != null && connections.existsById(connectionId)) connections.deleteById(connectionId);
+        if (connectionId != null) connections.deleteIfPresent(connectionId);
     }
 
     /** Envía el estado nuevo a todas las conexiones de la partida; borra las que ya no existen. */
@@ -137,7 +137,7 @@ public class LiveConnections {
         if (subscribers.isEmpty()) return;
         String payload = gameMessage(games.view(gameId));
         for (WsConnection c : subscribers) {
-            if (!sendSafely(c.getConnectionId(), payload)) connections.deleteById(c.getConnectionId());
+            if (!sendSafely(c.getConnectionId(), payload)) connections.deleteIfPresent(c.getConnectionId());
         }
     }
 
@@ -158,7 +158,7 @@ public class LiveConnections {
                 continue;
             }
             String payload = roomMessage(rooms.view(c.getPlayerId(), roomId));
-            if (!sendSafely(c.getConnectionId(), payload)) connections.deleteById(c.getConnectionId());
+            if (!sendSafely(c.getConnectionId(), payload)) connections.deleteIfPresent(c.getConnectionId());
         }
     }
 

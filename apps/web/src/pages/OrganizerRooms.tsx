@@ -10,6 +10,7 @@ import { EMPTY_ROOM, RoomForm } from '../components/room/RoomForm';
 import { RoomQr } from '../components/room/RoomQr';
 import { roomKey, useLiveRoom } from '../components/room/useLiveRoom';
 import { CATEGORY_LABEL } from '../lib/timeControl';
+import { newest } from '../lib/versioned';
 import { useConfirm } from '../components/useConfirm';
 
 export const RoomList = ({ items, base, empty }: { items?: RoomSummary[]; base: string; empty: string }) => {
@@ -95,7 +96,7 @@ export const OrganizerRoom = () => {
   const [editing, setEditing] = useState(false);
   const act = useMutation({
     mutationFn: (fn: () => Promise<RoomView>) => fn(),
-    onSuccess: (r) => { qc.setQueryData(roomKey(id), r); void qc.invalidateQueries({ queryKey: ['my-rooms'] }); setEditing(false); },
+    onSuccess: (r) => { qc.setQueryData<RoomView>(roomKey(id), newest(r)); void qc.invalidateQueries({ queryKey: ['my-rooms'] }); setEditing(false); },
   });
   const { ask, dialog } = useConfirm();
   const closeRoom = async () => {

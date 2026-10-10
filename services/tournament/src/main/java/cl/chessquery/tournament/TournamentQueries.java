@@ -11,6 +11,7 @@ import cl.chessquery.tournament.domain.Round;
 import cl.chessquery.tournament.domain.Status;
 import cl.chessquery.tournament.domain.Tournament;
 import cl.chessquery.tournament.standings.Standings;
+import jakarta.persistence.EntityManager;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -35,6 +36,7 @@ public class TournamentQueries {
     private final Repositories.FederationTournaments federation;
     private final TournamentLoader loader;
     private final TournamentLive notifier;
+    private final EntityManager entityManager;
 
     @Value("${chessquery.tournaments.long-poll-timeout:25s}")
     private Duration longPollTimeout;
@@ -108,7 +110,11 @@ public class TournamentQueries {
         notifier.await(id, onChange);
         result.onTimeout(() -> result.setResult(live(id)));
         result.onCompletion(() -> notifier.forget(id, onChange));
-        LiveView again = live(id); // por si cambió entre la primera lectura y el registro
+        // Por si cambió entre la primera lectura y el registro. Antes se vacía la sesión de Hibernate: si no, la versión
+        // (consulta escalar) sale nueva pero las mesas salen de la caché de la primera lectura, y el cliente, ya con la
+        // versión nueva, no vuelve a preguntar hasta el próximo cambio
+        entityManager.clear();
+        LiveView again = live(id);
         if (again.version() > afterVersion) result.setResult(again);
         return result;
     }

@@ -14,6 +14,9 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.http.MediaType;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.security.oauth2.jwt.BadJwtException;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
@@ -66,6 +69,7 @@ class LiveApiGatewayIntegrationTest {
     @Autowired ObjectMapper json;
     @Autowired WsConnectionRepository connections;
     @Autowired LiveConnections live;
+    @Autowired PlatformTransactionManager txManager;
 
     static final long ANA = 1, LUIS = 2, TERCERO = 3, PROFE = 9;
 
@@ -223,5 +227,31 @@ class LiveApiGatewayIntegrationTest {
         verify(channel).send(eq("rival"), argThat(m -> m.contains("\"type\":\"game\"")));
         assertThat(connections.findById("ganadora")).isEmpty();
         assertThat(connections.findById("rival")).isPresent();
+    }
+
+    /**
+     * Regresión (E2E del 10-10): mientras se envía el estado final, la ganadora cierra su socket y su conexión se borra
+     * en otra transacción. Borrarla de nuevo no debe lanzar (antes: StaleObjectStateException) ni dejar al rival sin
+     * el mate.
+     */
+    @Test
+    void unaConexionBorradaEnParaleloNoDejaSinMensajeAlRival() throws Exception {
+        long gameId = startGame();
+        for (String[] c : new String[][] {{"se-va", "token-1"}, {"se-queda", "token-2"}}) {
+            mvc.perform(gateway("connect", c[0]).header("X-Ws-Token", c[1])).andExpect(status().isOk());
+            mvc.perform(gateway("message", c[0]).content("{\"action\":\"subscribe\",\"gameId\":" + gameId + "}"))
+               .andExpect(status().isOk());
+        }
+        TransactionTemplate parallel = new TransactionTemplate(txManager);
+        parallel.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW); // otra transacción, como el disconnect
+        when(channel.send(eq("se-va"), anyString())).thenAnswer(inv -> {
+            parallel.executeWithoutResult(tx -> live.disconnect("se-va"));
+            return false;
+        });
+        clearInvocations(channel);
+        live.broadcast(gameId);
+        verify(channel).send(eq("se-queda"), argThat(m -> m.contains("\"type\":\"game\"")));
+        assertThat(connections.findById("se-va")).isEmpty();
+        assertThat(connections.findById("se-queda")).isPresent();
     }
 }

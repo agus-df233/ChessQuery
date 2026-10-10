@@ -10,13 +10,17 @@ import { PlayBoard } from '../components/game/PlayBoard';
 import { useLiveGame } from '../components/game/useLiveGame';
 import { ratingDelta, resultFor, timeControl } from '../components/game/labels';
 import { useConfirm } from '../components/useConfirm';
+import { newest } from '../lib/versioned';
 
-/** Acción sobre la partida: la respuesta del servidor reemplaza la caché (sin esperar al long poll). */
+/**
+ * Acción sobre la partida: la respuesta del servidor actualiza la caché sin esperar al socket ni al long poll, salvo
+ * que ya haya llegado un estado más nuevo (la respuesta de una jugada puede llegar después de la del rival).
+ */
 const useGameAction = (id: number) => {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (run: (id: number) => Promise<GameView>) => run(id),
-    onSuccess: (g) => { qc.setQueryData(['game', id], g); void qc.invalidateQueries({ queryKey: ['me'] }); },
+    onSuccess: (g) => { qc.setQueryData<GameView>(['game', id], newest(g)); void qc.invalidateQueries({ queryKey: ['me'] }); },
   });
 };
 

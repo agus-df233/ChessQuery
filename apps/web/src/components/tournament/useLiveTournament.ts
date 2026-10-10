@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { publicTournamentsApi } from '../../api/tournaments';
 import type { LiveView } from '../../api/tournamentTypes';
+import { newest } from '../../lib/versioned';
 
 const RETRY_AFTER_ERROR_MS = 3_000;
 
@@ -33,7 +34,7 @@ export const useLiveTournament = (id: number) => {
     const next = () => setRound((r) => r + 1);
     publicTournamentsApi.waitLive(id, version, controller.signal)
       .then((latest: LiveView) => {
-        qc.setQueryData<LiveView>(liveKey(id), (prev) => (prev && prev.version > latest.version ? prev : latest));
+        qc.setQueryData<LiveView>(liveKey(id), newest(latest));
         next();
       })
       .catch(() => { if (!controller.signal.aborted) retry = setTimeout(next, RETRY_AFTER_ERROR_MS); });

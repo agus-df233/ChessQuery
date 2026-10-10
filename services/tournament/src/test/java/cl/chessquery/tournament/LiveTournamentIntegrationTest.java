@@ -18,6 +18,7 @@ import org.springframework.http.MediaType;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.ResultActions;
@@ -27,12 +28,15 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
 import java.util.Collection;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyMap;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
@@ -58,6 +62,7 @@ class LiveTournamentIntegrationTest {
     @MockitoBean EventPublisher events;
     @MockitoBean UsersClient users;
     @MockitoBean PlayerIdentityResolver identity;
+    @MockitoSpyBean TournamentLive notifier;
 
     @Autowired MockMvc mvc;
     @Autowired ObjectMapper json;
@@ -134,5 +139,45 @@ class LiveTournamentIntegrationTest {
            .andExpect(jsonPath("$.rounds[0].boards[0].resultLabel").value("½-½"))
            .andExpect(jsonPath("$.standings.length()").value(2))
            .andExpect(jsonPath("$.version").value(beforeResult + 1));
+    }
+
+    /**
+     * Regresión (E2E del 10-10): un resultado que se guarda justo mientras el long poll se registra. La respuesta debe
+     * traer la mesa nueva junto con la versión nueva; antes, las dos lecturas del long poll compartían la sesión de
+     * Hibernate y la segunda devolvía la versión nueva con la mesa vieja, y el organizador esperaba 25 s sin verla.
+     */
+    @Test
+    void unResultadoQueLlegaMientrasSeRegistraLaEsperaSaleEnLaRespuesta() throws Exception {
+        String req = "{\"name\":\"Blitz del martes\",\"startDate\":\"2026-11-03\",\"format\":\"SWISS\",\"rounds\":1}";
+        long id = body(mvc.perform(as(post("/api/tournaments"), ORGANIZER).contentType(MediaType.APPLICATION_JSON).content(req))
+                .andExpect(status().isCreated())).at("/tournament/id").asLong();
+        for (long player : new long[] {21, 22}) {
+            mvc.perform(as(post("/api/tournaments/" + id + "/registrations"), ORGANIZER).contentType(MediaType.APPLICATION_JSON)
+                    .content("{\"playerId\":" + player + "}")).andExpect(status().isOk());
+        }
+        mvc.perform(as(post("/api/tournaments/" + id + "/rounds"), ORGANIZER)).andExpect(status().isCreated());
+        long before = version(id);
+
+        AtomicBoolean once = new AtomicBoolean();
+        doAnswer(inv -> {
+            if (once.compareAndSet(false, true)) { // el organizador guarda el resultado desde otro request, en paralelo
+                CompletableFuture.runAsync(() -> {
+                    try {
+                        mvc.perform(as(put("/api/tournaments/" + id + "/rounds/1/boards/1"), ORGANIZER)
+                                .contentType(MediaType.APPLICATION_JSON).content("{\"result\":\"DRAW\"}"))
+                           .andExpect(status().isOk());
+                    } catch (Exception e) {
+                        throw new IllegalStateException(e);
+                    }
+                }).join();
+            }
+            return inv.callRealMethod();
+        }).when(notifier).await(org.mockito.ArgumentMatchers.eq(id), any());
+
+        MvcResult waiting = mvc.perform(get("/api/public/tournaments/" + id + "/live").param("afterVersion", String.valueOf(before)))
+                .andReturn();
+        JsonNode woke = json.readTree(mvc.perform(asyncDispatch(waiting)).andReturn().getResponse().getContentAsString());
+        assertThat(woke.get("version").asLong()).isGreaterThan(before);
+        assertThat(woke.at("/rounds/0/boards/0/resultLabel").asText()).isEqualTo("½-½");
     }
 }
