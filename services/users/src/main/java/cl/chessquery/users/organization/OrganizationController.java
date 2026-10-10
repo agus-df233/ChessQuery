@@ -18,11 +18,13 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import io.swagger.v3.oas.annotations.tags.Tag;
 
 /**
  * Club del organizador y su roster. Crear el club es lo que convierte a un jugador en
  * organizador; el resto de rutas exigen serlo. Toda operación es sobre "mi" club.
  */
+@Tag(name = "Club", description = "Crear mi club, datos del club, roster, carga masiva e invitaciones")
 @RestController
 @RequestMapping("/api/organizations")
 @RequiredArgsConstructor

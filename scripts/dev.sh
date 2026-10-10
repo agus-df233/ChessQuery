@@ -22,6 +22,7 @@ cat <<'EOF'
    Otro jugador: otra ventana de incógnito con otro usuario (para desafiarse o inscribirse en un torneo).
    Ficha federativa de prueba: cualquier id que empiece con 7 (la Federación es falsa, datos ficticios).
    Logs: .logs/  ·  Correos: http://localhost:8025  ·  Ctrl+C para apagar todo.
+   API (Swagger): http://localhost:8081/swagger-ui.html · :8082 · :8083 — token para «Authorize»: make token
 EOF
 fi
 

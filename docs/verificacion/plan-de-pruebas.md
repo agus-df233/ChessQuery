@@ -47,6 +47,15 @@ make tf-check     # terraform fmt + validate
 - Vitest + Testing Library + **axe** en cada página. El asistente de bienvenida se revisa en cada paso.
 - Valores límite de los usernames (2 y 30 caracteres permitidos; 1 y 31, no) y del id federativo (hasta 10 dígitos).
 
+**Contrato de la API (OpenAPI):** `OpenApiContractTest`, una prueba por servicio. Verifica tres cosas:
+
+- toda operación de `/api/**` pide Bearer, salvo `/api/public/**`;
+- toda operación documenta los errores comunes;
+- `/internal/**` no se publica.
+
+Además compara el contrato con la instantánea versionada en `docs/api/`, así que un cambio de API no intencional
+hace fallar el CI. Las validaciones se prueban a mano en Swagger (`make dev` + `make token`).
+
 ## 3. Seguridad ofensiva (pentesting web, solo contra el stack local)
 
 **Suite `apps/web/e2e/seguridad.spec.ts`:** corre en cada `make e2e`. Detalle en `flujos-e2e.md`.

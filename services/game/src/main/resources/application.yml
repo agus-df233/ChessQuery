@@ -41,7 +41,7 @@ chessquery:
     origin-secret: ${ORIGIN_VERIFY:}
     roles-claim: roles
     # El handshake del WebSocket local no lleva Bearer: el token va en la query y lo valida LiveConnections
-    public-paths: /ws
+    public-paths: /ws,/v3/api-docs/**,/v3/api-docs,/swagger-ui/**,/swagger-ui.html  # /ws valida su token; la documentación solo existe en local
   games:
     # Un desafío sin respuesta vence a los 10 minutos; el barrido revisa relojes y desafíos cada segundo.
     challenge-ttl: 10m
@@ -56,6 +56,16 @@ chessquery:
 
 server:
   port: ${PORT:8083}
+
+# Contrato OpenAPI y Swagger UI (/swagger-ui.html): solo en local (make dev pone API_DOCS_ENABLED=true). En la nube
+# quedan apagados y el ALB tampoco enruta estas rutas.
+springdoc:
+  api-docs:
+    enabled: ${API_DOCS_ENABLED:false}
+  swagger-ui:
+    enabled: ${API_DOCS_ENABLED:false}
+    path: /swagger-ui.html
+  paths-to-exclude: /internal/**
 
 management:
   endpoints:

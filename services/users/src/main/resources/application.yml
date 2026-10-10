@@ -43,6 +43,7 @@ chessquery:
     # recalcular rut_hash y data_suppression (quedarían huérfanos). El default solo sirve en local.
     pepper: ${PRIVACY_PEPPER:dev-only-pepper-no-usar-en-cloud}
   auth:
+    public-paths: /v3/api-docs/**,/v3/api-docs,/swagger-ui/**,/swagger-ui.html  # la documentación de la API solo existe en local
     internal-token: ${INTERNAL_TOKEN:dev-internal-token}
     roles-claim: roles
   external-ratings:
@@ -51,6 +52,16 @@ chessquery:
 
 server:
   port: ${PORT:8081}
+
+# Contrato OpenAPI y Swagger UI (/swagger-ui.html): solo en local (make dev pone API_DOCS_ENABLED=true). En la nube
+# quedan apagados y el ALB tampoco enruta estas rutas.
+springdoc:
+  api-docs:
+    enabled: ${API_DOCS_ENABLED:false}
+  swagger-ui:
+    enabled: ${API_DOCS_ENABLED:false}
+    path: /swagger-ui.html
+  paths-to-exclude: /internal/**
 
 management:
   endpoints:

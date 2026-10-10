@@ -1,6 +1,7 @@
 """Deja el stack local listo para presentar ChessQuery: club, torneos, sala y cuentas de demostración.
 
 Uso: con ``make dev`` corriendo, ``make demo-seed``. Se puede repetir: busca lo que ya existe antes de crearlo.
+``make token`` (``--token <persona>``) imprime el token de una persona de la demo para Swagger o curl.
 Todo es ficticio (nombres inventados, correos @demo.chessquery.cl, sin RUT). Solo biblioteca estándar.
 
 Entra con el mismo IdP simulado que la web: el formulario de login del flujo ``authorization_code`` (sujeto + claims,
@@ -177,8 +178,18 @@ def main() -> None:
     print(f"  Bienvenida: entrar como {PEOPLE['jugadora']['sub']} → {BASE}/app")
 
 
+def print_token(who: str) -> None:
+    """`make token`: access token de una persona de la demo, para «Authorize» en Swagger o para curl."""
+    if who not in PEOPLE:
+        sys.exit(f"Persona desconocida: {who}. Opciones: {', '.join(PEOPLE)}")
+    print(login(PEOPLE[who]))
+
+
 if __name__ == "__main__":
     try:
-        main()
+        if len(sys.argv) == 3 and sys.argv[1] == "--token":
+            print_token(sys.argv[2])
+        else:
+            main()
     except urllib.error.URLError as e:
         sys.exit(f"No hay stack local en {BASE} o {IDP} ({e.reason}). Levántalo con `make dev`.")

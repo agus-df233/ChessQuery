@@ -11,8 +11,10 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import io.swagger.v3.oas.annotations.tags.Tag;
 
 /** Desafíos abiertos: un enlace (o QR) que acepta el primero que entre. */
+@Tag(name = "Desafío abierto", description = "Desafío por enlace o QR que acepta cualquiera con cuenta")
 @RestController
 @RequestMapping("/api/games/open")
 @RequiredArgsConstructor

@@ -18,8 +18,10 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import io.swagger.v3.oas.annotations.tags.Tag;
 
 /** API autenticada: el organizador dirige sus torneos; el jugador se inscribe y ve los suyos. */
+@Tag(name = "Torneos", description = "Crear y dirigir torneos: inscripción, acreditación, rondas, resultados, cierre y TRF")
 @RestController
 @RequestMapping("/api/tournaments")
 @RequiredArgsConstructor

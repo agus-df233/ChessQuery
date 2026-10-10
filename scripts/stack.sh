@@ -20,6 +20,7 @@ else
 fi
 export OIDC_ISSUER_URI OIDC_AUDIENCE
 export AWS_ENDPOINT_URL=http://localhost:4566 AWS_REGION=us-east-1 AWS_DEFAULT_REGION=us-east-1
+export API_DOCS_ENABLED=true   # Swagger UI y /v3/api-docs en cada servicio (en la nube quedan apagados)
 export AWS_ACCESS_KEY_ID=test AWS_SECRET_ACCESS_KEY=test
 
 stop_stack() {

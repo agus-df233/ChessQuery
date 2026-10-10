@@ -1,2 +1,3 @@
 cl.chessquery.common.api.ApiErrorAutoConfiguration
 cl.chessquery.common.events.ChessEventsAutoConfiguration
+cl.chessquery.common.api.OpenApiAutoConfiguration

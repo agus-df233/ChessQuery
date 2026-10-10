@@ -10,8 +10,10 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import io.swagger.v3.oas.annotations.tags.Tag;
 
 /** Amigos y solicitudes del jugador autenticado. */
+@Tag(name = "Amigos", description = "Solicitudes y lista de amigos")
 @RestController
 @RequestMapping("/api/friends")
 @RequiredArgsConstructor

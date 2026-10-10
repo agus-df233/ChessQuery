@@ -6,8 +6,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
+import io.swagger.v3.oas.annotations.tags.Tag;
 
 /** Catálogos de solo lectura para formularios (país, club federativo). Requieren sesión. */
+@Tag(name = "Catálogo", description = "Países y clubes federativos")
 @RestController
 @RequestMapping("/api/catalog")
 @RequiredArgsConstructor

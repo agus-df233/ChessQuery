@@ -9,8 +9,10 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.context.request.async.DeferredResult;
 
 import java.util.List;
+import io.swagger.v3.oas.annotations.tags.Tag;
 
 /** Vista pública (sin login, se comparte por QR): torneos, inscritos, rondas, tabla y calendario federativo. */
+@Tag(name = "Público · torneos", description = "Sin login: listado, detalle, sala en vivo, tabla y calendario federado")
 @RestController
 @RequestMapping("/api/public/tournaments")
 @RequiredArgsConstructor

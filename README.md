@@ -227,7 +227,8 @@ El ALB y el proxy de Vite enrutan por prefijo.
 | | `/api/public/games/**` | sin login: ver una partida y descargar su PGN |
 | `users` | `/internal/**` | solo servicio→servicio con `X-Internal-Token` (nunca expuesto por API Gateway) |
 
-Errores: `{ status, error, message, timestamp }`. Eventos entre servicios: [`docs/events.md`](./docs/events.md).
+Errores: `{ status, error, message, timestamp }`. Contrato OpenAPI por servicio y Swagger en local:
+[`docs/api/`](./docs/api). Eventos entre servicios: [`docs/events.md`](./docs/events.md).
 
 ## 🧰 Comandos
 
@@ -236,6 +237,7 @@ Errores: `{ status, error, message, timestamp }`. Eventos entre servicios: [`doc
 | `make dev` | la app completa en local (ver arriba) |
 | `make dev-idp` | lo mismo, con el login real con Google (Cognito del lab; [`docs/auth/cognito-google.md`](./docs/auth/cognito-google.md)) |
 | `make demo-seed` | con `make dev` corriendo: club, torneos, sala y cuentas para presentar |
+| `make token` | token para probar la API en Swagger (`:8081/swagger-ui.html`, `:8082`, `:8083`; [`docs/api/`](./docs/api)) |
 | `make test` | todas las pruebas: Java (`mvn clean verify`, cobertura ≥ 90 %), ETL (pytest) y web (Vitest + axe) |
 | `make e2e` | recorridos de jugador y organizador, sesión, seguridad y galería de vistas (Playwright) |
 | `make complexity` · `make tf-check` | complejidad ciclomática ≤ 10 por función · `terraform fmt` + `validate` |

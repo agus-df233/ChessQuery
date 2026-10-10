@@ -19,6 +19,18 @@
   </properties>
 
   <dependencies>
+    <!-- Utilidades de prueba compartidas (contrato OpenAPI) -->
+    <dependency>
+      <groupId>cl.chessquery</groupId>
+      <artifactId>chessquery-common</artifactId>
+      <type>test-jar</type>
+      <scope>test</scope>
+    </dependency>
+    <!-- Contrato OpenAPI y Swagger UI: solo se encienden en local (API_DOCS_ENABLED) -->
+    <dependency>
+      <groupId>org.springdoc</groupId>
+      <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+    </dependency>
     <dependency>
       <groupId>cl.chessquery</groupId>
       <artifactId>chessquery-common</artifactId>

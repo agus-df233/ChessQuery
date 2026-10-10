@@ -10,12 +10,14 @@ import org.springframework.web.bind.annotation.*;
 
 import java.time.Duration;
 import java.util.List;
+import io.swagger.v3.oas.annotations.tags.Tag;
 
 /**
  * Vistas sin login bajo {@code /api/public/**} (permitAll en auth-starter): ranking nacional y
  * perfil público, pensadas para compartir por QR y cachear en CloudFront. Las mismas proyecciones
  * para terceros que con sesión: sin PII y con los menores abreviados.
  */
+@Tag(name = "Público · jugadores", description = "Sin login: ranking y perfil público (menores abreviados)")
 @RestController
 @RequestMapping("/api/public")
 @RequiredArgsConstructor

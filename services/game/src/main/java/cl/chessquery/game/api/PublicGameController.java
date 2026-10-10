@@ -10,8 +10,10 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.context.request.async.DeferredResult;
 
 import java.util.List;
+import io.swagger.v3.oas.annotations.tags.Tag;
 
 /** Espectadores sin login: partida en vivo (solo lectura), últimas terminadas y descarga del PGN. */
+@Tag(name = "Público · partidas", description = "Sin login: ver una partida y descargar su PGN")
 @RestController
 @RequestMapping("/api/public/games")
 @RequiredArgsConstructor

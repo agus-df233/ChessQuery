@@ -9,8 +9,10 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.context.request.async.DeferredResult;
+import io.swagger.v3.oas.annotations.tags.Tag;
 
 /** Salas de juego: el organizador las crea y administra; los jugadores entran con el código. */
+@Tag(name = "Salas de clase", description = "Crear sala, entrar con código, asignar tableros e iniciar partidas (sin ELO)")
 @RestController
 @RequestMapping("/api/rooms")
 @RequiredArgsConstructor

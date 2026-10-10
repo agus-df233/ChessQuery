@@ -33,6 +33,7 @@ chessquery:
       federation: ${TOURNAMENT_FEDERATION_QUEUE:tournament-federation}
       players: ${TOURNAMENT_PLAYERS_QUEUE:tournament-players}
   auth:
+    public-paths: /v3/api-docs/**,/v3/api-docs,/swagger-ui/**,/swagger-ui.html  # la documentación de la API solo existe en local
     # users resuelve sub → playerId y entrega nombres, ratings y el plan del club (/internal, con X-Internal-Token)
     users-url: ${USERS_URL:http://localhost:8081}
     internal-token: ${INTERNAL_TOKEN:dev-internal-token}
@@ -42,6 +43,16 @@ chessquery:
 
 server:
   port: ${PORT:8082}
+
+# Contrato OpenAPI y Swagger UI (/swagger-ui.html): solo en local (make dev pone API_DOCS_ENABLED=true). En la nube
+# quedan apagados y el ALB tampoco enruta estas rutas.
+springdoc:
+  api-docs:
+    enabled: ${API_DOCS_ENABLED:false}
+  swagger-ui:
+    enabled: ${API_DOCS_ENABLED:false}
+    path: /swagger-ui.html
+  paths-to-exclude: /internal/**
 
 management:
   endpoints:

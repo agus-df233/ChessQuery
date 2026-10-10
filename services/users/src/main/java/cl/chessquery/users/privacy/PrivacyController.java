@@ -12,8 +12,10 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import io.swagger.v3.oas.annotations.tags.Tag;
 
 /** Derechos del titular sobre sus datos. Siempre sobre "mí" (identidad del token). */
+@Tag(name = "Privacidad", description = "Exportar o borrar mis datos (Ley 21.719)")
 @RestController
 @RequestMapping("/api/users/me")
 @RequiredArgsConstructor

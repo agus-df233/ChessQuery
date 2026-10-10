@@ -5,6 +5,7 @@
 | `arquitectura/arquitectura-v3.md` (+ PDF) | **Empezar acá:** para las partes interesadas (problema, valor, guion de la demo), arquitectura en AWS, jugar y organizar, eventos, Terraform y ETL (`make arquitectura-docs`) |
 | `adr/0001-arquitectura-v3.md` · `adr/0002-despliegue-aws-bajo-costo.md` | Las decisiones y su porqué, con las enmiendas del Learner Lab (entrada, tiempo real, ETL, login con Cognito) |
 | `events.md` | Catálogo de eventos entre servicios: **fuente de verdad**, se edita antes de codificar |
+| `api/` | Contrato OpenAPI de cada servicio (verificado en el CI) y cómo probarlo en Swagger con `make token` |
 | `auth/cognito-google.md` | Login con Google: cliente OAuth, secreto en el llavero y prueba local con `make dev-idp` |
 | `etl/onboarding.md` · `etl/federacion.md` · `etl/nueva-fuente.md` · `etl/glosario.md` | El ETL: por dónde empezar, la Federación, cómo sumar una fuente y términos (PDF con `make etl-docs`) |
 | `verificacion/plan-de-pruebas.md` | Qué se prueba (caja blanca, caja negra, seguridad, integración, tiempos) y cómo |

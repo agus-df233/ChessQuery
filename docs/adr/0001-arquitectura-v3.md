@@ -45,3 +45,15 @@ servicios Java eran ya agnósticos del proveedor de identidad.
   de red; si el equipo crece, migrar a client credentials del propio IdP.
 - Costo de operar un tenant CIAM y credenciales OAuth de Google; a cambio desaparecen tres
   componentes propios y ~150 tests de plomería.
+
+## Enmienda — 10-10-2026: contrato OpenAPI por servicio (Swagger, solo en local)
+
+- Cada servicio publica su contrato OpenAPI (`/v3/api-docs`) y una Swagger UI (`/swagger-ui.html`) con springdoc
+  2.8.x, la línea compatible con Spring Boot 3.5.
+- La configuración común está en `libs/common` (`OpenApiAutoConfiguration`): Bearer del IdP en `/api/**` salvo
+  `/api/public/**`, y los errores comunes con `{ status, error, message, timestamp }`.
+- **Solo en local** (`API_DOCS_ENABLED`, que pone `make dev`). En la nube queda apagado y el ALB tampoco enruta esas
+  rutas; `make cloud-smoke` lo verifica. `/internal/**` nunca se publica.
+- **El contrato es un artefacto versionado:** `docs/api/<servicio>.openapi.json`. `OpenApiContractTest` compara cada
+  servicio con su instantánea, así que un cambio de API que no se haya querido hace fallar el CI. Un cambio
+  intencional se acepta regenerándola (`-Dopenapi.update=true`) en el mismo PR, donde el diff muestra qué cambió.

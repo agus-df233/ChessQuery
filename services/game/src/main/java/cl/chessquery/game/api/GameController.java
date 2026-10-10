@@ -10,8 +10,10 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.context.request.async.DeferredResult;
+import io.swagger.v3.oas.annotations.tags.Tag;
 
 /** Partidas del jugador autenticado: desafíos, jugadas, abandono y tablas. */
+@Tag(name = "Partidas", description = "Desafiar, aceptar, jugar, tablas y abandonar; long polling con afterVersion")
 @RestController
 @RequestMapping("/api/games")
 @RequiredArgsConstructor

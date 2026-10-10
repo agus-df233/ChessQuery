@@ -82,6 +82,8 @@ def check_closed_doors(rep: Report, base: str) -> None:
     rep.check("/api/users/me sin token → 401", r.status == 401, f"HTTP {r.status}")
     r = fetch(base + "/api/tournaments/mine")
     rep.check("/api/tournaments/mine sin token → 401", r.status == 401, f"HTTP {r.status}")
+    r = fetch(base + "/v3/api-docs")
+    rep.check("Swagger / OpenAPI no se publica en la nube", not is_json_from_service(r), f"HTTP {r.status}")
     r = fetch(base + "/internal/players/1")
     rep.check("/internal no se alcanza desde internet", not is_json_from_service(r), f"HTTP {r.status}")
     r = fetch(base + "/api/public/tournaments/999999999")

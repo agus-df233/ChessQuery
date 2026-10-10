@@ -16,11 +16,13 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Set;
+import io.swagger.v3.oas.annotations.tags.Tag;
 
 /**
  * API del jugador. Todo lo que es "mío" cuelga de {@code /me} y toma la identidad del token
  * ({@link CurrentUser}); nunca de un id en la URL o en el body.
  */
+@Tag(name = "Jugador", description = "Mi perfil, bienvenida, ratings, ficha federativa y cuentas de Lichess/Chess.com")
 @RestController
 @RequestMapping("/api/users")
 @RequiredArgsConstructor
