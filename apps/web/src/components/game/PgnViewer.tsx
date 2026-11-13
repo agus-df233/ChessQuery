@@ -31,6 +31,8 @@ export interface PgnViewerProps {
   size?: 'md' | 'lg';
   label?: string;
   orientation?: 'white' | 'black';
+  /** Lista de jugadas clicables (en la pantalla de la sala se omite: basta la jugada actual). */
+  showList?: boolean;
 }
 
 const useAutoplay = (count: number, ply: number, setPly: (p: number | ((p: number) => number)) => void, initial: boolean, loop: boolean) => {
@@ -74,10 +76,10 @@ const MoveButtons = ({ labels, ply, go }: { labels: string[]; ply: number; go: (
 const where = (ply: number, labels: string[]) =>
   (ply === 0 ? 'Posición inicial' : `Jugada ${ply} de ${labels.length}: ${labels[ply - 1].replace(/^\d+\.+\s/, '')}`);
 
-const DEFAULTS = { fen: INITIAL_FEN, startAtEnd: true, autoplay: false, loop: false, size: 'md', label: 'Partida', orientation: 'white' } as const;
+const DEFAULTS = { fen: INITIAL_FEN, startAtEnd: true, autoplay: false, loop: false, size: 'md', label: 'Partida', orientation: 'white', showList: true } as const;
 
 export const PgnViewer = (props: PgnViewerProps) => {
-  const { moves, fen, startAtEnd, autoplay, loop, size, label, orientation } = { ...DEFAULTS, ...props };
+  const { moves, fen, startAtEnd, autoplay, loop, size, label, orientation, showList } = { ...DEFAULTS, ...props };
   const [ply, setPly] = useState(startAtEnd && !autoplay ? moves.length : 0);
   const line = useMemo(() => playLine(fen, moves), [fen, moves]);
   const auto = useAutoplay(moves.length, ply, setPly, autoplay, loop);
@@ -92,7 +94,7 @@ export const PgnViewer = (props: PgnViewerProps) => {
       <div className="cq-viewer-side">
         <Controls ply={ply} count={moves.length} go={go} auto={auto} />
         <p className="cq-muted" aria-live="polite">{where(ply, labels)}</p>
-        {labels.length > 0 && <MoveButtons labels={labels} ply={ply} go={go} />}
+        {showList && labels.length > 0 && <MoveButtons labels={labels} ply={ply} go={go} />}
       </div>
     </div>
   );

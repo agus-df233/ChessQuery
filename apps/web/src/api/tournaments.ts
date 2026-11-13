@@ -1,10 +1,13 @@
 import { http } from './client';
 import type {
-  BulkRow, CheckinResult, FederationTournament, GameResult, LiveView, MyTournaments, RegistrationView, RoundView, StandingView,
-  TournamentDetail, TournamentRequest, TournamentStatus, TournamentView,
+  AnnotatedSummary, AnnotatedView, BulkRow, CheckinResult, DraftView, FederationTournament, GameResult, LiveView, MyTournaments,
+  OcrConfig, RegistrationView, RoundView, StandingView, TournamentDetail, TournamentRequest, TournamentStatus, TournamentView,
 } from './tournamentTypes';
 
 const base = (id: number) => `/api/tournaments/${id}`;
+const boardGame = (id: number, round: number, board: number) => `${base(id)}/rounds/${round}/boards/${board}/game`;
+/** La lectura de una planilla puede tardar (modelo de visión): hasta 2 minutos. */
+const SCORESHEET_TIMEOUT_MS = 120_000;
 
 /** API autenticada de torneos: el organizador los dirige; el jugador se inscribe. */
 export const tournamentsApi = {
@@ -36,6 +39,20 @@ export const tournamentsApi = {
   undoCheckin: (id: number, playerId: number) =>
     http.delete<RegistrationView>(`${base(id)}/registrations/${playerId}/checkin`).then((r) => r.data),
   myRegistration: (id: number) => http.get<RegistrationView>(`${base(id)}/my-registration`).then((r) => r.data),
+  // Partidas anotadas (organizador)
+  ocr: () => http.get<OcrConfig>('/api/tournaments/ocr').then((r) => r.data),
+  game: (id: number, round: number, board: number) => http.get<DraftView>(boardGame(id, round, board)).then((r) => r.data),
+  /** Sube la foto de la planilla: vuelve el borrador con las jugadas leídas y validadas. */
+  uploadScoresheet: (id: number, round: number, board: number, photo: Blob) => {
+    const form = new FormData();
+    form.append('photo', photo, 'planilla.jpg');
+    return http.post<DraftView>(`${boardGame(id, round, board)}/scoresheet`, form, { timeout: SCORESHEET_TIMEOUT_MS }).then((r) => r.data);
+  },
+  fixMove: (id: number, round: number, board: number, index: number, san: string) =>
+    http.put<DraftView>(`${boardGame(id, round, board)}/fix`, { index, san }).then((r) => r.data),
+  publishGame: (id: number, round: number, board: number, moves: string[]) =>
+    http.post<AnnotatedView>(`${boardGame(id, round, board)}/publish`, { moves }).then((r) => r.data),
+  deleteGame: (id: number, round: number, board: number) => http.delete(boardGame(id, round, board)).then(() => undefined),
 };
 
 /** Vista pública (sin login): se comparte por QR en la sala de juego. */
@@ -47,6 +64,9 @@ export const publicTournamentsApi = {
   standings: (id: number) => http.get<StandingView[]>(`/api/public/tournaments/${id}/standings`).then((r) => r.data),
   calendar: () => http.get<FederationTournament[]>('/api/public/tournaments/calendar').then((r) => r.data),
   live: (id: number) => http.get<LiveView>(`/api/public/tournaments/${id}/live`).then((r) => r.data),
+  games: (id: number) => http.get<AnnotatedSummary[]>(`/api/public/tournaments/${id}/games`).then((r) => r.data),
+  game: (id: number, round: number, board: number) =>
+    http.get<AnnotatedView>(`/api/public/tournaments/${id}/games/${round}/${board}`).then((r) => r.data),
   /** Long polling: vuelve apenas el torneo pasa de `version` (o a los 25 s con el estado actual). */
   waitLive: (id: number, version: number, signal?: AbortSignal) =>
     http.get<LiveView>(`/api/public/tournaments/${id}/live`, { params: { afterVersion: version }, timeout: 35_000, signal })

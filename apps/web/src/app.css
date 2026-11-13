@@ -246,3 +246,23 @@ div.cq-sq { cursor: default; }
 .cq-viewer:focus-visible { outline: 3px solid #1f6feb; outline-offset: 4px; border-radius: 6px; }
 .cq-viewer-side { display: grid; gap: 8px; align-content: start; }
 .cq-viewer-lg { grid-template-columns: minmax(0, auto) minmax(220px, 1fr); align-items: start; font-size: clamp(20px, 2.2vw, 32px); }
+
+/* Revisión de una planilla: cada media jugada con su estado en texto (y color de apoyo) */
+.cq-review { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
+.cq-review li { display: grid; gap: 2px; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--border-hi); }
+.cq-review-move { font-weight: 600; font-variant-numeric: tabular-nums; }
+.cq-review-state { font-size: 0.8em; color: var(--text-muted); }
+.cq-review-corrected, .cq-review-fixed { border-color: #c98a00; background: rgba(201, 138, 0, 0.12); }
+.cq-review-flagged { border: 2px solid #e05a5a; background: rgba(224, 90, 90, 0.14); }
+.cq-review-pending { opacity: 0.6; }
+.cq-flagged { border: 2px solid #e05a5a; border-radius: 10px; padding: 10px 12px; display: grid; gap: 8px; }
+.cq-flagged p { margin: 0; }
+.cq-board-extra { font-size: 0.85em; margin-top: 2px; }
+.cq-screen-game h2 { margin-bottom: 0; }
+.cq-screen-game-players { margin: 0 0 8px; font-size: var(--scr-text); font-weight: 600; }
+.cq-screen-game .cq-viewer-side p { font-size: var(--scr-text); color: var(--scr-fg); }
+/* El título de la partida ocupa una línea más: el tablero usa el alto que queda */
+.cq-screen-game .cq-board-lg .cq-board-grid, .cq-screen-game .cq-board-lg .cq-playboard { width: min(calc(100vh - 340px), 55vw); }
+.cq-screen-game .cq-board-lg .cq-sq { font-size: min(calc((100vh - 340px) / 11), 5vw); }
+.cq-screen-game .cq-viewer-lg { font-size: var(--scr-text); }
+.cq-screen-game .cq-viewer .btn { font-size: 14px; }

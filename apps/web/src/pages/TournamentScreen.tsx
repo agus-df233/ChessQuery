@@ -1,4 +1,4 @@
-import { type RefObject, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { type RefObject, Suspense, lazy, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { ErrorAlert, Skeleton } from '@chessquery/ui-lib';
 import type { GameResult, LiveView, RoundView } from '../api/tournamentTypes';
@@ -10,6 +10,9 @@ import {
 import { ScreenControls, useIdle, useScreenMode, useViewportHeight, useWakeLock } from '../components/screen/ScreenKit';
 
 export { panelsOf } from '../components/tournament/screen';
+
+// El visor trae chess.js: se carga solo si el torneo tiene una partida publicada
+const PgnViewer = lazy(() => import('../components/game/PgnViewer').then((m) => ({ default: m.PgnViewer })));
 
 const FRESH_MS = 8_000;
 
@@ -159,7 +162,22 @@ const FollowPanel = ({ followUrl }: PanelProps) => (
   </section>
 );
 
-const PANELS = { boards: BoardsPanel, standings: StandingsPanel, podium: PodiumPanel, follow: FollowPanel };
+/** La última partida publicada, reproduciéndose sola en grande (y de nuevo al terminar). */
+const GamePanel = ({ live }: PanelProps) => {
+  const g = live.featured!;
+  return (
+    <section className="cq-screen-game" aria-labelledby="cq-game-title">
+      <h2 id="cq-game-title">Partida destacada · ronda {g.round}, mesa {g.board}</h2>
+      <p className="cq-screen-game-players">{g.white.name} vs {g.black.name}{g.result ? ` · ${g.result}` : ''}</p>
+      <Suspense fallback={<p className="cq-screen-empty">Cargando la partida…</p>}>
+        <PgnViewer key={`${g.round}-${g.board}-${g.publishedAt}`} moves={g.moves} autoplay loop size="lg" showList={false}
+                   label={`${g.white.name} vs ${g.black.name}`} />
+      </Suspense>
+    </section>
+  );
+};
+
+const PANELS = { boards: BoardsPanel, standings: StandingsPanel, podium: PodiumPanel, game: GamePanel, follow: FollowPanel };
 
 const PanelView = ({ panel, ...props }: Omit<PanelProps, 'page'> & { panel: Panel | undefined }) => {
   if (!panel) return <p className="cq-screen-empty">El torneo aún no comienza. {props.live.detail.tournament.playerCount} inscritos.</p>;

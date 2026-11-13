@@ -6,7 +6,7 @@ import type { BoardView, GameResult, LiveView, PlayerRef, RoundView } from '../.
  */
 
 export type ScreenMode = 'tv' | 'proyector';
-export type PanelKind = 'boards' | 'standings' | 'podium' | 'follow';
+export type PanelKind = 'boards' | 'standings' | 'podium' | 'game' | 'follow';
 /** `size`: filas de cada página de ese panel (las páginas se reparten en partes iguales: 12 mesas en 2 → 6 y 6). */
 export type Panel = { kind: PanelKind; page: number; size: number };
 
@@ -47,7 +47,9 @@ export const panelsOf = (live: LiveView, rows = DEFAULT_ROWS, withFollow = false
   const finished = live.detail.tournament.status === 'FINISHED';
   const boards = finished ? 0 : currentRound(live.rounds)?.boards.length ?? 0;
   const podium: Panel[] = finished && live.standings.length ? [{ kind: 'podium', page: 0, size: 3 }] : [];
-  const list = [...podium, ...pagesFor('boards', boards, rows), ...pagesFor('standings', live.standings.length, rows)];
+  // La última partida anotada publicada se reproduce en su propio panel (la «partida destacada»)
+  const game: Panel[] = live.featured ? [{ kind: 'game', page: 0, size: 0 }] : [];
+  const list = [...podium, ...pagesFor('boards', boards, rows), ...pagesFor('standings', live.standings.length, rows), ...game];
   return list.length && withFollow ? [...list, { kind: 'follow', page: 0, size: 0 }] : list;
 };
 

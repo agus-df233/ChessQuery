@@ -54,16 +54,25 @@ export const PlayersCard = ({ players }: { players: EntryView[] }) => {
   );
 };
 
-/** Mesas de una ronda. {@code renderResult} permite al organizador poner un selector en vez del texto. */
-export const RoundCard = ({ round, renderResult }: {
+/**
+ * Mesas de una ronda. {@code renderResult} permite al organizador poner un selector en vez del texto; {@code extra}
+ * agrega algo bajo el resultado (la planilla de la mesa o el enlace a la partida publicada).
+ */
+export const RoundCard = ({ round, renderResult, extra }: {
   round: RoundView; renderResult?: (board: RoundView['boards'][number]) => React.ReactNode;
+  extra?: (board: RoundView['boards'][number]) => React.ReactNode;
 }) => {
   const columns: TableColumn<RoundView['boards'][number]>[] = [
     // En el celular: «Mesa N» arriba, blancas y negras lado a lado y el resultado a todo el ancho al final
     { key: 'b', header: 'Mesa', width: 56, render: (b) => b.board, mobile: { full: true, order: -1 } },
     { key: 'w', header: 'Blancas', render: (b) => name(b.white), mobile: { order: 1 } },
     { key: 'r', header: 'Resultado', align: 'center', mobile: { full: true, order: 3 },
-      render: (b) => (renderResult && b.black ? renderResult(b) : b.resultLabel ?? 'pendiente') },
+      render: (b) => (
+        <>
+          {renderResult && b.black ? renderResult(b) : b.resultLabel ?? 'pendiente'}
+          {extra && b.black && <div className="cq-board-extra">{extra(b)}</div>}
+        </>
+      ) },
     { key: 'n', header: 'Negras', render: (b) => (b.black ? name(b.black) : 'descansa (bye)'), mobile: { order: 2 } },
   ];
   return (

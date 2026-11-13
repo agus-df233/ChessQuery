@@ -200,7 +200,12 @@ export const OrganizerTournament = () => {
     <>
       <p style={{ padding: '0 16px' }}><Link to="/club/torneos">← Torneos del club</Link></p>
       <TournamentDetailView id={id} actions={(d) => <OrganizerPanel d={d} />}
-        renderResult={(round) => (b) => <ResultSelect id={id} round={round.number} board={b} />} />
+        renderResult={(round) => (b) => <ResultSelect id={id} round={round.number} board={b} />}
+        extra={(round) => (b) => (
+          <Link to={`/club/torneos/${id}/rondas/${round.number}/mesas/${b.board}`} aria-label={`Planilla de la mesa ${b.board}, ronda ${round.number}`}>
+            Planilla
+          </Link>
+        )} />
     </>
   );
 };

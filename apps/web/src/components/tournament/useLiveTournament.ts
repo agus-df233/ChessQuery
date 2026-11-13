@@ -29,6 +29,8 @@ export const useLiveTournament = (id: number) => {
     qc.setQueryData(['tournament', id], live.data.detail);
     qc.setQueryData(['tournament-rounds', id], live.data.rounds);
     qc.setQueryData(['tournament-standings', id], live.data.standings);
+    // Las partidas publicadas no vienen completas en la vista en vivo: con cada cambio se vuelven a pedir
+    void qc.invalidateQueries({ queryKey: ['tournament-games', id] });
   }, [qc, id, live.data]);
 
   useEffect(() => {

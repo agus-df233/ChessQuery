@@ -27,8 +27,28 @@ export interface StandingView {
   position: number; player: PlayerRef; points: number; buchholzCut1: number; buchholz: number;
   sonnebornBerger: number; wins: number; played: number;
 }
-/** Todo lo de la pantalla de la sala con su versión (long polling: GET …/live?afterVersion=n). */
-export interface LiveView { version: number; detail: TournamentDetail; rounds: RoundView[]; standings: StandingView[] }
+/**
+ * Todo lo de la pantalla de la sala con su versión (long polling: GET …/live?afterVersion=n). `featured`: la última
+ * partida anotada publicada (la pantalla la reproduce).
+ */
+export interface LiveView { version: number; detail: TournamentDetail; rounds: RoundView[]; standings: StandingView[]; featured?: AnnotatedView | null }
+
+// Partidas anotadas (ADR-0003): la planilla de una mesa leída con OCR o cargada a mano, validada y publicada
+export interface OcrConfig { ocrEnabled: boolean }
+/** OK: legal tal como se leyó · CORRECTED: se corrigió sola · FIXED: la eligió el árbitro · FLAGGED: hay que elegir · PENDING: después de la marcada. */
+export type MoveState = 'OK' | 'CORRECTED' | 'FIXED' | 'FLAGGED' | 'PENDING';
+export interface MoveView { index: number; number: number; color: 'WHITE' | 'BLACK'; read: string; san: string | null; state: MoveState }
+export interface DraftView {
+  tournamentId: number; round: number; board: number; white: PlayerRef; black: PlayerRef; result: string | null;
+  status: 'DRAFT' | 'PUBLISHED'; source: 'OCR' | 'MANUAL'; moves: MoveView[]; flagged: number | null; candidates: string[];
+  /** Jugadas válidas hasta la marcada (SAN en inglés): las que se publican. */
+  validMoves: string[];
+}
+export interface AnnotatedView {
+  tournamentId: number; round: number; board: number; white: PlayerRef; black: PlayerRef; result: string | null;
+  moves: string[]; pgn: string; publishedAt: string;
+}
+export interface AnnotatedSummary { round: number; board: number; white: string; black: string; result: string | null }
 
 export interface MyTournaments { organized: TournamentView[]; registered: TournamentView[] }
 

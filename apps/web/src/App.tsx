@@ -26,6 +26,9 @@ import { OrganizerCredentials } from './pages/OrganizerCredentials';
 
 // Pizarra en el proyector: trae chess.js, así que se carga recién cuando se abre
 const RoomDemoScreen = lazy(() => import('./pages/RoomDemoScreen').then((m) => ({ default: m.RoomDemoScreen })));
+const ScoresheetPage = lazy(() => import('./pages/ScoresheetPage').then((m) => ({ default: m.ScoresheetPage })));
+const PublicGamePage = lazy(() => import('./pages/PublicGamePage').then((m) => ({ default: m.PublicGamePage })));
+const lazyPage = (page: React.ReactNode) => <Suspense fallback={<Skeleton height={320} />}>{page}</Suspense>;
 
 /** Rutas: `/`, `/ranking` y `/torneos` públicas; `/app/**` jugador; `/club/**` organizador (o su creación). */
 export const App = () => (
@@ -35,6 +38,7 @@ export const App = () => (
     <Route path="/torneos" element={<PublicTournaments />} />
     <Route path="/torneos/:id" element={<PublicTournamentDetail />} />
     <Route path="/torneos/:id/pantalla" element={<TournamentScreen />} />
+    <Route path="/torneos/:id/partidas/:round/:board" element={lazyPage(<PublicGamePage />)} />
     <Route path="/app/*" element={<RequireAuth><Layout><Routes>
       <Route index element={<Dashboard />} />
       <Route path="perfil" element={<ProfileEdit />} />
@@ -55,6 +59,7 @@ export const App = () => (
     <Route path="/club" element={<RequireAuth><Layout><Club /></Layout></RequireAuth>} />
     <Route path="/club/torneos" element={<RequireAuth><Layout><OrganizerTournaments /></Layout></RequireAuth>} />
     <Route path="/club/torneos/:id" element={<RequireAuth><Layout><OrganizerTournament /></Layout></RequireAuth>} />
+    <Route path="/club/torneos/:id/rondas/:round/mesas/:board" element={<RequireAuth><Layout>{lazyPage(<ScoresheetPage />)}</Layout></RequireAuth>} />
     <Route path="/club/torneos/:id/acreditacion" element={<RequireAuth><Layout><OrganizerCheckin /></Layout></RequireAuth>} />
     <Route path="/club/torneos/:id/credenciales" element={<RequireAuth><Layout><OrganizerCredentials /></Layout></RequireAuth>} />
     <Route path="/club/salas" element={<RequireAuth><Layout><OrganizerRooms /></Layout></RequireAuth>} />

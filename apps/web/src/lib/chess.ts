@@ -58,6 +58,26 @@ export const tryMove = (fen: string, from: string, to: string): { san: string; f
   }
 };
 
+/**
+ * Jugadas escritas a mano (un PGN pegado o «1. e4 e5 2. Cf3 Cc6…», en español o en inglés) → SAN en inglés, validadas
+ * desde la posición inicial. En cada jugada se prueba la lectura española y la inglesa y se queda la que es legal
+ * (así «Re2» es el rey si el rey puede ir, o la torre en inglés si no). Lanza con un mensaje para mostrar si no calza.
+ */
+export const readMoves = (text: string): string[] => {
+  const tokens = text
+    .replace(/\[[^\]]*\]/g, ' ').replace(/\{[^}]*\}/g, ' ').replace(/\([^)]*\)/g, ' ')
+    .replace(/\d+\.(\.\.)?/g, ' ').replace(/(1-0|0-1|1\/2-1\/2|½-½|\*)\s*$/, ' ')
+    .split(/\s+/).map((t) => t.replace(/[!?]+$/, '')).filter(Boolean);
+  const chess = new Chess();
+  return tokens.map((token, i) => {
+    const plain = token.replace(/^0-0-0$/, 'O-O-O').replace(/^0-0$/, 'O-O');
+    for (const option of [sanEn(plain), plain]) {
+      try { return chess.move(option).san.replace(/[+#]/g, ''); } catch { /* probar la otra lectura */ }
+    }
+    throw new Error(`La jugada ${Math.floor(i / 2) + 1}${i % 2 ? ' de las negras' : ''} («${token}») no es legal en esa posición.`);
+  });
+};
+
 /** Mensaje en español para una posición armada que no se puede jugar (o null si está bien). */
 export const fenProblem = (fen: string): string | null => {
   const result = validateFen(fen);
