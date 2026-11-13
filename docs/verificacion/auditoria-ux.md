@@ -69,3 +69,31 @@ Severidad: **A** = rompe la experiencia o la confianza · **B** = se nota y mole
 
 La galería se vuelve a correr después de cada bloque. Al final, sus avisos de títulos pegados y de objetivos chicos
 pasan a ser obligatorios (`expect`, ya no `expect.soft`).
+
+## Taller (13-11-2026): prueba en vivo con celulares por la Wi-Fi y proyector
+
+**Cómo se hizo.**
+- `make dev-lan` con un navegador real por HTTPS en la IP de la red.
+- Capturas a 1024×768, 1280×720 y 1920×1080 en modo proyector y TV, con un torneo de 24 jugadores y nombres largos.
+- La galería se amplió a **36 vistas**: pizarra en el proyector, partida terminada en el visor, planilla nueva y
+  publicada, y partida anotada pública.
+- **Resultado: 108 medidas sin avisos y 43/43 E2E en verde.** En la corrida completa fallaron solo las dos capturas
+  de `torneo-publico`, por el cambio de orden del fixture; se regrabaron.
+
+| # | Hallazgo | Sev. | Arreglo |
+|---|---|---|---|
+| T1 | Los celulares no podían entrar: la app y el IdP simulado escuchaban solo en localhost, y sin HTTPS no hay PKCE ni cámara | A | `make dev-lan`: HTTPS con mkcert en la IP de la red y el IdP por el mismo origen |
+| T2 | El login local pedía un sujeto y un JSON de claims | A | Página de login del taller: nombre y apellido (el mismo nombre vuelve a la misma cuenta) |
+| T3 | La pantalla de la sala nunca tuvo letra grande: la ui-lib fija `td` en 13 px y `th` en 10 px | A | Las celdas heredan el tamaño de la pantalla (34 px en TV, ≥ 28 px en proyector) |
+| T4 | En proyector, el fondo negro se lavaba y las 12 filas fijas se cortaban a 768 px de alto | A | Modo proyector (fondo claro, bordes de 2 px y margen del 5 %) y filas medidas con el alto real |
+| T5 | La pantalla no avisaba cuando perdía la conexión | B | «Reconectando…» hasta la siguiente respuesta |
+| T6 | Con 12 mesas, la segunda página mostraba una sola fila | C | Páginas repartidas en partes iguales |
+| T7 | El fixture visual tenía las rondas al revés y la referencia mostraba la ronda 1 arriba | B | Fixture en el orden de la API; la pantalla elige la ronda por número |
+| T8 | La pizarra abierta en otra pestaña pedía entrar de nuevo (la sesión vive en `sessionStorage`) | A | «Abrir en el proyector ↗» usa `window.open`, que copia la sesión a la ventana nueva |
+| T9 | Las piezas blancas en contorno (♙) se perdían en el proyector | B | Glifos rellenos con relleno blanco y borde oscuro |
+| T10 | Una partida terminada se veía solo como lista de jugadas | B | Visor para reproducirla jugada por jugada (botones, teclado y reproducción automática) |
+
+**Pendiente:**
+- el ensayo general con celulares reales en la red del lugar;
+- una corrida real del OCR con planillas del taller, para medir el porcentaje de jugadas leídas sin corregir
+  (ADR-0003).
