@@ -18,19 +18,33 @@ export const sanEs = (san: string) => san.replace(/[KQRBN]/g, (c) => ES[c]);
 /** "Cf3" → "Nf3", "Txe8" → "Rxe8" (también acepta la notación inglesa tal cual: la «R» se lee como torre). */
 export const sanEn = (san: string) => san.replace(/[RDTAC]/g, (c) => EN[c]);
 
-/** Una línea desde una posición: la partida tras `upto` jugadas, la última jugada y el FEN de cada paso. */
-export interface Line { chess: Chess; last: { from: Square; to: Square } | null; fens: string[] }
+type Step = { from: Square; to: Square };
+/** Una línea desde una posición: la partida tras `upto` jugadas, la última jugada, el FEN y la jugada de cada paso. */
+export interface Line { chess: Chess; last: Step | null; fens: string[]; steps: Step[] }
 
 export const playLine = (fen: string, moves: string[], upto = moves.length): Line => {
   const chess = new Chess(fen);
   const fens = [chess.fen()];
-  let last: Line['last'] = null;
+  const steps: Step[] = [];
   for (const san of moves.slice(0, upto)) {
     const m = chess.move(san);
-    last = { from: m.from, to: m.to };
+    steps.push({ from: m.from, to: m.to });
     fens.push(chess.fen());
   }
-  return { chess, last, fens };
+  return { chess, last: steps.at(-1) ?? null, fens, steps };
+};
+
+/** Lista de jugadas numerada desde la posición de partida («12. Cf3 Cc6», «12... Cc6» si empiezan las negras). */
+export const numbered = (fen: string, moves: string[]) => {
+  const first = Number(fen.split(' ')[5]) || 1;
+  const blackStarts = turnOf(fen) === 'b';
+  return moves.map((san, i) => {
+    const ply = i + (blackStarts ? 1 : 0);
+    const number = first + Math.floor(ply / 2);
+    const white = ply % 2 === 0;
+    const prefix = white ? `${number}. ` : i === 0 ? `${number}... ` : '';
+    return `${prefix}${sanEs(san)}`;
+  });
 };
 
 /** Juega una jugada (de casilla a casilla; corona a dama si hace falta). null si es ilegal. */

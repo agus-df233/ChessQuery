@@ -240,3 +240,9 @@ div.cq-sq { cursor: default; }
 .cq-pizarra-view-lg { font-size: clamp(20px, 2.4vw, 34px); }
 .cq-pizarra-view-lg .cq-pizarra-note { font-size: 1.15em; }
 .cq-pizarra-view-lg .cq-muted { font-size: 0.8em; }
+
+/* Visor de partidas */
+.cq-viewer { display: grid; gap: 12px; }
+.cq-viewer:focus-visible { outline: 3px solid #1f6feb; outline-offset: 4px; border-radius: 6px; }
+.cq-viewer-side { display: grid; gap: 8px; align-content: start; }
+.cq-viewer-lg { grid-template-columns: minmax(0, auto) minmax(220px, 1fr); align-items: start; font-size: clamp(20px, 2.2vw, 32px); }

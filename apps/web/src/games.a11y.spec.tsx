@@ -94,12 +94,17 @@ describe('partidas', () => {
     await vi.waitFor(() => expect(gamesApi.acceptDraw).toHaveBeenCalled());
   });
 
-  it('partida terminada: resultado, cambio de rating, PGN y tablero bloqueado', async () => {
+  it('partida terminada: resultado, cambio de rating, PGN y la partida se reproduce en el visor', async () => {
     const { container } = renderAt('/app/partidas/10', '/app/partidas/:id', <GamePage />);
     await screen.findByText('Ganaste · jaque mate');
     expect(screen.getByText(/Ana Soto: 1513 \(\+13\)/)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Descargar PGN' })).toHaveAttribute('href', '/api/public/games/10/pgn');
-    expect(screen.getByRole('button', { name: 'f7, dama blanca' })).toBeDisabled();
+    // El visor (carga diferida) arranca en la posición final y se recorre; ya no hay tablero para mover
+    expect(await screen.findByRole('button', { name: 'Reproducir' })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'f7, dama blanca' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Al inicio' }));
+    expect(screen.getByText('Posición inicial')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'f7, dama blanca' })).toBeNull();
     expect(await axe(container)).toHaveNoViolations();
   });
 

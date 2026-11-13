@@ -1,3 +1,4 @@
+import { Suspense, lazy } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Badge, Button, Card, ErrorAlert, Skeleton } from '@chessquery/ui-lib';
@@ -11,6 +12,9 @@ import { useLiveGame } from '../components/game/useLiveGame';
 import { ratingDelta, resultFor, timeControl } from '../components/game/labels';
 import { useConfirm } from '../components/useConfirm';
 import { newest } from '../lib/versioned';
+
+// El visor trae chess.js: se carga solo para reproducir una partida terminada
+const PgnViewer = lazy(() => import('../components/game/PgnViewer').then((m) => ({ default: m.PgnViewer })));
 
 /**
  * Acción sobre la partida: la respuesta del servidor actualiza la caché sin esperar al socket ni al long poll, salvo
@@ -125,6 +129,22 @@ const BoardArea = ({ g, myColor }: { g: GameView; myColor: 'WHITE' | 'BLACK' | n
   );
 };
 
+/** Una partida terminada se reproduce jugada por jugada en el visor (en lugar del tablero de juego). */
+const replayable = (g: GameView) => g.status === 'FINISHED' && g.san.length > 0;
+
+const ReplayArea = ({ g, myColor }: { g: GameView; myColor: 'WHITE' | 'BLACK' | null }) => {
+  const [top, bottom] = myColor === 'BLACK' ? [g.white, g.black] : [g.black, g.white];
+  return (
+    <div>
+      <PlayerBar side={top} running={false} active={false} />
+      <Suspense fallback={<PlayBoard fen={g.fen} myColor={myColor} canMove={false} onMove={() => undefined} />}>
+        <PgnViewer moves={g.san} label={`${g.white.name} vs ${g.black.name}`} orientation={myColor === 'BLACK' ? 'black' : 'white'} />
+      </Suspense>
+      <PlayerBar side={bottom} running={false} active={false} />
+    </div>
+  );
+};
+
 const colorOf = (g: GameView, myId: number) => {
   if (g.white.playerId === myId) return 'WHITE';
   return g.black.playerId === myId ? 'BLACK' : null;
@@ -149,11 +169,11 @@ export const GamePage = () => {
         {g.roomId && <Link to={`/app/salas/${g.roomId}`}>Sala · tablero {g.boardNo}</Link>}
       </div>
       <div className="cq-game">
-        <BoardArea g={g} myColor={myColor} />
+        {replayable(g) ? <ReplayArea g={g} myColor={myColor} /> : <BoardArea g={g} myColor={myColor} />}
         <div className="cq-page">
           <ResultCard g={g} myId={myId} />
           {myColor && <GameActions g={g} myId={myId} />}
-          <Card header="Jugadas"><MoveList san={g.san} /></Card>
+          {!replayable(g) && <Card header="Jugadas"><MoveList san={g.san} /></Card>}
         </div>
       </div>
     </div>

@@ -4,7 +4,9 @@ import { Button } from '@chessquery/ui-lib';
 import { roomsApi } from '../../api/rooms';
 import type { DemoView, RoomView } from '../../api/roomTypes';
 import { Board, NO_MARKS, parseMarks, type Marks } from '../chess/Board';
-import { EXERCISES, fenOf, fenProblem, piecesOf, playLine, sanEs, tryMove, turnOf } from '../../lib/chess';
+import { EXERCISES, fenOf, fenProblem, numbered, piecesOf, playLine, tryMove, turnOf } from '../../lib/chess';
+
+export { numbered } from '../../lib/chess';
 import { StatusMessage } from '../StatusMessage';
 
 /**
@@ -25,19 +27,6 @@ const PALETTE = ['K', 'Q', 'R', 'B', 'N', 'P', 'k', 'q', 'r', 'b', 'n', 'p'];
 const GLYPH: Record<string, string> = { K: '♔', Q: '♕', R: '♖', B: '♗', N: '♘', P: '♙', k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟' };
 const PIECE_NAME: Record<string, string> = { k: 'rey', q: 'dama', r: 'torre', b: 'alfil', n: 'caballo', p: 'peón' };
 const pieceLabel = (p: string) => `${PIECE_NAME[p.toLowerCase()]} ${p === p.toUpperCase() ? 'blanco' : 'negro'}`;
-
-/** Lista de jugadas numerada desde la posición de partida («12. Cf3 Cc6», «12... Cc6» si empiezan las negras). */
-export const numbered = (fen: string, moves: string[]) => {
-  const first = Number(fen.split(' ')[5]) || 1;
-  const blackStarts = turnOf(fen) === 'b';
-  return moves.map((san, i) => {
-    const ply = i + (blackStarts ? 1 : 0);
-    const number = first + Math.floor(ply / 2);
-    const white = ply % 2 === 0;
-    const prefix = white ? `${number}. ` : i === 0 ? `${number}... ` : '';
-    return `${prefix}${sanEs(san)}`;
-  });
-};
 
 const toggle = <T,>(list: T[], item: T, same: (a: T, b: T) => boolean) =>
   list.some((x) => same(x, item)) ? list.filter((x) => !same(x, item)) : [...list, item];
