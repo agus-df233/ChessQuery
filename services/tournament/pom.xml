@@ -60,6 +60,18 @@
       <artifactId>spring-cloud-aws-starter-sqs</artifactId>
     </dependency>
     <dependency>
+      <!-- Reglas del ajedrez para validar las partidas anotadas (la misma librería que game) -->
+      <groupId>io.github.wolfraam</groupId>
+      <artifactId>chessgame</artifactId>
+      <version>2.3</version>
+    </dependency>
+    <dependency>
+      <!-- Lectura de planillas con un modelo de visión (ADR-0003): solo se usa si hay ANTHROPIC_API_KEY -->
+      <groupId>com.anthropic</groupId>
+      <artifactId>anthropic-java</artifactId>
+      <version>3.3.0</version>
+    </dependency>
+    <dependency>
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-starter-actuator</artifactId>
     </dependency>

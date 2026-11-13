@@ -1,5 +1,7 @@
 package cl.chessquery.tournament;
 
+import cl.chessquery.tournament.scoresheet.AnnotatedGame;
+import cl.chessquery.tournament.scoresheet.AnnotatedViews;
 import cl.chessquery.auth.UserPrincipal;
 import cl.chessquery.common.api.ApiException;
 import cl.chessquery.tournament.api.TournamentDtos.*;
@@ -37,6 +39,7 @@ public class TournamentQueries {
     private final TournamentLoader loader;
     private final TournamentLive notifier;
     private final EntityManager entityManager;
+    private final AnnotatedGame.Repository annotated;
 
     @Value("${chessquery.tournaments.long-poll-timeout:25s}")
     private Duration longPollTimeout;
@@ -95,7 +98,7 @@ public class TournamentQueries {
                 .orElseThrow(() -> ApiException.notFound("TOURNAMENT_NOT_FOUND", "Torneo " + id + " no encontrado"));
         TournamentState s = loader.state(id);
         List<StandingView> table = s.tournament().getStatus() == Status.OPEN ? List.of() : standings(s);
-        return new LiveView(version, detail(s), rounds(s), table);
+        return new LiveView(version, detail(s), rounds(s), table, AnnotatedViews.featured(annotated, s).orElse(null));
     }
 
     /** Long polling: responde apenas el torneo pase de {@code afterVersion}, o a los 25 s con el estado actual. */

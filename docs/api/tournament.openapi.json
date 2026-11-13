@@ -1,6 +1,67 @@
 {
   "components" : {
     "schemas" : {
+      "AnnotatedSummary" : {
+        "properties" : {
+          "black" : {
+            "type" : "string"
+          },
+          "board" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "result" : {
+            "type" : "string"
+          },
+          "round" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "white" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "AnnotatedView" : {
+        "properties" : {
+          "black" : {
+            "$ref" : "#/components/schemas/PlayerRef"
+          },
+          "board" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "moves" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "pgn" : {
+            "type" : "string"
+          },
+          "publishedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "result" : {
+            "type" : "string"
+          },
+          "round" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "tournamentId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "white" : {
+            "$ref" : "#/components/schemas/PlayerRef"
+          }
+        },
+        "type" : "object"
+      },
       "BoardView" : {
         "properties" : {
           "black" : {
@@ -85,6 +146,62 @@
           },
           "tournament" : {
             "$ref" : "#/components/schemas/TournamentView"
+          }
+        },
+        "type" : "object"
+      },
+      "DraftView" : {
+        "properties" : {
+          "black" : {
+            "$ref" : "#/components/schemas/PlayerRef"
+          },
+          "board" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "candidates" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "flagged" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "moves" : {
+            "items" : {
+              "$ref" : "#/components/schemas/MoveView"
+            },
+            "type" : "array"
+          },
+          "result" : {
+            "type" : "string"
+          },
+          "round" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "source" : {
+            "enum" : [ "OCR", "MANUAL" ],
+            "type" : "string"
+          },
+          "status" : {
+            "enum" : [ "DRAFT", "PUBLISHED" ],
+            "type" : "string"
+          },
+          "tournamentId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "validMoves" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "white" : {
+            "$ref" : "#/components/schemas/PlayerRef"
           }
         },
         "type" : "object"
@@ -177,10 +294,30 @@
         },
         "type" : "object"
       },
+      "FixRequest" : {
+        "properties" : {
+          "index" : {
+            "format" : "int32",
+            "maximum" : 599,
+            "minimum" : 0,
+            "type" : "integer"
+          },
+          "san" : {
+            "maxLength" : 10,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "san" ],
+        "type" : "object"
+      },
       "LiveView" : {
         "properties" : {
           "detail" : {
             "$ref" : "#/components/schemas/Detail"
+          },
+          "featured" : {
+            "$ref" : "#/components/schemas/AnnotatedView"
           },
           "rounds" : {
             "items" : {
@@ -218,6 +355,40 @@
         },
         "type" : "object"
       },
+      "MoveView" : {
+        "properties" : {
+          "color" : {
+            "type" : "string"
+          },
+          "index" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "number" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "read" : {
+            "type" : "string"
+          },
+          "san" : {
+            "type" : "string"
+          },
+          "state" : {
+            "enum" : [ "OK", "CORRECTED", "FIXED", "FLAGGED", "PENDING" ],
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "OcrConfig" : {
+        "properties" : {
+          "ocrEnabled" : {
+            "type" : "boolean"
+          }
+        },
+        "type" : "object"
+      },
       "PlayerRef" : {
         "properties" : {
           "name" : {
@@ -235,6 +406,22 @@
             "type" : "string"
           }
         },
+        "type" : "object"
+      },
+      "PublishRequest" : {
+        "properties" : {
+          "moves" : {
+            "items" : {
+              "maxLength" : 10,
+              "minLength" : 0,
+              "type" : "string"
+            },
+            "maxItems" : 600,
+            "minItems" : 0,
+            "type" : "array"
+          }
+        },
+        "required" : [ "moves" ],
         "type" : "object"
       },
       "RegisterRequest" : {
@@ -784,6 +971,159 @@
         "tags" : [ "Público · torneos" ]
       }
     },
+    "/api/public/tournaments/{id}/games" : {
+      "get" : {
+        "operationId" : "list_1",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/AnnotatedSummary"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description" : "Datos inválidos: el mensaje dice qué campo y por qué"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description" : "Sin permiso sobre ese recurso"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description" : "No existe"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description" : "Conflicto con el estado actual (otro cambio llegó primero, duplicado)"
+          }
+        },
+        "tags" : [ "Público · torneos" ]
+      }
+    },
+    "/api/public/tournaments/{id}/games/{round}/{board}" : {
+      "get" : {
+        "operationId" : "game",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "path",
+          "name" : "round",
+          "required" : true,
+          "schema" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "path",
+          "name" : "board",
+          "required" : true,
+          "schema" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AnnotatedView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description" : "Datos inválidos: el mensaje dice qué campo y por qué"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description" : "Sin permiso sobre ese recurso"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description" : "No existe"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description" : "Conflicto con el estado actual (otro cambio llegó primero, duplicado)"
+          }
+        },
+        "tags" : [ "Público · torneos" ]
+      }
+    },
     "/api/public/tournaments/{id}/live" : {
       "get" : {
         "operationId" : "watch",
@@ -1165,6 +1505,77 @@
           "bearer" : [ ]
         } ],
         "tags" : [ "Torneos" ]
+      }
+    },
+    "/api/tournaments/ocr" : {
+      "get" : {
+        "operationId" : "config",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OcrConfig"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description" : "Datos inválidos: el mensaje dice qué campo y por qué"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description" : "Sin token o con un token vencido o de otro emisor"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description" : "Sin permiso sobre ese recurso"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description" : "No existe"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description" : "Conflicto con el estado actual (otro cambio llegó primero, duplicado)"
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ],
+        "tags" : [ "Partidas anotadas" ]
       }
     },
     "/api/tournaments/{id}" : {
@@ -2668,6 +3079,534 @@
         "tags" : [ "Torneos" ]
       }
     },
+    "/api/tournaments/{id}/rounds/{round}/boards/{board}/game" : {
+      "delete" : {
+        "operationId" : "delete",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "me",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/UserPrincipal"
+          }
+        }, {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "path",
+          "name" : "round",
+          "required" : true,
+          "schema" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "path",
+          "name" : "board",
+          "required" : true,
+          "schema" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description" : "Datos inválidos: el mensaje dice qué campo y por qué"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description" : "Sin token o con un token vencido o de otro emisor"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description" : "Sin permiso sobre ese recurso"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description" : "No existe"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description" : "Conflicto con el estado actual (otro cambio llegó primero, duplicado)"
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ],
+        "tags" : [ "Partidas anotadas" ]
+      },
+      "get" : {
+        "operationId" : "draft",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "me",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/UserPrincipal"
+          }
+        }, {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "path",
+          "name" : "round",
+          "required" : true,
+          "schema" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "path",
+          "name" : "board",
+          "required" : true,
+          "schema" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DraftView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description" : "Datos inválidos: el mensaje dice qué campo y por qué"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description" : "Sin token o con un token vencido o de otro emisor"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description" : "Sin permiso sobre ese recurso"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description" : "No existe"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description" : "Conflicto con el estado actual (otro cambio llegó primero, duplicado)"
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ],
+        "tags" : [ "Partidas anotadas" ]
+      }
+    },
+    "/api/tournaments/{id}/rounds/{round}/boards/{board}/game/fix" : {
+      "put" : {
+        "operationId" : "fix",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "me",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/UserPrincipal"
+          }
+        }, {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "path",
+          "name" : "round",
+          "required" : true,
+          "schema" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "path",
+          "name" : "board",
+          "required" : true,
+          "schema" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/FixRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DraftView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description" : "Datos inválidos: el mensaje dice qué campo y por qué"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description" : "Sin token o con un token vencido o de otro emisor"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description" : "Sin permiso sobre ese recurso"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description" : "No existe"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description" : "Conflicto con el estado actual (otro cambio llegó primero, duplicado)"
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ],
+        "tags" : [ "Partidas anotadas" ]
+      }
+    },
+    "/api/tournaments/{id}/rounds/{round}/boards/{board}/game/publish" : {
+      "post" : {
+        "operationId" : "publish",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "me",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/UserPrincipal"
+          }
+        }, {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "path",
+          "name" : "round",
+          "required" : true,
+          "schema" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "path",
+          "name" : "board",
+          "required" : true,
+          "schema" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PublishRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AnnotatedView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description" : "Datos inválidos: el mensaje dice qué campo y por qué"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description" : "Sin token o con un token vencido o de otro emisor"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description" : "Sin permiso sobre ese recurso"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description" : "No existe"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description" : "Conflicto con el estado actual (otro cambio llegó primero, duplicado)"
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ],
+        "tags" : [ "Partidas anotadas" ]
+      }
+    },
+    "/api/tournaments/{id}/rounds/{round}/boards/{board}/game/scoresheet" : {
+      "post" : {
+        "operationId" : "upload",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "path",
+          "name" : "round",
+          "required" : true,
+          "schema" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "path",
+          "name" : "board",
+          "required" : true,
+          "schema" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UserPrincipal"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DraftView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description" : "Datos inválidos: el mensaje dice qué campo y por qué"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description" : "Sin token o con un token vencido o de otro emisor"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description" : "Sin permiso sobre ese recurso"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description" : "No existe"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description" : "Conflicto con el estado actual (otro cambio llegó primero, duplicado)"
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ],
+        "tags" : [ "Partidas anotadas" ]
+      }
+    },
     "/api/tournaments/{id}/trf" : {
       "get" : {
         "operationId" : "trf",
@@ -2762,5 +3701,8 @@
   }, {
     "description" : "Sin login: listado, detalle, sala en vivo, tabla y calendario federado",
     "name" : "Público · torneos"
+  }, {
+    "description" : "Foto de la planilla → jugadas validadas → revisión → publicación (organizador)",
+    "name" : "Partidas anotadas"
   } ]
 }

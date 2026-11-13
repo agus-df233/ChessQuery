@@ -104,7 +104,8 @@ public class TournamentService {
         t.setTimeControl(blank && parsed != null ? parsed[0] + "+" + parsed[1] : req.timeControl());
     }
 
-    Tournament owned(UserPrincipal me, long id) {
+    /** El torneo, si quien pide es su organizador (lo usan también las partidas anotadas). */
+    public Tournament owned(UserPrincipal me, long id) {
         Tournament t = loader.tournament(id);
         if (!t.isOwnedBy(me.playerId())) {
             throw ApiException.forbidden("NOT_TOURNAMENT_ORGANIZER", "Solo el organizador del torneo puede hacer esto");

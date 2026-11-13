@@ -3,7 +3,7 @@
 | Documento | Para qué |
 |---|---|
 | `arquitectura/arquitectura-v3.md` (+ PDF) | **Empezar acá:** para las partes interesadas (problema, valor, guion de la demo), arquitectura en AWS, jugar y organizar, eventos, Terraform y ETL (`make arquitectura-docs`) |
-| `adr/0001-arquitectura-v3.md` · `adr/0002-despliegue-aws-bajo-costo.md` | Las decisiones y su porqué, con las enmiendas del Learner Lab (entrada, tiempo real, ETL, login con Cognito) |
+| `adr/0001-arquitectura-v3.md` · `adr/0002-despliegue-aws-bajo-costo.md` · `adr/0003-ocr-planillas-claude.md` | Las decisiones y su porqué, con las enmiendas del Learner Lab (entrada, tiempo real, ETL, login con Cognito) y las planillas leídas con un modelo de visión |
 | `events.md` | Catálogo de eventos entre servicios: **fuente de verdad**, se edita antes de codificar |
 | `api/` | Contrato OpenAPI de cada servicio (verificado en el CI) y cómo probarlo en Swagger con `make token` |
 | `demo/prueba-en-vivo.md` | **Taller o presentación en vivo:** la app en el notebook, celulares por la Wi-Fi (`make dev-lan`), proyector y guion |

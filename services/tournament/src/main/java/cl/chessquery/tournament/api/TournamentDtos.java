@@ -110,5 +110,7 @@ public final class TournamentDtos {
     public record Mine(List<TournamentView> organized, List<TournamentView> registered) {}
 
     /** Todo lo que muestra la pantalla de la sala, de una vez y con su versión (long polling). */
-    public record LiveView(long version, Detail detail, List<RoundView> rounds, List<StandingView> standings) {}
+    /** {@code featured}: la última partida anotada publicada (la pantalla de la sala la reproduce); null si no hay. */
+    public record LiveView(long version, Detail detail, List<RoundView> rounds, List<StandingView> standings,
+                           cl.chessquery.tournament.scoresheet.ScoresheetDtos.AnnotatedView featured) {}
 }

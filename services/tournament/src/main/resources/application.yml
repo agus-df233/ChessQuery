@@ -19,6 +19,11 @@ spring:
     aws:
       region:
         static: ${AWS_REGION:us-east-1}
+  servlet:
+    multipart:
+      # Fotos de planillas (ADR-0003): hasta 8 MB, la web las achica antes de subirlas
+      max-file-size: 9MB
+      max-request-size: 10MB
   security:
     oauth2:
       resourceserver:
@@ -27,6 +32,11 @@ spring:
           audiences: ${OIDC_AUDIENCE}
 
 chessquery:
+  # Lectura de planillas con un modelo de visión (ADR-0003). Sin llave no hay OCR: queda la carga manual de jugadas.
+  # La llave la define cada persona en su terminal (local) o SSM (nube); nunca va en el repo ni en los logs.
+  ocr:
+    api-key: ${ANTHROPIC_API_KEY:}
+    model: ${OCR_MODEL:claude-opus-5-5}
   events:
     topic-arn: ${CHESS_EVENTS_TOPIC_ARN:arn:aws:sns:us-east-1:000000000000:chess-events}
     queues:
