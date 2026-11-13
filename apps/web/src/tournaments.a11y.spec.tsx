@@ -83,6 +83,7 @@ import { OrganizerCheckin } from './pages/OrganizerCheckin';
 import { OrganizerCredentials } from './pages/OrganizerCredentials';
 import { TournamentPage } from './pages/Tournaments';
 import { TournamentScreen, panelsOf } from './pages/TournamentScreen';
+import { changedBoards, currentRound, fitRows, parseMode, parseRotation, rowsFor, statusLine } from './components/tournament/screen';
 import { publicTournamentsApi } from './api/tournaments';
 
 const renderAt = (path: string, pattern: string, ui: React.ReactElement) => render(
@@ -217,12 +218,62 @@ describe('torneos: vistas', () => {
     expect(await axe(container)).toHaveNoViolations();
   });
 
-  it('pantalla de la sala: un panel por cada 12 filas de mesas y de tabla', () => {
+  it('pantalla de la sala: paneles de mesas y tabla con páginas parejas, podio al terminar y QR al final', () => {
     const live = { version: 1, detail: fx.detail, rounds: [fx.round], standings: fx.standings };
-    expect(panelsOf(live)).toEqual([{ kind: 'boards', page: 0 }, { kind: 'standings', page: 0 }]);
+    expect(panelsOf(live)).toEqual([{ kind: 'boards', page: 0, size: 2 }, { kind: 'standings', page: 0, size: 2 }]);
     const many = { ...fx.round, boards: Array.from({ length: 13 }, (_, i) => ({ ...fx.round.boards[0], board: i + 1 })) };
-    expect(panelsOf({ ...live, rounds: [many], standings: [] })).toEqual([{ kind: 'boards', page: 0 }, { kind: 'boards', page: 1 }]);
+    // 13 mesas en páginas de hasta 12 → dos páginas de 7 (no 12 + 1)
+    expect(panelsOf({ ...live, rounds: [many], standings: [] })).toEqual([{ kind: 'boards', page: 0, size: 7 }, { kind: 'boards', page: 1, size: 7 }]);
     expect(panelsOf({ ...live, rounds: [], standings: [] })).toEqual([]);
+    expect(panelsOf(live, 12, true).at(-1)).toEqual({ kind: 'follow', page: 0, size: 0 });
+    const finished = { ...live, detail: { ...fx.detail, tournament: { ...fx.t, status: 'FINISHED' as const } } };
+    expect(panelsOf(finished).map((p) => p.kind)).toEqual(['podium', 'standings']);
+  });
+
+  it('pantalla de la sala: filas que caben, línea de estado, resultados nuevos y parámetros de la URL', () => {
+    expect(fitRows(600, 60)).toBe(10);
+    expect(fitRows(100, 60)).toBe(3);
+    expect(fitRows(5000, 60)).toBe(16);
+    expect(fitRows(600, 0)).toBe(12);
+    expect(rowsFor(768, 'proyector')).toBeGreaterThanOrEqual(3);
+    const live = { version: 1, detail: fx.detail, rounds: [fx.round], standings: fx.standings };
+    expect(statusLine(live)).toBe('Ronda 1 de 3 · 1 de 2 mesas terminadas');
+    const done = { ...fx.round, boards: fx.round.boards.map((b) => ({ ...b, result: 'DRAW' as const })) };
+    expect(statusLine({ ...live, rounds: [done] })).toBe('Ronda 1 de 3 terminada · próxima ronda en preparación');
+    expect(statusLine({ ...live, rounds: [{ ...done, number: 3 }] })).toBe('Ronda 3 de 3 terminada · resultados finales en preparación');
+    expect(statusLine({ ...live, rounds: [] })).toBe('Ronda 0 de 3');
+    expect(statusLine({ ...live, detail: { ...fx.detail, tournament: fx.openT } })).toBe('Inscritos: 2 · el torneo aún no comienza');
+    expect(statusLine({ ...live, detail: { ...fx.detail, tournament: { ...fx.t, status: 'FINISHED' } } })).toBe('Torneo terminado · 3 rondas');
+    expect(currentRound([{ ...fx.round, number: 2 }, fx.round])?.number).toBe(2); // la de número más alto, en cualquier orden
+    expect(currentRound([])).toBeUndefined();
+    expect(changedBoards(undefined, done.boards)).toEqual([]);
+    expect(changedBoards(new Map([[1, null], [2, 'DRAW']]), done.boards)).toEqual([1]);
+    expect(parseMode('proyector', null)).toBe('proyector');
+    expect(parseMode(null, 'proyector')).toBe('proyector');
+    expect(parseMode('otro', null)).toBe('tv');
+    expect(parseRotation('10')).toBe(10);
+    expect(parseRotation('2')).toBe(15);
+    expect(parseRotation(null)).toBe(15);
+  });
+
+  it('pantalla de la sala: modo proyector y aviso de reconexión cuando se cae el long poll', async () => {
+    vi.mocked(publicTournamentsApi.waitLive).mockRejectedValueOnce(new Error('sin red'));
+    const { container } = renderAt('/torneos/5/pantalla?modo=proyector', '/torneos/:id/pantalla', <TournamentScreen />);
+    expect(await screen.findByText(/Reconectando/)).toBeInTheDocument();
+    expect(container.querySelector('.cq-screen')?.getAttribute('data-modo')).toBe('proyector');
+    fireEvent.click(screen.getByRole('button', { name: 'Modo TV' }));
+    expect(container.querySelector('.cq-screen')?.getAttribute('data-modo')).toBe('tv');
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it('pantalla de la sala: torneo terminado con podio', async () => {
+    vi.mocked(publicTournamentsApi.live).mockResolvedValueOnce({ version: 9, detail: { ...fx.detail, tournament: { ...fx.t, status: 'FINISHED' } },
+      rounds: [fx.round], standings: fx.standings });
+    const { container } = renderAt('/torneos/5/pantalla', '/torneos/:id/pantalla', <TournamentScreen />);
+    expect(await screen.findByRole('heading', { name: 'Podio' })).toBeInTheDocument();
+    expect(screen.getByText('1.er lugar')).toBeInTheDocument();
+    expect(screen.getByText('Torneo terminado · 3 rondas')).toBeInTheDocument();
+    expect(await axe(container)).toHaveNoViolations();
   });
 
   it('apoderado: sigue a un jugador sin cuenta y ve su mesa de la ronda en curso', async () => {

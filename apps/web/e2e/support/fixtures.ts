@@ -22,16 +22,16 @@ export const LIVE = {
     },
     players: P.map((player, i) => ({ startRank: i + 1, player, clubName: i % 2 ? 'Club Andino' : null, withdrawnFromRound: null })),
   },
-  rounds: [
-    { number: 2, complete: false, boards: [
-      { board: 1, white: P[2], black: P[0], result: null, resultLabel: null },
-      { board: 2, white: P[1], black: P[4], result: 'WHITE_WINS', resultLabel: '1-0' },
-      { board: 3, white: P[5], black: P[3], result: null, resultLabel: null },
-    ] },
+  rounds: [ // mismo orden que la API: de la ronda 1 a la actual
     { number: 1, complete: true, boards: [
       { board: 1, white: P[0], black: P[3], result: 'WHITE_WINS', resultLabel: '1-0' },
       { board: 2, white: P[4], black: P[1], result: 'DRAW', resultLabel: '½-½' },
       { board: 3, white: P[2], black: P[5], result: 'WHITE_WINS', resultLabel: '1-0' },
+    ] },
+    { number: 2, complete: false, boards: [
+      { board: 1, white: P[2], black: P[0], result: null, resultLabel: null },
+      { board: 2, white: P[1], black: P[4], result: 'WHITE_WINS', resultLabel: '1-0' },
+      { board: 3, white: P[5], black: P[3], result: null, resultLabel: null },
     ] },
   ],
   standings: [

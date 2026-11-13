@@ -116,19 +116,79 @@
   .cq-credential { border-color: #000; color: #000; }
 }
 
-/* Pantalla de la sala (monitor o TV): letra grande y alto contraste, legible a varios metros */
-.cq-screen { min-height: 100vh; padding: 24px 32px; background: #0b0d0b; color: #f4f4ef; display: grid; gap: 16px; align-content: start; }
-.cq-screen h1 { font-size: clamp(28px, 4vw, 56px); margin: 0; }
+/* Pantalla de la sala (TV o proyector): letra grande y alto contraste, legible a varios metros.
+   Modo TV: fondo oscuro. Modo proyector: fondo claro y texto casi negro (un proyector lava el negro en una sala
+   iluminada), letra mínima de 28 px a 1024 px, bordes de 2 px y un margen de seguridad del 5 % por si recorta. */
+.cq-screen {
+  --scr-bg: #0b0d0b; --scr-fg: #f4f4ef; --scr-muted: #d6d6cf; --scr-line: #3a3d38; --scr-row: #262824;
+  --scr-stripe: #141613; --scr-accent: #ffd84d; --scr-fresh: #3d3500; --scr-live: #7ee08a; --scr-warn-bg: #ffd84d;
+  --scr-warn-fg: #1a1400; --scr-text: clamp(18px, 2.2vw, 34px); --scr-title: clamp(28px, 4vw, 56px);
+  /* Los títulos, botones y tablas de la ui-lib leen --text/--text-muted/--border-hi: se apuntan al modo elegido */
+  --text: var(--scr-fg); --text-muted: var(--scr-muted); --border-hi: var(--scr-line);
+  min-height: 100vh; padding: 24px 32px; background: var(--scr-bg); color: var(--scr-fg);
+  display: grid; gap: 16px; align-content: start; box-sizing: border-box;
+}
+.cq-screen[data-modo='proyector'] {
+  --scr-bg: #ffffff; --scr-fg: #0a0a0a; --scr-muted: #262626; --scr-line: #0a0a0a; --scr-row: #0a0a0a;
+  --scr-stripe: #ececec; --scr-accent: #0b3d91; --scr-fresh: #ffe58a; --scr-live: #0a5c1a; --scr-warn-bg: #8a0000;
+  --scr-warn-fg: #ffffff; --scr-text: clamp(28px, 2.8vw, 44px); --scr-title: clamp(32px, 4vw, 60px);
+  padding: 5vh 5vw;
+}
+.cq-screen h1 { font-size: var(--scr-title); margin: 0; line-height: 1.1; }
+.cq-screen h2 { font-size: calc(var(--scr-text) * 1.15); margin: 0 0 12px; color: var(--scr-accent); }
 .cq-screen-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
-.cq-screen-head p { font-size: clamp(18px, 2vw, 28px); margin: 4px 0 0; color: #d6d6cf; }
-.cq-screen-qr { display: grid; justify-items: center; gap: 4px; font-size: 14px; color: #d6d6cf; }
-.cq-screen-qr img { background: #fff; padding: 6px; border-radius: 6px; }
-.cq-screen-table { width: 100%; border-collapse: collapse; font-size: clamp(18px, 2.2vw, 34px); }
-.cq-screen-table caption { text-align: left; font-size: clamp(20px, 2.4vw, 36px); font-weight: 700; padding-bottom: 8px; color: #ffd84d; }
-.cq-screen-table th { text-align: left; color: #d6d6cf; font-weight: 600; border-bottom: 2px solid #3a3d38; padding: 6px 10px; }
-.cq-screen-table td { padding: 8px 10px; border-bottom: 1px solid #262824; }
-.cq-screen-table tbody tr:nth-child(odd) { background: #141613; }
-.cq-screen-empty { font-size: clamp(20px, 2.4vw, 36px); }
+.cq-screen-head p { font-size: clamp(18px, 2vw, 28px); margin: 4px 0 0; color: var(--scr-muted); }
+.cq-screen-conn:empty { display: none; }
+.cq-screen-live { color: var(--scr-live); font-weight: 700; }
+.cq-screen-offline { background: var(--scr-warn-bg); color: var(--scr-warn-fg); font-weight: 700; padding: 2px 10px; border-radius: 6px; }
+.cq-screen-qr { display: grid; justify-items: center; gap: 4px; font-size: 14px; color: var(--scr-muted); }
+.cq-screen-qr img, .cq-screen-follow img { background: #fff; padding: 6px; border-radius: 6px; }
+.cq-screen[data-modo='proyector'] .cq-screen-qr img, .cq-screen[data-modo='proyector'] .cq-screen-follow img { outline: 2px solid var(--scr-line); }
+/* Columnas fijas y una línea por fila: así cada fila mide lo mismo y las que caben se calculan con el alto real */
+.cq-screen-table { width: 100%; border-collapse: collapse; font-size: var(--scr-text); table-layout: fixed; }
+.cq-screen-table .cq-col-n { width: 9%; }
+.cq-screen-table .cq-col-name { width: 38%; }
+.cq-screen-table .cq-col-res { width: 15%; }
+.cq-screen-table .cq-col-player { width: 52%; }
+.cq-screen-table .cq-col-num { width: 13%; }
+.cq-screen-table caption { text-align: left; font-size: calc(var(--scr-text) * 1.08); font-weight: 700; padding-bottom: 8px; color: var(--scr-accent); }
+/* La ui-lib fija td en 13 px y th en 10 px: en la pantalla heredan el tamaño grande de la tabla */
+.cq-screen-table th { text-align: left; color: var(--scr-muted); font-weight: 700; border-bottom: 2px solid var(--scr-line); padding: 6px 10px;
+  font-size: 0.62em; letter-spacing: 0.08em; }
+.cq-screen-table abbr { text-decoration: none; }
+.cq-screen-table td { padding: 8px 10px; border-bottom: 1px solid var(--scr-row); font-size: inherit;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cq-screen[data-modo='proyector'] .cq-screen-table td { border-bottom-width: 2px; padding: 6px 10px; }
+.cq-screen[data-modo='proyector'] .cq-screen-table caption { border-bottom: 4px solid var(--scr-accent); margin-bottom: 4px; }
+.cq-screen-table tbody tr:nth-child(odd) { background: var(--scr-stripe); }
+.cq-screen-table tbody tr.cq-screen-fresh { background: var(--scr-fresh); font-weight: 700; animation: cq-screen-pulse 1.2s ease-in-out 3; }
+.cq-screen-fresh-mark { color: var(--scr-accent); }
+.cq-screen-result { white-space: nowrap; font-weight: 700; }
+.cq-screen-rating { color: var(--scr-muted); font-size: 0.7em; font-weight: 400; }
+.cq-screen[data-modo='proyector'] .cq-screen-rating { display: none; } /* en 1024 px el nombre necesita todo el ancho */
+.cq-screen-empty { font-size: calc(var(--scr-text) * 1.08); }
+.cq-screen .btn-secondary { background: var(--scr-bg); color: var(--scr-fg); font-size: 14px; }
+@keyframes cq-screen-pulse { 50% { filter: brightness(1.35); } }
+
+/* Podio al terminar y panel grande para seguir el torneo desde el celular */
+.cq-screen-podium ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+.cq-screen-place { border: 2px solid var(--scr-line); border-radius: 12px; padding: 20px; display: grid; gap: 6px; font-size: var(--scr-text); }
+.cq-screen-place strong { font-size: 1.2em; }
+.cq-screen-place-1 { border-width: 4px; border-color: var(--scr-accent); }
+.cq-screen-place-label { color: var(--scr-accent); font-weight: 700; }
+.cq-screen-follow { display: flex; gap: 32px; align-items: center; flex-wrap: wrap; font-size: var(--scr-text); }
+.cq-screen-follow img { width: min(320px, 40vh); height: auto; }
+.cq-screen-follow p { margin: 0; max-width: 28ch; color: var(--scr-muted); }
+
+/* Controles: abajo a la derecha; sin uso por 5 s se esconden junto al cursor (vuelven al mover el mouse o el teclado) */
+.cq-screen-controls { position: fixed; right: 16px; bottom: 16px; display: flex; gap: 8px; flex-wrap: wrap; transition: opacity 0.3s; }
+.cq-screen-idle { cursor: none; }
+.cq-screen-idle .cq-screen-controls { opacity: 0; }
+.cq-screen-controls:focus-within { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .cq-screen-table tbody tr.cq-screen-fresh { animation: none; }
+  .cq-screen-controls { transition: none; }
+}
 
 /* Portada: hero y dos accesos (jugador / organizador), al estilo de la v2 */
 .cq-landing { max-width: 1040px; margin: 0 auto; padding: clamp(24px, 6vw, 72px) 16px 48px; display: flex; flex-direction: column; gap: 24px; }
@@ -142,3 +202,4 @@
 .cq-landing-alt { text-align: center; margin: 0; }
 .cq-landing-note { text-align: center; margin: 0; }
 .cq-landing-public { text-align: center; }
+
