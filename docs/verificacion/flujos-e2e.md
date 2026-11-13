@@ -19,7 +19,8 @@ Pruebas: `apps/web/e2e/` (`jugador.spec.ts`, `sesion.spec.ts`, `galeria.spec.ts`
 ## Qué se verifica
 
 ### Jugador (`jugador.spec.ts`)
-1. Login desde la portada ("Entrar con mi correo") con los claims que entrega Entra (email, nombre, apellido).
+1. Login desde la portada ("Entrar como jugador") con los claims que entrega el IdP (email, nombre, apellido), por las
+   «Opciones de desarrollo» de la página de login del taller.
 2. **Asistente de bienvenida** (3 pasos, axe en el resultado): ritmo favorito **rápido**, cuentas (se dejan vacías)
    y región. Termina con los siguientes pasos y no vuelve a aparecer.
 3. **Vincular mi ficha federativa** → `users` publica `federation.lookup.requested` → el ETL (la Lambda; en local, su receptor SNS) consulta la

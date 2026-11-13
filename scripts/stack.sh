@@ -14,10 +14,21 @@ if [ "${IDP:-0}" = 1 ]; then
   : "${OIDC_ISSUER_URI:?falta OIDC_ISSUER_URI: ¿se creó el login con make academy-auth?}"
   : "${OIDC_AUDIENCE:?falta OIDC_AUDIENCE: ¿se creó el login con make academy-auth?}"
   [ -n "${VITE_OIDC_AUTHORITY:-}" ] || [ -f "$ROOT/apps/web/.env" ] || { echo "Falta la configuración OIDC de la web"; exit 1; }
+elif [ "${LAN:-0}" = 1 ]; then
+  # Prueba en vivo (make dev-lan): la web y el IdP simulado se sirven por https://<IP>:5173 para los celulares de la
+  # sala. El token sale con ese issuer; los servicios bajan las llaves directo del IdP (sin pasar por el certificado).
+  LAN_IP="${LAN_IP:-$(ipconfig getifaddr en0 2>/dev/null || ipconfig getifaddr en1 2>/dev/null || true)}"
+  [ -n "$LAN_IP" ] || { echo "No se encontró la IP de la red local: conéctate a la Wi-Fi o define LAN_IP=..."; exit 1; }
+  WEB_ORIGIN="https://$LAN_IP:5173"
+  OIDC_ISSUER_URI="$WEB_ORIGIN/chessquery"
+  OIDC_AUDIENCE=default
+  export SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI=http://localhost:8090/chessquery/jwks
+  export LAN_IP WEB_ORIGIN
 else
   OIDC_ISSUER_URI=http://localhost:8090/chessquery
   OIDC_AUDIENCE=default   # audiencia que emite el IdP simulado en el flujo del navegador
 fi
+WEB_ORIGIN="${WEB_ORIGIN:-http://localhost:5173}"
 export OIDC_ISSUER_URI OIDC_AUDIENCE
 export AWS_ENDPOINT_URL=http://localhost:4566 AWS_REGION=us-east-1 AWS_DEFAULT_REGION=us-east-1
 export API_DOCS_ENABLED=true   # Swagger UI y /v3/api-docs en cada servicio (en la nube quedan apagados)
@@ -30,14 +41,37 @@ stop_stack() {
   docker compose -f "$ROOT/infra/docker-compose.yml" stop >/dev/null
 }
 
-wait_http() { # url, nombre
-  for _ in $(seq 1 90); do curl -sf "$1" >/dev/null && { echo "   $2 listo"; return 0; }; sleep 2; done
+wait_http() { # url, nombre (-k: en modo LAN la web usa el certificado local de mkcert)
+  for _ in $(seq 1 90); do curl -sfk "$1" >/dev/null && { echo "   $2 listo"; return 0; }; sleep 2; done
   echo "   $2 no respondió (ver $LOGS)"; return 1
+}
+
+# Certificado de mkcert para la IP actual (se rehace si cambió la red). mkcert -install deja su CA en el notebook.
+lan_certs() {
+  command -v mkcert >/dev/null || { echo "Falta mkcert: brew install mkcert && mkcert -install"; exit 1; }
+  local dir="$ROOT/.certs"
+  mkdir -p "$dir"
+  if [ "$(cat "$dir/ip" 2>/dev/null)" != "$LAN_IP" ] || [ ! -f "$dir/lan.pem" ]; then
+    mkcert -cert-file "$dir/lan.pem" -key-file "$dir/lan-key.pem" "$LAN_IP" localhost 127.0.0.1 >/dev/null 2>&1
+    echo "$LAN_IP" > "$dir/ip"
+  fi
+}
+
+# make demo-seed y make token leen este archivo para entrar por el mismo origen que los celulares.
+lan_seed_env() {
+  if [ "${LAN:-0}" = 1 ]; then
+    printf 'DEMO_BASE_URL="%s"\nDEMO_IDP_URL="%s"\nDEMO_CA_FILE="%s"\n' \
+      "$WEB_ORIGIN" "$OIDC_ISSUER_URI" "$(mkcert -CAROOT)/rootCA.pem" > "$LOGS/lan.env"
+  else
+    rm -f "$LOGS/lan.env"
+  fi
 }
 
 start_stack() {
   mkdir -p "$LOGS"
   trap stop_stack EXIT
+  if [ "${LAN:-0}" = 1 ]; then lan_certs; fi
+  lan_seed_env
 
   echo "== Infra local (Postgres, LocalStack, IdP simulado, Mailpit)"
   docker compose -f "$ROOT/infra/docker-compose.yml" up -d --wait >/dev/null
@@ -64,8 +98,12 @@ start_stack() {
   echo "== Web"
   if [ "${IDP:-0}" = 1 ]; then  # VITE_OIDC_* ya vienen en el entorno (o en apps/web/.env)
     (cd "$ROOT/apps/web" && VITE_WS_URL=ws://localhost:5173/ws exec npx vite --port 5173 --strictPort) > "$LOGS/web.log" 2>&1 &
+  elif [ "${LAN:-0}" = 1 ]; then  # vite.config.ts abre la red y el HTTPS con LAN=1
+    (cd "$ROOT/apps/web" && LAN=1 VITE_OIDC_AUTHORITY="$OIDC_ISSUER_URI" VITE_OIDC_CLIENT_ID=chessquery-web VITE_OIDC_PROVIDER=taller \
+      VITE_OIDC_SCOPE="openid profile email" VITE_WS_URL="wss://$LAN_IP:5173/ws" \
+      exec npx vite --port 5173 --strictPort) > "$LOGS/web.log" 2>&1 &
   else
-    (cd "$ROOT/apps/web" && VITE_OIDC_AUTHORITY="$OIDC_ISSUER_URI" VITE_OIDC_CLIENT_ID=chessquery-web \
+    (cd "$ROOT/apps/web" && VITE_OIDC_AUTHORITY="$OIDC_ISSUER_URI" VITE_OIDC_CLIENT_ID=chessquery-web VITE_OIDC_PROVIDER=taller \
       VITE_OIDC_SCOPE="openid profile email" VITE_WS_URL=ws://localhost:5173/ws \
       exec npx vite --port 5173 --strictPort) > "$LOGS/web.log" 2>&1 &
   fi
@@ -74,5 +112,5 @@ start_stack() {
   wait_http http://localhost:8081/actuator/health users
   wait_http http://localhost:8082/actuator/health tournament
   wait_http http://localhost:8083/actuator/health game
-  wait_http http://localhost:5173 web
+  wait_http "$WEB_ORIGIN" web
 }

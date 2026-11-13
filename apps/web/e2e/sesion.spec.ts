@@ -1,5 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
-import { expectAccessible, persona, type Persona } from './support/helpers';
+import { expect, test } from '@playwright/test';
+import { RUN, expectAccessible, fillIdp, persona } from './support/helpers';
 
 /**
  * Inicio, vencimiento y cierre de sesión, de punta a punta con el IdP simulado:
@@ -10,20 +10,38 @@ import { expectAccessible, persona, type Persona } from './support/helpers';
  */
 const IDP = /localhost:8090\/chessquery/;
 
-async function fillIdp(page: Page, who: Persona) {
-  await page.locator('input[name="username"]').fill(who.sub);
-  await page.locator('textarea[name="claims"]').fill(JSON.stringify({
-    email: who.email, email_verified: true, given_name: who.firstName, family_name: who.lastName,
-  }));
-  await page.locator('form').first().evaluate((f: HTMLFormElement) => f.submit());
-}
+test('taller: se entra solo con nombre y apellido, y el mismo nombre vuelve a la misma cuenta', async ({ browser }) => {
+  const nombre = `Martina${RUN}`;
+  const entrar = async () => {
+    const page = await (await browser.newContext()).newPage();
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Entrar como jugador' }).click();
+    await expect(page.getByRole('heading', { name: 'Entrar al taller' })).toBeVisible();
+    await expectAccessible(page);
+    // Sin apellido no deja entrar y lo dice
+    await page.getByLabel('Nombre').fill(nombre);
+    await page.getByRole('button', { name: 'Entrar' }).click();
+    await expect(page.getByRole('alert')).toHaveText('Escribe tu nombre y tu apellido para entrar.');
+    await page.getByLabel('Apellido').fill('Pérez Taller');
+    await page.getByRole('button', { name: 'Entrar' }).click();
+    await expect(page.getByRole('heading', { name: `Hola, ${nombre}` })).toBeVisible();
+    return page;
+  };
+  const first = await entrar();
+  const id = await first.evaluate(() => JSON.parse(atob(
+    (JSON.parse(sessionStorage.getItem(Object.keys(sessionStorage).find((k) => k.startsWith('oidc.user:'))!)!).access_token as string)
+      .split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).sub as string);
+  expect(id).toBe(`martina${RUN.toLowerCase()}-perez-taller`);
+  const second = await entrar();
+  await expect(second.getByRole('heading', { name: `Hola, ${nombre}` })).toBeVisible();
+});
 
 test('portada: el organizador entra a su sección, crea su club y cambia de modo', async ({ browser }) => {
   const page = await (await browser.newContext()).newPage();
   const orga = persona('Octavia');
   await page.goto('/');
   await expectAccessible(page);
-  await page.getByRole('button', { name: 'Entrar como organizador con Google' }).click();
+  await page.getByRole('button', { name: 'Entrar como organizador' }).click();
   await fillIdp(page, orga);
   await expect(page).toHaveURL(/\/club$/);
   await page.getByLabel('Nombre del club').fill(`Club Sesión ${orga.lastName}`);
@@ -52,7 +70,7 @@ test('sesión vencida: avisa y vuelve al login, de vuelta a la misma página; ce
   const page = await (await browser.newContext()).newPage();
   const who = persona('Vale');
   await page.goto('/');
-  await page.getByRole('button', { name: 'Entrar como jugador con Google' }).click();
+  await page.getByRole('button', { name: 'Entrar como jugador' }).click();
   await fillIdp(page, who);
   await expect(page.getByRole('heading', { name: `Hola, ${who.firstName}` })).toBeVisible();
 
@@ -76,5 +94,5 @@ test('sesión vencida: avisa y vuelve al login, de vuelta a la misma página; ce
   await expectAccessible(page);
   await confirm.getByRole('button', { name: 'Cerrar sesión' }).click();
   await expect(page.getByRole('status').filter({ hasText: 'Cerraste sesión' })).toBeVisible({ timeout: 15_000 });
-  await expect(page.getByRole('button', { name: 'Entrar como jugador con Google' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Entrar como jugador' })).toBeVisible();
 });

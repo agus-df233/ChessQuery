@@ -13,13 +13,28 @@ if [ "${IDP:-0}" = 1 ]; then
    Issuer: $OIDC_ISSUER_URI
    Si algo responde 401, revisar el token en https://jwt.ms (iss, aud, email). Logs: .logs/ · Ctrl+C apaga todo.
 EOF
+elif [ "${LAN:-0}" = 1 ]; then
+  cat <<EOF
+
+== Listo para la prueba en vivo: $WEB_ORIGIN  (celulares en la misma Wi-Fi)
+   El público escanea este QR. La primera vez el celular avisa del certificado local: «Ver detalles» → «Visitar».
+EOF
+  # QR en la terminal con la misma librería que usa la web (qrcode)
+  (cd "$ROOT/apps/web" && node -e "require('qrcode').toString(process.argv[1], {type: 'terminal', small: true}).then(console.log)" "$WEB_ORIGIN")
+  cat <<EOF
+   Entrar: "Entrar como jugador" → nombre y apellido (el mismo nombre vuelve a la misma cuenta). Solo en una Wi-Fi
+   de confianza: el IdP simulado deja entrar como cualquiera y los datos son ficticios.
+   Semilla de la demo: make demo-seed · Pantalla de la sala: $WEB_ORIGIN/torneos/<id>/pantalla?modo=proyector
+   Cámara sin avisos (celular del organizador): instala la CA de mkcert (ver docs/demo/prueba-en-vivo.md).
+   Logs: .logs/  ·  Ctrl+C para apagar todo.
+EOF
 else
 cat <<'EOF'
 
 == Listo: http://localhost:5173
-   Entrar: "Entrar con mi correo" → en el IdP simulado escribe cualquier usuario (será tu cuenta) y en "claims":
-     {"email":"ana@ejemplo.cl","email_verified":true,"given_name":"Ana","family_name":"Soto"}
-   Otro jugador: otra ventana de incógnito con otro usuario (para desafiarse o inscribirse en un torneo).
+   Entrar: "Entrar como jugador" → nombre y apellido (el mismo nombre vuelve a la misma cuenta; sujeto y claims a
+     mano en «Opciones de desarrollo»).
+   Otro jugador: otra ventana de incógnito con otro nombre (para desafiarse o inscribirse en un torneo).
    Ficha federativa de prueba: cualquier id que empiece con 7 (la Federación es falsa, datos ficticios).
    Logs: .logs/  ·  Correos: http://localhost:8025  ·  Ctrl+C para apagar todo.
    API (Swagger): http://localhost:8081/swagger-ui.html · :8082 · :8083 — token para «Authorize»: make token

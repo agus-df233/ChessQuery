@@ -26,11 +26,16 @@ COMPOSE := docker compose -f infra/docker-compose.yml
 LOCAL_AWS := AWS_ENDPOINT_URL=http://localhost:4566 AWS_REGION=us-east-1 AWS_DEFAULT_REGION=us-east-1 \
              AWS_ACCESS_KEY_ID=test AWS_SECRET_ACCESS_KEY=test
 
-.PHONY: dev dev-idp demo-seed token local-up local-down users tournament game web etl-setup etl-fide-local federation-contract federation-tournaments-local etl-bus-local etl-docs arquitectura-docs test test-java test-etl test-web e2e image tf-check complexity
+.PHONY: dev dev-lan dev-idp demo-seed token local-up local-down users tournament game web etl-setup etl-fide-local federation-contract federation-tournaments-local etl-bus-local etl-docs arquitectura-docs test test-java test-etl test-web e2e image tf-check complexity
 
 # Stack completo con IdP simulado y Federación falsa (no necesita tenant de Entra). Ver scripts/dev.sh.
 dev:
 	bash scripts/dev.sh
+
+# Prueba en vivo: la misma app abierta a la Wi-Fi por HTTPS (mkcert) para los celulares de la sala y el proyector.
+# Ver docs/demo/prueba-en-vivo.md. Solo en una red de confianza: el IdP simulado deja entrar como cualquiera.
+dev-lan:
+	LAN=1 bash scripts/dev.sh
 
 # Misma app local con el login real con Google (Cognito del lab): prueba el login antes de desplegar.
 # Toma issuer, client id y dominio de las salidas de Terraform; http://localhost:5173/app ya es callback del cliente.
@@ -102,13 +107,16 @@ test-web:
 e2e:
 	bash scripts/e2e.sh
 
+# Con make dev-lan, .logs/lan.env apunta la semilla al origen de la red local (mismo issuer que los celulares).
+SEED_ENV := set -a; [ -f .logs/lan.env ] && . ./.logs/lan.env; set +a;
+
 demo-seed:
-	python3 scripts/demo_seed.py
+	@$(SEED_ENV) python3 scripts/demo_seed.py
 
 # Token de una persona de la demo (jugador, jugadora u organizadora) para «Authorize» en Swagger: make token QUIEN=organizadora
 QUIEN ?= jugador
 token:
-	@python3 scripts/demo_seed.py --token $(QUIEN)
+	@$(SEED_ENV) python3 scripts/demo_seed.py --token $(QUIEN)
 
 image:
 	mvn -B -ntp -q -pl services/users -am -DskipTests package jib:dockerBuild -Djib.from.platforms=linux/arm64

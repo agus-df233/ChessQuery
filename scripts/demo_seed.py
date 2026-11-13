@@ -12,6 +12,7 @@ from __future__ import annotations
 import json
 import os
 import random
+import ssl
 import sys
 import urllib.error
 import urllib.parse
@@ -22,16 +23,22 @@ BASE = os.environ.get("DEMO_BASE_URL", "http://localhost:5173")
 IDP = os.environ.get("DEMO_IDP_URL", "http://localhost:8090/chessquery")
 CLIENT_ID = os.environ.get("DEMO_CLIENT_ID", "chessquery-web")
 REDIRECT = f"{BASE}/app"
+# make dev-lan: la web usa el certificado de mkcert; se confía en su CA solo para estas llamadas.
+CA_FILE = os.environ.get("DEMO_CA_FILE")
+HTTPS = urllib.request.HTTPSHandler(context=ssl.create_default_context(cafile=CA_FILE) if CA_FILE else None)
+urllib.request.install_opener(urllib.request.build_opener(HTTPS))
 
 FIRST = ["Tomás", "Valentina", "Matías", "Catalina", "Benjamín", "Javiera", "Vicente", "Antonia", "Joaquín",
          "Isidora", "Martín", "Florencia", "Agustín", "Josefa", "Lucas", "Emilia"]
 LAST = ["González", "Muñoz", "Rojas", "Díaz", "Pérez", "Soto", "Contreras", "Silva", "Martínez", "Sepúlveda",
         "Morales", "Fuentes", "Hernández", "Torres", "Araya", "Flores"]
 
+# El sujeto es el que arma la página de login del taller con ese nombre y apellido (infra/mock-oidc/login.ftl): para
+# entrar como la organizadora basta escribir «Profe» y «Demo».
 PEOPLE = {
-    "organizadora": {"sub": "demo-organizadora", "given_name": "Profe", "family_name": "Demo"},
-    "jugadora": {"sub": "demo-jugadora", "given_name": "Valentina", "family_name": "Nueva"},
-    "jugador": {"sub": "demo-jugador", "given_name": "Tomás", "family_name": "Conectado"},
+    "organizadora": {"sub": "profe-demo", "given_name": "Profe", "family_name": "Demo"},
+    "jugadora": {"sub": "valentina-nueva", "given_name": "Valentina", "family_name": "Nueva"},
+    "jugador": {"sub": "tomas-conectado", "given_name": "Tomás", "family_name": "Conectado"},
 }
 
 
@@ -41,8 +48,9 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
 
 
 def claims_of(person: dict) -> dict:
-    email = f"{person['sub'].removeprefix('demo-')}@demo.chessquery.cl"
-    return {"email": email, "email_verified": True, "given_name": person["given_name"], "family_name": person["family_name"]}
+    """Las mismas claims que arma la página del taller sin correo (email sintético, no verificado)."""
+    return {"email": f"{person['sub']}@taller.local", "email_verified": False,
+            "given_name": person["given_name"], "family_name": person["family_name"]}
 
 
 def login(person: dict) -> str:
@@ -50,7 +58,7 @@ def login(person: dict) -> str:
     query = urllib.parse.urlencode({"client_id": CLIENT_ID, "redirect_uri": REDIRECT, "response_type": "code",
                                     "scope": "openid profile email", "state": "demo", "nonce": "demo"})
     form = urllib.parse.urlencode({"username": person["sub"], "claims": json.dumps(claims_of(person))}).encode()
-    opener = urllib.request.build_opener(_NoRedirect)
+    opener = urllib.request.build_opener(_NoRedirect, HTTPS)
     try:
         opener.open(urllib.request.Request(f"{IDP}/authorize?{query}", data=form, method="POST"))
         raise SystemExit("El IdP simulado no devolvió el código de autorización")
@@ -167,15 +175,15 @@ def main() -> None:
         "lichessUsername": "e2e_demo_tomas", "chesscomUsername": "e2e-demo-tomas"})
     ensure_friends(tokens["jugador"], tokens["jugadora"], ids["jugadora"], ids["jugador"])
 
-    print("\n== Listo. Para entrar: botón «Entrar con mi correo», sujeto y claims (copiar y pegar):")
+    print("\n== Listo. Para entrar: «Entrar como jugador» u «organizador» y escribir el nombre y el apellido:")
     for key, person in PEOPLE.items():
-        print(f"  {key:13} sujeto: {person['sub']:18} claims: {json.dumps(claims_of(person), ensure_ascii=False)}")
+        print(f"  {key:13} nombre: {person['given_name']:10} apellido: {person['family_name']}")
     print("\n== Qué mostrar")
     print(f"  Monitor de la sala (Liga Demo): {BASE}/torneos/{league['id']}/pantalla")
     print(f"  Seguir a un jugador (apoderado): {BASE}/torneos/{league['id']}")
     print(f"  Acreditar con QR (Abierto Demo): {BASE}/club/torneos/{open_t['id']}/acreditacion")
     print(f"  Sala de clase «{room['name']}»: {BASE}/club/salas/{room['id']}  · código para alumnos: {room['code']}")
-    print(f"  Bienvenida: entrar como {PEOPLE['jugadora']['sub']} → {BASE}/app")
+    print(f"  Bienvenida: entrar como {PEOPLE['jugadora']['given_name']} {PEOPLE['jugadora']['family_name']} → {BASE}/app")
 
 
 def print_token(who: str) -> None:

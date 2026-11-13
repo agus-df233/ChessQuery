@@ -11,19 +11,28 @@ export const persona = (firstName: string): Persona => ({
 });
 
 /**
- * Login por la portada con el IdP simulado (hace de Entra): "Entrar con mi correo" → formulario del IdP con el
+ * Formulario del IdP simulado con un sujeto y claims exactos (las «Opciones de desarrollo» de la página de login del
+ * taller, infra/mock-oidc/login.ftl), como los entregaría el IdP real. El envío salta la validación del formulario.
+ */
+export async function fillIdp(page: Page, who: Persona) {
+  await page.locator('details').evaluate((d: HTMLDetailsElement) => { d.open = true; });
+  await page.locator('input[name="username"]').fill(who.sub);
+  await page.locator('textarea[name="claims"]').fill(JSON.stringify({
+    email: who.email, email_verified: true, given_name: who.firstName, family_name: who.lastName,
+  }));
+  await page.locator('form').first().evaluate((f: HTMLFormElement) => f.submit());
+}
+
+/**
+ * Login por la portada con el IdP simulado (modo taller): "Entrar como jugador" → formulario del IdP con el
  * sujeto y los claims que Entra entregaría (email, given_name, family_name).
  */
 export async function login(browser: Browser, who: Persona, options: BrowserContextOptions = {}): Promise<Page> {
   const context = await browser.newContext(options);
   const page = await context.newPage();
   await page.goto('/');
-  await page.getByRole('button', { name: 'Entrar con mi correo' }).click();
-  await page.locator('input[name="username"]').fill(who.sub);
-  await page.locator('textarea[name="claims"]').fill(JSON.stringify({
-    email: who.email, email_verified: true, given_name: who.firstName, family_name: who.lastName,
-  }));
-  await page.locator('form').first().evaluate((f: HTMLFormElement) => f.submit());
+  await page.getByRole('button', { name: 'Entrar como jugador' }).click();
+  await fillIdp(page, who);
   await expect(page.getByRole('heading', { name: `Hola, ${who.firstName}` })).toBeVisible();
   return page;
 }
@@ -35,11 +44,7 @@ export async function login(browser: Browser, who: Persona, options: BrowserCont
 export async function loginAt(browser: Browser, who: Persona, path: string): Promise<Page> {
   const page = await (await browser.newContext()).newPage();
   await page.goto(path);
-  await page.locator('input[name="username"]').fill(who.sub);
-  await page.locator('textarea[name="claims"]').fill(JSON.stringify({
-    email: who.email, email_verified: true, given_name: who.firstName, family_name: who.lastName,
-  }));
-  await page.locator('form').first().evaluate((f: HTMLFormElement) => f.submit());
+  await fillIdp(page, who);
   await expect(page).toHaveURL(new RegExp(`${path.replace(/[?]/g, '\\?')}$`));
   return page;
 }

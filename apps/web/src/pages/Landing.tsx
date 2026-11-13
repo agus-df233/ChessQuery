@@ -1,7 +1,7 @@
 import { Link, Navigate } from 'react-router-dom';
 import { useAuth } from 'react-oidc-context';
 import { Button, Card } from '@chessquery/ui-lib';
-import { googleSignin, isCognito } from '../auth/provider';
+import { googleSignin, isCognito, isTaller } from '../auth/provider';
 
 /**
  * Directo a Google, sin pasar por la pantalla del IdP: `domain_hint=google` en Entra External ID ("issuer
@@ -34,13 +34,13 @@ const ROLES: RoleAccess[] = [
   },
 ];
 
-const RoleCard = ({ role, onEnter, loading }: { role: RoleAccess; onEnter: () => void; loading: boolean }) => (
+const RoleCard = ({ role, onEnter, loading, taller }: { role: RoleAccess; onEnter: () => void; loading: boolean; taller: boolean }) => (
   <article aria-labelledby={`rol-${role.key}`}>
     <Card className="cq-role-card">
       <p className="cq-eyebrow">{role.eyebrow}</p>
       <h2 id={`rol-${role.key}`}><span aria-hidden="true">{role.icon}</span> {role.title}</h2>
       <ul>{role.points.map((point) => <li key={point}>{point}</li>)}</ul>
-      <Button size="lg" fullWidth onClick={onEnter} loading={loading}>{role.cta} con Google</Button>
+      <Button size="lg" fullWidth onClick={onEnter} loading={loading}>{taller ? role.cta : `${role.cta} con Google`}</Button>
     </Card>
   </article>
 );
@@ -50,7 +50,9 @@ export const Landing = () => {
   const auth = useAuth();
   if (auth.isAuthenticated) return <Navigate to="/app" replace />;
   const error = loginErrorMessage(auth.error);
-  const enter = (to: string) => void auth.signinRedirect({ ...googleSignin(), state: to });
+  const taller = isTaller();
+  // En el taller no hay Google: el IdP local pide nombre y apellido
+  const enter = (to: string) => void auth.signinRedirect(taller ? { state: to } : { ...googleSignin(), state: to });
   return (
     <main className="cq-landing">
       <header className="cq-landing-hero">
@@ -60,14 +62,18 @@ export const Landing = () => {
         {error && <p role="alert" className="cq-error-text">{error}</p>}
       </header>
       <section className="cq-role-cards" aria-label="Elige cómo entrar">
-        {ROLES.map((role) => <RoleCard key={role.key} role={role} onEnter={() => enter(role.to)} loading={auth.isLoading} />)}
+        {ROLES.map((role) => <RoleCard key={role.key} role={role} onEnter={() => enter(role.to)} loading={auth.isLoading} taller={taller} />)}
       </section>
-      {!isCognito() && (
+      {!isCognito() && !taller && (
         <p className="cq-landing-alt">
           <Button variant="secondary" onClick={() => void auth.signinRedirect()} disabled={auth.isLoading}>Entrar con mi correo</Button>
         </p>
       )}
-      <p className="cq-muted cq-landing-note">ChessQuery no guarda contraseñas: tu identidad la verifica Google. Si ya tienes club, cambias de modo cuando quieras.</p>
+      <p className="cq-muted cq-landing-note">
+        {taller
+          ? 'Modo taller: entras solo con tu nombre y apellido, sin contraseña. Si ya tienes club, cambias de modo cuando quieras.'
+          : 'ChessQuery no guarda contraseñas: tu identidad la verifica Google. Si ya tienes club, cambias de modo cuando quieras.'}
+      </p>
       <nav className="cq-landing-public" aria-label="Sin cuenta">
         <span className="cq-muted">Sin cuenta:</span> <Link to="/ranking">Ranking de Chile</Link> · <Link to="/torneos">Torneos y calendario</Link>
       </nav>

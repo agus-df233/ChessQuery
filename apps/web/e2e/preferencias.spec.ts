@@ -20,7 +20,7 @@ test('con colores forzados la portada, el inicio y un diálogo siguen accesibles
   const anon = await (await browser.newContext({ forcedColors: 'active' })).newPage();
   await anon.goto('/');
   await expectAccessible(anon);
-  await expect(anon.getByRole('button', { name: 'Entrar como jugador con Google' })).toBeVisible();
+  await expect(anon.getByRole('button', { name: 'Entrar como jugador' })).toBeVisible();
 
   const page = await login(browser, persona('Contraste'), { forcedColors: 'active' });
   await expectAccessible(page);

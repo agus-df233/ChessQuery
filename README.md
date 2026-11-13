@@ -190,8 +190,9 @@ make demo-seed    # (en otra terminal) club, torneos, sala y cuentas listas para
 - la Federación, Lichess y Chess.com falsos (datos ficticios);
 - la web.
 
-Para entrar: **«Entrar con mi correo»**, cualquier usuario y los claims que imprime la consola. No necesita acceso a
-AWS. Los logs quedan en `.logs/`.
+Para entrar: **«Entrar como jugador»** (o «organizador») y tu nombre y apellido; el mismo nombre vuelve a la misma
+cuenta. No necesita acceso a AWS. Los logs quedan en `.logs/`. Para un taller con celulares por la Wi-Fi y proyector:
+`make dev-lan` ([guía](./docs/demo/prueba-en-vivo.md)).
 
 ## 🗂 Qué hay en cada carpeta
 

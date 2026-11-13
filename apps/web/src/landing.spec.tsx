@@ -34,6 +34,19 @@ describe('Portada', () => {
     expect(await axe(container)).toHaveNoViolations();
   });
 
+  it('en el taller (IdP local) se entra con el nombre: sin Google ni botón de correo', async () => {
+    vi.stubEnv('VITE_OIDC_PROVIDER', 'taller');
+    const { container } = renderLanding();
+    fireEvent.click(screen.getByRole('button', { name: 'Entrar como jugador' }));
+    expect(auth.signinRedirect).toHaveBeenLastCalledWith({ state: '/app' });
+    fireEvent.click(screen.getByRole('button', { name: 'Entrar como organizador' }));
+    expect(auth.signinRedirect).toHaveBeenLastCalledWith({ state: '/club' });
+    expect(screen.queryByRole('button', { name: 'Entrar con mi correo' })).toBeNull();
+    expect(screen.getByText(/Modo taller: entras solo con tu nombre/)).toBeInTheDocument();
+    expect(await axe(container)).toHaveNoViolations();
+    vi.unstubAllEnvs();
+  });
+
   it('con Cognito va directo a Google y no ofrece el correo (el login es solo con Google)', () => {
     vi.stubEnv('VITE_OIDC_PROVIDER', 'cognito');
     renderLanding();

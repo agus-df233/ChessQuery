@@ -38,14 +38,18 @@ services:
       timeout: 5s
       retries: 30
 
-  # IdP de desarrollo (reemplaza a Entra External ID solo en local): emite JWT reales firmados para probar la API
-  # autenticada y el login de la web sin tenant. Issuer: http://localhost:8090/chessquery (ver docs/desarrollo-local.md).
+  # IdP de desarrollo (reemplaza al IdP real solo en local): emite JWT reales firmados para probar la API
+  # autenticada y el login de la web sin tenant. Issuer: http://localhost:8090/chessquery (o https://<IP>:5173/chessquery
+  # con make dev-lan; ver docs/demo/prueba-en-vivo.md).
   mock-oidc:
     image: ghcr.io/navikt/mock-oauth2-server:2.1.10
     environment:
       SERVER_PORT: "8080"
       # Sin callbacks: el token lleva sub = client_id y aud = scope (usar scope=chessquery-api).
       JSON_CONFIG: '{"interactiveLogin": true}'
+    # Login del taller: nombre y apellido en vez de sujeto + JSON de claims (la imagen lee sus plantillas de acá)
+    volumes:
+      - ./mock-oidc/login.ftl:/app/resources/templates/login.ftl:ro
     ports: ["127.0.0.1:8090:8080"]
 
   mailpit:

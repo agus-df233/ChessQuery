@@ -14,6 +14,12 @@ const env = import.meta.env;
 
 export const isCognito = (provider: string | undefined = env.VITE_OIDC_PROVIDER) => provider === 'cognito';
 
+/**
+ * IdP simulado del taller (`VITE_OIDC_PROVIDER=taller`, lo fija `make dev`/`make dev-lan`): se entra con nombre y
+ * apellido en su propia página (infra/mock-oidc/login.ftl), sin Google.
+ */
+export const isTaller = (provider: string | undefined = env.VITE_OIDC_PROVIDER) => provider === 'taller';
+
 /** El token que va como `Authorization: Bearer` (y en el WebSocket). */
 export const bearerOf = (user: User | null | undefined, cognito = isCognito()): string | null =>
   (cognito ? user?.id_token : user?.access_token) ?? null;
