@@ -89,7 +89,10 @@ def call(token: str, method: str, path: str, body: dict | None = None, ok_missin
 def roster_rows() -> list[dict]:
     """16 jugadores ficticios con ELO nacional entre 1300 y 2100 (semilla fija: siempre los mismos)."""
     rng = random.Random(2026)
-    return [{"firstName": FIRST[i], "lastName": f"{LAST[i]} Demo", "email": f"alumno{i + 1:02d}@demo.chessquery.cl",
+    # El correo identifica al jugador entre clubes: va con la organizadora de la semilla, para que una base local que ya
+    # tenía otra semilla no deje al club nuevo sin roster
+    org = PEOPLE["organizadora"]["sub"]
+    return [{"firstName": FIRST[i], "lastName": f"{LAST[i]} Demo", "email": f"alumno{i + 1:02d}.{org}@demo.chessquery.cl",
              "eloNational": rng.randrange(1300, 2100, 10), "tags": ["demo"]} for i in range(16)]
 
 
@@ -148,6 +151,27 @@ def ensure_room(org: str) -> dict:
                                                         "minutes": 10, "incrementSeconds": 0})
 
 
+# Partida de ejemplo para la mesa 1 de la ronda 1 de la Liga (una apertura española): la pantalla de la sala la
+# reproduce como «partida destacada» desde el primer minuto.
+SAMPLE_GAME = ["e4", "e5", "Nf3", "Nc6", "Bb5", "a6", "Ba4", "Nf6", "O-O", "Be7", "Re1", "b5", "Bb3", "d6", "c3", "O-O"]
+
+
+def ensure_sample_game(org: str, tid: int) -> None:
+    """Publica la partida de ejemplo si la mesa aún no tiene una (como si el árbitro la hubiera pasado de la planilla)."""
+    if call(org, "GET", f"/api/public/tournaments/{tid}/games/1/1", ok_missing=True) is None:
+        call(org, "POST", f"/api/tournaments/{tid}/rounds/1/boards/1/game/publish", {"moves": SAMPLE_GAME})
+
+
+def ensure_demo_board(org: str, room_id: int) -> None:
+    """Pizarra del docente con un ejercicio listo (la oposición), oculta: el docente la muestra cuando quiera."""
+    room = call(org, "GET", f"/api/rooms/{room_id}")
+    if room.get("demo") and room["demo"].get("note"):
+        return
+    call(org, "PUT", f"/api/rooms/{room_id}/demo", {"fen": "4k3/8/8/4P3/4K3/8/8/8 w - - 0 1", "moves": [], "cursor": 0,
+                                                    "marks": None, "note": "Juegan las blancas: ¿cómo ganan la oposición?",
+                                                    "visible": False})
+
+
 def ensure_friends(a: str, b: str, b_id: int, a_id: int) -> None:
     status = call(a, "GET", f"/api/friends/status/{b_id}")["status"]
     if status == "NONE":
@@ -168,11 +192,14 @@ def main() -> None:
     league = ensure_league(org, roster)
     open_t = ensure_open(org, roster)
     room = ensure_room(org)
+    ensure_sample_game(org, league["id"])
+    ensure_demo_board(org, room["id"])
     # Tomás ya pasó la bienvenida y vinculó Lichess y Chess.com (los dobles locales responden a usernames «e2e…»);
     # Valentina queda sin tocar: al entrar ve el asistente de bienvenida.
     call(tokens["jugador"], "PUT", "/api/users/me/profile", {
         "welcomed": True, "preferredCategory": "BLITZ", "region": "Valparaíso",
-        "lichessUsername": "e2e_demo_tomas", "chesscomUsername": "e2e-demo-tomas"})
+        # Únicos por persona de la semilla (una base con otra semilla ya los tiene tomados)
+        "lichessUsername": f"e2e_{PEOPLE['jugador']['sub'].replace('-', '_')}", "chesscomUsername": f"e2e-{PEOPLE['jugador']['sub']}"})
     ensure_friends(tokens["jugador"], tokens["jugadora"], ids["jugadora"], ids["jugador"])
 
     print("\n== Listo. Para entrar: «Entrar como jugador» u «organizador» y escribir el nombre y el apellido:")
@@ -183,6 +210,9 @@ def main() -> None:
     print(f"  Seguir a un jugador (apoderado): {BASE}/torneos/{league['id']}")
     print(f"  Acreditar con QR (Abierto Demo): {BASE}/club/torneos/{open_t['id']}/acreditacion")
     print(f"  Sala de clase «{room['name']}»: {BASE}/club/salas/{room['id']}  · código para alumnos: {room['code']}")
+    print(f"  Pizarra del docente en el proyector: {BASE}/club/salas/{room['id']}/pizarra?modo=proyector")
+    print(f"  Planilla de una mesa (foto o a mano): {BASE}/club/torneos/{league['id']}/rondas/2/mesas/1")
+    print(f"  Partida publicada (pública): {BASE}/torneos/{league['id']}/partidas/1/1")
     print(f"  Bienvenida: entrar como {PEOPLE['jugadora']['given_name']} {PEOPLE['jugadora']['family_name']} → {BASE}/app")
 
 

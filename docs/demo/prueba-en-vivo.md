@@ -30,9 +30,16 @@ El resto del público no instala nada: la primera vez el navegador avisa del cer
 ## 2. El día del taller
 
 ```bash
-make dev-lan           # levanta todo y muestra la URL https://<IP>:5173 y un QR en la terminal
-make demo-seed         # (otra terminal) club, torneos, sala y cuentas de la demo, por el mismo origen de la red
+export ANTHROPIC_API_KEY=…   # opcional: activa la lectura de fotos de planillas (ADR-0003). Nunca va en el repo
+make dev-lan                 # levanta todo y muestra la URL https://<IP>:5173 y un QR en la terminal
+make demo-seed               # (otra terminal) club, torneos, sala con pizarra, una partida publicada y las cuentas
 ```
+
+- **Entrar:** «Entrar como jugador» u «organizador» y escribir el nombre y el apellido. El mismo nombre vuelve a la
+  misma cuenta. Si dos personas se llaman igual, que cada una agregue su correo. La docente de la semilla es «Profe»
+  «Demo».
+- **Sin la llave de Anthropic** todo funciona igual, salvo que la planilla se carga a mano (pegando o tipeando las
+  jugadas en español o en inglés) en lugar de fotografiarla.
 
 - El público escanea el QR de la terminal (o el de la pantalla del torneo) y entra con su nombre.
 - `Ctrl+C` en la terminal de `make dev-lan` apaga todo: servicios, web e infraestructura.
@@ -59,15 +66,25 @@ celulares a esa red y vuelve a correr `make dev-lan` (la IP cambia y el certific
   - Los controles y el cursor se esconden a los 5 s sin mover el mouse; vuelven con cualquier tecla o movimiento.
   - Si se cae la conexión, la pantalla muestra «Reconectando…» en vez de dejar datos viejos sin avisar.
 
-## 4. Guion del taller (≈ 60 min)
+## 4. Guion del taller (≈ 75 min)
 
-1. **Entrada (5 min):** el QR en el proyector; cada asistente entra con su nombre desde el celular.
-2. **Sala de juego (20 min):** el docente crea la sala en `/club/salas`, proyecta el código y asigna los tableros.
-   Los que sobran miran como espectadores.
-3. **Partidas en línea (10 min):** desafío abierto por QR entre asistentes.
-4. **Mini torneo (20 min):** inscripción, acreditación con QR en la mesa, rondas generadas con los presentes y
-   resultados que aparecen al instante en el proyector.
-5. **Cierre (5 min):** el organizador cierra el torneo y el proyector muestra el podio y la tabla final.
+1. **Entrada (5 min):** el QR en el proyector. Cada asistente entra con su nombre desde el celular.
+2. **Pizarra del docente (15 min):** en la sala (`/club/salas/<id>`), «Abrir en el proyector ↗» abre la pizarra en
+   otra ventana, con la misma sesión, para arrastrarla al proyector.
+   - El docente elige un ejercicio o arma la posición («Armar posición»).
+   - Analiza con jugadas legales («Analizar»), dibuja flechas y casillas y escribe una nota.
+   - Con «Mostrar a la sala», el proyector y los celulares de los alumnos la ven en vivo.
+3. **Sala de juego (15 min):** el docente proyecta el código y asigna los tableros; los que sobran miran como
+   espectadores. «Pantalla completa (proyector)» muestra los tableros de a 4.
+4. **Partidas en línea (10 min):** desafío abierto por QR entre asistentes. Al terminar, cada partida se reproduce
+   jugada por jugada.
+5. **Mini torneo (25 min):**
+   - inscripción, acreditación con QR en la mesa y rondas generadas con los presentes;
+   - los resultados aparecen al instante en el proyector;
+   - en cada mesa, «Planilla» permite fotografiar la planilla (o pegar las jugadas), elegir entre jugadas legales lo
+     que la lectura marcó como dudoso y publicar;
+   - el proyector la reproduce como «partida destacada».
+6. **Cierre (5 min):** el organizador cierra el torneo y el proyector muestra el podio y la tabla final.
 
 ## 5. Antes de empezar: chequeo rápido
 
@@ -76,3 +93,5 @@ celulares a esa red y vuelve a correr `make dev-lan` (la IP cambia y el certific
 - [ ] El celular del organizador abre la cámara en la acreditación sin aviso de certificado.
 - [ ] La pantalla del torneo en el proyector se lee desde el fondo de la sala y el QR se escanea a unos 5 m.
 - [ ] Al cargar un resultado, el proyector lo resalta en menos de 2 s.
+- [ ] La pizarra abierta en el proyector cambia al mover una pieza en el notebook.
+- [ ] Con la llave de Anthropic: una foto de prueba de una planilla se lee y se publica (si no, pegar las jugadas).
