@@ -216,6 +216,49 @@ class RoomFlowIntegrationTest {
     }
 
     @Test
+    void pizarraDelDocenteEnVivo() throws Exception {
+        JsonNode created = body(send(post("/api/rooms"), PROFE,
+                "{\"name\":\"Taller\",\"boards\":1,\"minutes\":5,\"incrementSeconds\":0}").andExpect(status().isCreated())
+                .andExpect(jsonPath("$.demo.fen").value(ChessRulesFen.INITIAL))
+                .andExpect(jsonPath("$.demo.visible").value(false)));
+        long room = created.get("id").asLong();
+        send(post("/api/rooms/join"), 1, "{\"code\":\"" + created.get("code").asText() + "\"}").andExpect(status().isOk())
+           .andExpect(jsonPath("$.demo").doesNotExist()); // oculta mientras el docente la prepara
+        String url = "/api/rooms/" + room + "/demo";
+
+        // Ejercicio: rey y peón contra rey, con la línea 1.Rd6 Rd8 y mostrando solo la primera jugada
+        String ejercicio = "{\"fen\":\"3k4/8/8/3KP3/8/8/8/8 w - - 0 1\",\"moves\":[\"Kd6\",\"Ke8\"],\"cursor\":1,"
+                + "\"marks\":\"[{\\\"from\\\":\\\"e5\\\",\\\"to\\\":\\\"e6\\\"}]\",\"note\":\" La oposición \",\"visible\":true}";
+        long before = version(room);
+        send(put(url), PROFE, ejercicio).andExpect(status().isOk())
+           .andExpect(jsonPath("$.demo.cursor").value(1))
+           .andExpect(jsonPath("$.demo.note").value("La oposición"))
+           .andExpect(jsonPath("$.demo.position").value(org.hamcrest.Matchers.startsWith("3k4/8/3K4/4P3/8/8/8/8 b")));
+        assertThat(version(room)).isGreaterThan(before);
+        mvc.perform(as(get("/api/rooms/" + room), 1)).andExpect(jsonPath("$.demo.moves.length()").value(2))
+           .andExpect(jsonPath("$.demo.marks").value("[{\"from\":\"e5\",\"to\":\"e6\"}]"));
+
+        // Abusos: un alumno no la toca; jugadas ilegales, FEN sin reyes o cursor fuera de la línea → 400
+        send(put(url), 1, ejercicio).andExpect(status().isForbidden());
+        send(put(url), PROFE, ejercicio.replace("Ke8", "Ke1")).andExpect(status().isBadRequest())
+           .andExpect(jsonPath("$.error").value("INVALID_POSITION"));
+        send(put(url), PROFE, ejercicio.replace("3k4/8/8/3KP3", "8/8/8/4P3")).andExpect(status().isBadRequest())
+           .andExpect(jsonPath("$.message").value("La posición necesita un rey de cada color"));
+        send(put(url), PROFE, ejercicio.replace("3k4/8/8/3KP3/8/8/8/8 w", "esto no es un fen")).andExpect(status().isBadRequest());
+        send(put(url), PROFE, ejercicio.replace("\"cursor\":1", "\"cursor\":3")).andExpect(status().isBadRequest())
+           .andExpect(jsonPath("$.error").value("INVALID_CURSOR"));
+
+        // El docente la oculta: la sala deja de verla
+        send(put(url), PROFE, ejercicio.replace("\"visible\":true", "\"visible\":false")).andExpect(status().isOk());
+        mvc.perform(as(get("/api/rooms/" + room), 1)).andExpect(jsonPath("$.demo").doesNotExist());
+    }
+
+    /** FEN de la posición inicial (lo devuelve la pizarra antes de que el docente la use). */
+    static final class ChessRulesFen {
+        static final String INITIAL = cl.chessquery.game.rules.ChessRules.INITIAL_FEN;
+    }
+
+    @Test
     void limitesDeSalasYDeIntentos() throws Exception {
         String sala = "{\"name\":\"Práctica\",\"boards\":1,\"minutes\":3,\"incrementSeconds\":2}";
         send(post("/api/rooms"), PROFE, sala.replace("\"boards\":1", "\"boards\":17")).andExpect(status().isBadRequest());

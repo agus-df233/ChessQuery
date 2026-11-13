@@ -39,6 +39,14 @@ public class Room {
     private Instant createdAt;
     private Instant closedAt;
 
+    // Pizarra del docente (V5__pizarra.sql)
+    private String demoFen;
+    private String demoMoves;
+    private int demoCursor;
+    private String demoMarks;
+    private String demoNote;
+    private boolean demoVisible;
+
     public boolean isOwnedBy(long playerId) {
         return organizerId != null && organizerId == playerId;
     }

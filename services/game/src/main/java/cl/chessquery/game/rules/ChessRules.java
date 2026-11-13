@@ -40,6 +40,45 @@ public final class ChessRules {
         return game;
     }
 
+    /**
+     * Posición de la pizarra del docente: un FEN con un rey de cada color, que la librería pueda jugar. Lanza
+     * {@link IllegalArgumentException} si no sirve.
+     */
+    public static ChessGame fromFen(String fen) {
+        ChessGame game;
+        try {
+            game = new ChessGame(fen == null ? "" : fen.trim());
+        } catch (RuntimeException e) {
+            throw new IllegalArgumentException("Posición inválida (FEN)");
+        }
+        // Antes de pedir las jugadas legales: sin reyes, la librería no puede calcularlas
+        if (game.getSquares(Piece.WHITE_KING).size() != 1 || game.getSquares(Piece.BLACK_KING).size() != 1) {
+            throw new IllegalArgumentException("La posición necesita un rey de cada color");
+        }
+        try {
+            game.getLegalMoves();
+        } catch (RuntimeException e) {
+            throw new IllegalArgumentException("Posición inválida (FEN)");
+        }
+        return game;
+    }
+
+    /** Juega una línea en SAN desde {@code fen} (análisis de la pizarra). Lanza si una jugada es ilegal o mal escrita. */
+    public static ChessGame replaySan(String fen, List<String> sanMoves) {
+        ChessGame game = fromFen(fen);
+        for (String san : sanMoves) {
+            Move move;
+            try {
+                move = game.getMove(NotationType.SAN, san);
+            } catch (RuntimeException e) { // IllegalMoveException incluida
+                throw new IllegalArgumentException("Jugada mal escrita: " + san);
+            }
+            if (move == null || !game.isLegalMove(move)) throw new IllegalArgumentException("Jugada ilegal: " + san);
+            game.playMove(move);
+        }
+        return game;
+    }
+
     /** Juega {@code uci} tras {@code previous}. Lanza {@link IllegalArgumentException} si es ilegal o mal escrita. */
     public static Played play(List<String> previous, String uci) {
         ChessGame game = replay(previous);

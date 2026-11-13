@@ -5,6 +5,7 @@ import cl.chessquery.game.api.GameDtos.GameView;
 import cl.chessquery.game.domain.Game;
 import cl.chessquery.game.domain.GameRepository;
 import cl.chessquery.game.room.RoomDtos.*;
+import cl.chessquery.game.rules.ChessRules;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -99,7 +100,21 @@ public class RoomQueries {
                 room.getMaxPlayers(), room.getInitialSeconds(), room.getIncrementSeconds(), room.category(),
                 room.getVersion(), organizer, mine == null ? null : mine.getBoardNo(),
                 mine == null ? null : mine.getGameId(),
-                people.stream().map(m -> member(m, tables)).toList(), boardViews);
+                people.stream().map(m -> member(m, tables)).toList(), boardViews, demo(room, organizer));
+    }
+
+    /** La pizarra: el docente siempre la ve; la sala, solo cuando él la muestra. Sin pizarra aún: la posición inicial. */
+    static DemoView demo(Room room, boolean organizer) {
+        if (!organizer && !room.isDemoVisible()) return null;
+        String fen = room.getDemoFen() == null ? ChessRules.INITIAL_FEN : room.getDemoFen();
+        List<String> moves = splitMoves(room.getDemoMoves());
+        int cursor = Math.min(room.getDemoCursor(), moves.size());
+        String position = ChessRules.replaySan(fen, moves.subList(0, cursor)).getFen();
+        return new DemoView(fen, moves, cursor, position, room.getDemoMarks(), room.getDemoNote(), room.isDemoVisible());
+    }
+
+    static List<String> splitMoves(String moves) {
+        return moves == null || moves.isBlank() ? List.of() : List.of(moves.trim().split("\\s+"));
     }
 
     private static Seat seat(Long playerId, Map<Long, String> names) {

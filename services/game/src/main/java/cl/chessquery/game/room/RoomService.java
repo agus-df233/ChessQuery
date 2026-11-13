@@ -7,9 +7,11 @@ import cl.chessquery.game.domain.Game;
 import cl.chessquery.game.domain.GameRepository;
 import cl.chessquery.game.domain.GameStatus;
 import cl.chessquery.game.room.RoomDtos.AssignRequest;
+import cl.chessquery.game.room.RoomDtos.DemoRequest;
 import cl.chessquery.game.room.RoomDtos.JoinRequest;
 import cl.chessquery.game.room.RoomDtos.RoomRequest;
 import cl.chessquery.game.room.RoomDtos.RoomView;
+import cl.chessquery.game.rules.ChessRules;
 import cl.chessquery.game.users.UsersClient;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -260,6 +262,30 @@ public class RoomService {
             if (!rooms.existsByCodeAndStatus(code, RoomStatus.OPEN)) return code;
         }
         throw new IllegalStateException("No se encontró un código libre para la sala");
+    }
+
+    /**
+     * Pizarra del docente: guarda la posición de partida, la línea de análisis y lo que se muestra. Solo el dueño de
+     * la sala; la posición y cada jugada se validan con las reglas (nunca se confía en el tablero del cliente).
+     */
+    @Transactional
+    public RoomView demo(UserPrincipal me, long id, DemoRequest req) {
+        Room room = ownedOpen(me, id);
+        if (req.cursor() > req.moves().size()) {
+            throw ApiException.badRequest("INVALID_CURSOR", "La pizarra no tiene tantas jugadas");
+        }
+        try {
+            ChessRules.replaySan(req.fen(), req.moves());
+        } catch (IllegalArgumentException e) {
+            throw ApiException.badRequest("INVALID_POSITION", e.getMessage());
+        }
+        room.setDemoFen(req.fen().trim());
+        room.setDemoMoves(String.join(" ", req.moves()));
+        room.setDemoCursor(req.cursor());
+        room.setDemoMarks(req.marks());
+        room.setDemoNote(req.note() == null || req.note().isBlank() ? null : req.note().trim());
+        room.setDemoVisible(req.visible());
+        return changed(room, me);
     }
 
     private RoomView changed(Room room, UserPrincipal me) {

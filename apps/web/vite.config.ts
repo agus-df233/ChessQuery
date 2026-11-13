@@ -51,7 +51,8 @@ export default defineConfig({
         manualChunks(id) {
           if (!id.includes('node_modules')) return undefined;
           // Las librerías de QR se cargan con import() (acreditación y códigos QR): que queden en sus propios chunks diferidos
-          if (/@zxing|\/qrcode\/|dijkstrajs|ts-custom-error/.test(id)) return undefined;
+          // chess.js (pizarra, visor, planillas) también: solo en las vistas que lo usan
+          if (/@zxing|\/qrcode\/|dijkstrajs|ts-custom-error|\/chess\.js\//.test(id)) return undefined;
           if (id.includes('oidc-client-ts') || id.includes('react-oidc-context')) return 'vendor-auth';
           if (id.includes('@tanstack')) return 'vendor-query';
           if (id.includes('react-router')) return 'vendor-router';

@@ -26,6 +26,20 @@ class ChessRulesTest {
     }
 
     @Test
+    void pizarraDesdeUnFenConJugadasEnSan() {
+        var game = ChessRules.replaySan("3k4/8/8/3KP3/8/8/8/8 w - - 0 1", List.of("Kd6", "Ke8", "e6"));
+        assertThat(game.getFen()).startsWith("4k3/8/3KP3/8/8/8/8/8 b");
+        assertThat(ChessRules.replaySan(ChessRules.INITIAL_FEN, List.of()).getFen()).isEqualTo(ChessRules.INITIAL_FEN);
+        assertThatThrownBy(() -> ChessRules.replaySan(ChessRules.INITIAL_FEN, List.of("e5")))
+                .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("e5");
+        assertThatThrownBy(() -> ChessRules.replaySan(ChessRules.INITIAL_FEN, List.of("Zz9")))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> ChessRules.fromFen("8/8/8/8/8/8/8/8 w - - 0 1"))
+                .hasMessage("La posición necesita un rey de cada color");
+        assertThatThrownBy(() -> ChessRules.fromFen(null)).hasMessage("Posición inválida (FEN)");
+    }
+
+    @Test
     void jugadasIlegalesOMalEscritasSeRechazan() {
         assertThatThrownBy(() -> ChessRules.play(List.of(), "e2e5")).isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> ChessRules.play(List.of(), "e7e5")).isInstanceOf(IllegalArgumentException.class);

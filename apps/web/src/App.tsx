@@ -1,4 +1,6 @@
+import { Suspense, lazy } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
+import { Skeleton } from '@chessquery/ui-lib';
 import { Layout } from './components/Layout';
 import { RequireAuth } from './auth/guards';
 import { Landing } from './pages/Landing';
@@ -21,6 +23,9 @@ import { TournamentScreen } from './pages/TournamentScreen';
 import { ClaimInvite } from './pages/ClaimInvite';
 import { OrganizerCheckin } from './pages/OrganizerCheckin';
 import { OrganizerCredentials } from './pages/OrganizerCredentials';
+
+// Pizarra en el proyector: trae chess.js, así que se carga recién cuando se abre
+const RoomDemoScreen = lazy(() => import('./pages/RoomDemoScreen').then((m) => ({ default: m.RoomDemoScreen })));
 
 /** Rutas: `/`, `/ranking` y `/torneos` públicas; `/app/**` jugador; `/club/**` organizador (o su creación). */
 export const App = () => (
@@ -54,6 +59,7 @@ export const App = () => (
     <Route path="/club/torneos/:id/credenciales" element={<RequireAuth><Layout><OrganizerCredentials /></Layout></RequireAuth>} />
     <Route path="/club/salas" element={<RequireAuth><Layout><OrganizerRooms /></Layout></RequireAuth>} />
     <Route path="/club/salas/:id" element={<RequireAuth><Layout><OrganizerRoom /></Layout></RequireAuth>} />
+    <Route path="/club/salas/:id/pizarra" element={<RequireAuth><Suspense fallback={<Skeleton height={400} />}><RoomDemoScreen /></Suspense></RequireAuth>} />
     <Route path="*" element={<Navigate to="/" replace />} />
   </Routes>
 );

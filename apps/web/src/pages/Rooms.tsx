@@ -1,4 +1,4 @@
-import { FormEvent, useEffect, useRef, useState } from 'react';
+import { FormEvent, Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Badge, Button, Card, ErrorAlert, Skeleton } from '@chessquery/ui-lib';
@@ -10,6 +10,9 @@ import { BoardGrid } from '../components/room/BoardGrid';
 import { roomKey, useLiveRoom } from '../components/room/useLiveRoom';
 import { CATEGORY_LABEL } from '../lib/timeControl';
 import { RoomList } from './OrganizerRooms';
+
+// La pizarra trae chess.js: se carga solo si el docente la está mostrando
+const PizarraView = lazy(() => import('../components/room/Pizarra').then((m) => ({ default: m.PizarraView })));
 
 /** /app/salas: entrar a una sala con su código (o con el enlace del QR, que lo trae en `?codigo=`). */
 export const Rooms = () => {
@@ -107,6 +110,11 @@ export const RoomPage = () => {
           </div>
         )}
       </Card>
+      {r.demo?.visible && (
+        <Card header="Pizarra del docente">
+          <Suspense fallback={<Skeleton height={320} />}><PizarraView demo={r.demo} /></Suspense>
+        </Card>
+      )}
       <BoardGrid boards={r.boards} />
     </div>
   );

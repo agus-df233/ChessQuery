@@ -5,6 +5,7 @@ import cl.chessquery.game.api.GameDtos.GameView;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 import java.time.Instant;
@@ -40,13 +41,28 @@ public final class RoomDtos {
     public record BoardView(int boardNo, Seat white, Seat black, GameView game) {}
 
     /**
+     * Pizarra del docente: posición de partida ({@code fen}), la línea de análisis en SAN, cuántas jugadas se muestran
+     * ({@code cursor}), flechas y casillas marcadas ({@code marks}, JSON de la web), una nota y si la sala la ve.
+     */
+    public record DemoRequest(@NotBlank @Size(max = 100) String fen,
+                              @NotNull @Size(max = 300) List<@NotBlank @Size(max = 10) String> moves,
+                              @Min(0) int cursor,
+                              @Size(max = 2000) String marks,
+                              @Size(max = 280) String note,
+                              boolean visible) {}
+
+    /** {@code position}: el FEN de lo que se muestra (tras {@code cursor} jugadas), para dibujarlo sin reproducir. */
+    public record DemoView(String fen, List<String> moves, int cursor, String position, String marks, String note,
+                           boolean visible) {}
+
+    /**
      * La sala tal como la ve quien la consulta: {@code organizer} si es el dueño; {@code myBoard}/{@code myGameId}
      * para llevar al jugador a su partida en cuanto empieza.
      */
     public record RoomView(Long id, String name, String code, RoomStatus status, int boardCount, int maxPlayers,
                            int initialSeconds, int incrementSeconds, TimeControlCategory category, long version,
                            boolean organizer, Integer myBoard, Long myGameId,
-                           List<MemberView> members, List<BoardView> boards) {}
+                           List<MemberView> members, List<BoardView> boards, DemoView demo) {}
 
     public record RoomSummary(Long id, String name, String code, RoomStatus status, int boardCount, int maxPlayers,
                               long memberCount, TimeControlCategory category, Instant createdAt) {}

@@ -81,6 +81,12 @@ public class RoomController {
         return rooms.rematch(me, id, boardNo);
     }
 
+    /** Pizarra del docente: posición, línea de análisis, marcas y nota; la sala la ve en vivo si está visible. */
+    @PutMapping("/{id}/demo")
+    public RoomView demo(@CurrentUser UserPrincipal me, @PathVariable long id, @Valid @RequestBody DemoRequest req) {
+        return rooms.demo(me, id, req);
+    }
+
     @PostMapping("/{id}/close")
     public RoomView close(@CurrentUser UserPrincipal me, @PathVariable long id) {
         return rooms.close(me, id);

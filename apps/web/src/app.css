@@ -203,3 +203,40 @@
 .cq-landing-note { text-align: center; margin: 0; }
 .cq-landing-public { text-align: center; }
 
+/* Texto solo para lectores de pantalla */
+.cq-sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* Tablero genérico (pizarra, visor, planillas): flechas en un SVG sobre las casillas y casillas marcadas */
+.cq-board { margin: 0; display: grid; gap: 8px; justify-items: start; width: 100%; }
+/* Dentro de una tarjeta el tablero no pasa del ancho disponible (en el celular, el de la pantalla menos el margen) */
+.cq-board .cq-playboard { width: min(480px, 100%); }
+.cq-board-grid { position: relative; }
+/* En la pantalla de la sala, el tablero ocupa el alto que deja la cabecera (≈ 260 px con el margen del proyector) */
+.cq-board-lg .cq-board-grid, .cq-board-lg .cq-playboard { width: min(calc(100vh - 270px), 60vw); min-width: 280px; }
+.cq-board-lg .cq-sq { font-size: min(calc((100vh - 270px) / 11), 5vw); }
+.cq-board-arrows { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.cq-board-arrows line { stroke: rgba(222, 86, 18, 0.85); stroke-width: 0.18; stroke-linecap: round; }
+.cq-board-arrows marker path { fill: rgba(222, 86, 18, 0.85); }
+.cq-sq-marked { box-shadow: inset 0 0 0 4px rgba(222, 86, 18, 0.9); }
+.cq-sq-marked.cq-sq-last { box-shadow: inset 0 0 0 4px rgba(222, 86, 18, 0.9), inset 0 0 0 100px rgba(255, 214, 0, 0.35); }
+div.cq-sq { cursor: default; }
+
+/* Pizarra del docente */
+.cq-pizarra { display: grid; gap: 16px; grid-template-columns: minmax(0, auto) minmax(260px, 1fr); align-items: start; }
+@media (max-width: 860px) { .cq-pizarra { grid-template-columns: 1fr; } }
+.cq-pizarra-board, .cq-pizarra-side, .cq-pizarra-tools { display: grid; gap: 10px; align-content: start; }
+.cq-pizarra-palette { display: flex; flex-wrap: wrap; gap: 6px; }
+.cq-pizarra-palette button { min-width: 44px; min-height: 44px; font-size: 28px; line-height: 1; border-radius: 8px;
+  border: 2px solid var(--border-hi); background: #b9c4a8; cursor: pointer; }
+.cq-pizarra-palette button:last-child { font-size: 14px; font-weight: 600; padding: 0 12px; color: #111; }
+.cq-pizarra-palette button[aria-pressed='true'] { outline: 3px solid #1f6feb; outline-offset: 2px; }
+.cq-pizarra-moves { columns: 2; list-style: none; padding-left: 0; } /* la numeración ya va en cada jugada */
+.cq-linkbutton { background: none; border: 0; padding: 2px 4px; font: inherit; color: var(--text); cursor: pointer; border-radius: 4px; min-height: 28px; }
+.cq-linkbutton[aria-current='step'], .cq-move-current { background: rgba(255, 214, 0, 0.35); font-weight: 700; border-radius: 4px; }
+.cq-move-ahead { opacity: 0.6; }
+.cq-pizarra-note { font-size: 1.2em; font-weight: 600; margin: 0; }
+.cq-pizarra-view { display: grid; gap: 16px; grid-template-columns: minmax(0, auto) minmax(200px, 1fr); align-items: start; }
+@media (max-width: 720px) { .cq-pizarra-view { grid-template-columns: 1fr; } }
+.cq-pizarra-view-lg { font-size: clamp(20px, 2.4vw, 34px); }
+.cq-pizarra-view-lg .cq-pizarra-note { font-size: 1.15em; }
+.cq-pizarra-view-lg .cq-muted { font-size: 0.8em; }

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { Suspense, lazy, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Badge, Button, Card, ErrorAlert, Skeleton } from '@chessquery/ui-lib';
@@ -12,6 +12,9 @@ import { roomKey, useLiveRoom } from '../components/room/useLiveRoom';
 import { CATEGORY_LABEL } from '../lib/timeControl';
 import { newest } from '../lib/versioned';
 import { useConfirm } from '../components/useConfirm';
+
+// La pizarra trae chess.js: se carga recién al abrir una sala
+const PizarraEditor = lazy(() => import('../components/room/Pizarra').then((m) => ({ default: m.PizarraEditor })));
 
 export const RoomList = ({ items, base, empty }: { items?: RoomSummary[]; base: string; empty: string }) => {
   if (!items) return <Skeleton height={80} />;
@@ -87,6 +90,76 @@ const SeatPicker = ({ room, board, onAssign }: { room: RoomView; board: RoomBoar
   );
 };
 
+/** La pizarra del docente y el botón para abrirla en el proyector. */
+const DemoCard = ({ room, onSaved }: { room: RoomView; onSaved: (r: RoomView) => void }) => (
+  <Card header="Pizarra del docente">
+    <div className="cq-actions">
+      <p className="cq-muted" style={{ margin: 0 }}>Arma una posición o analiza una línea: la sala la ve en vivo cuando la muestras.</p>
+      {/* window.open sin noopener: la ventana nueva hereda la sesión (sessionStorage) y no pide entrar de nuevo */}
+      <Button size="sm" variant="secondary" onClick={() => window.open(`/club/salas/${room.id}/pizarra?modo=proyector`, `pizarra-${room.id}`)}>
+        Abrir en el proyector ↗
+      </Button>
+    </div>
+    <Suspense fallback={<Skeleton height={320} />}>
+      <PizarraEditor room={room} onSaved={onSaved} />
+    </Suspense>
+  </Card>
+);
+
+/** Quién entró y dónde juega; el organizador puede sacar a quien no está jugando. */
+const MembersCard = ({ room: r, onRemove }: { room: RoomView; onRemove: (playerId: number) => void }) => (
+  <Card header={`Jugadores (${r.members.length}/${r.maxPlayers})`}>
+    {r.members.length === 0 ? <p className="cq-muted">Todavía no entra nadie: comparte el código o el QR.</p> : (
+      <ul className="cq-list">
+        {r.members.map((m) => {
+          const playing = r.boards.some((b) => b.boardNo === m.boardNo && inPlay(b));
+          return (
+            <li key={m.playerId}>
+              {m.name} <span className="cq-muted">· {m.boardNo ? `tablero ${m.boardNo}, ${m.color === 'WHITE' ? 'blancas' : 'negras'}` : 'espectador'}</span>{' '}
+              {r.status === 'OPEN' && !playing && (
+                <Button size="sm" variant="secondary" onClick={() => onRemove(m.playerId)}>Sacar de la sala</Button>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    )}
+  </Card>
+);
+
+/** Qué puede hacer el organizador con un tablero: asignar puestos, iniciar o revancha (nada si está jugando). */
+const BoardActions = ({ room, board: b, run }: { room: RoomView; board: RoomBoard; run: (fn: () => Promise<RoomView>) => void }) => {
+  if (inPlay(b)) return <span className="cq-muted">Partida en curso</span>;
+  const ready = !!b.white && !!b.black;
+  return (
+    <>
+      <SeatPicker room={room} board={b} onAssign={(w, bl) => run(() => roomsApi.assign(room.id, b.boardNo, { whitePlayerId: w, blackPlayerId: bl }))} />
+      {ready && !b.game && <Button size="sm" onClick={() => run(() => roomsApi.start(room.id, b.boardNo))}>Iniciar</Button>}
+      {ready && b.game && <Button size="sm" onClick={() => run(() => roomsApi.rematch(room.id, b.boardNo))}>Revancha</Button>}
+    </>
+  );
+};
+
+/** Acciones de una sala abierta: iniciar los tableros listos, cambiar la configuración y cerrarla. */
+const RoomToolbar = ({ editing, onStartAll, onEdit, onClose }: { editing: boolean; onStartAll: () => void; onEdit: () => void; onClose: () => void }) => (
+  <>
+    <Button onClick={onStartAll}>Iniciar todos los tableros listos</Button>
+    <Button variant="secondary" onClick={onEdit}>{editing ? 'Cancelar cambios' : 'Cambiar tableros o cupo'}</Button>
+    <Button variant="danger" onClick={onClose}>Cerrar sala</Button>
+  </>
+);
+
+/** Los tableros en pantalla completa (proyector), de a 4 por pantalla. */
+const ProjectorGrid = ({ room, onExit }: { room: RoomView; onExit: () => void }) => (
+  <div className="cq-room-fullscreen" role="dialog" aria-modal="true" aria-label={`${room.name}: tableros en pantalla completa`}>
+    <div className="cq-actions" style={{ justifyContent: 'space-between' }}>
+      <h1 style={{ margin: 0 }}>{room.name}</h1>
+      <Button size="sm" variant="secondary" onClick={onExit}>Salir de pantalla completa</Button>
+    </div>
+    <BoardGrid boards={room.boards} />
+  </div>
+);
+
 /** /club/salas/:id: código y QR, miembros, puestos de cada tablero y la cuadrícula en vivo (modo proyector). */
 export const OrganizerRoom = () => {
   const id = Number(useParams().id);
@@ -114,29 +187,8 @@ export const OrganizerRoom = () => {
   if (room.error || !room.data) return <ErrorAlert message="No encontramos esa sala" onRetry={() => void room.refetch()} />;
   const r = room.data;
   const open = r.status === 'OPEN';
-  const boardActions = (b: RoomBoard) => {
-    if (!open) return null;
-    if (inPlay(b)) return <span className="cq-muted">Partida en curso</span>;
-    return (
-      <>
-        <SeatPicker room={r} board={b} onAssign={(w, bl) => act.mutate(() => roomsApi.assign(id, b.boardNo, { whitePlayerId: w, blackPlayerId: bl }))} />
-        {b.white && b.black && !b.game && <Button size="sm" onClick={() => act.mutate(() => roomsApi.start(id, b.boardNo))}>Iniciar</Button>}
-        {b.white && b.black && b.game && <Button size="sm" onClick={() => act.mutate(() => roomsApi.rematch(id, b.boardNo))}>Revancha</Button>}
-      </>
-    );
-  };
-
-  if (projector) {
-    return (
-      <div className="cq-room-fullscreen" role="dialog" aria-modal="true" aria-label={`${r.name}: tableros en pantalla completa`}>
-        <div className="cq-actions" style={{ justifyContent: 'space-between' }}>
-          <h1 style={{ margin: 0 }}>{r.name}</h1>
-          <Button size="sm" variant="secondary" onClick={() => setProjector(false)}>Salir de pantalla completa</Button>
-        </div>
-        <BoardGrid boards={r.boards} />
-      </div>
-    );
-  }
+  const boardActions = (b: RoomBoard) => (open ? <BoardActions room={r} board={b} run={(fn) => act.mutate(fn)} /> : null);
+  if (projector) return <ProjectorGrid room={r} onExit={() => setProjector(false)} />;
 
   return (
     <div className="cq-page">
@@ -148,11 +200,11 @@ export const OrganizerRoom = () => {
         {!open && <Badge>Cerrada</Badge>}
       </div>
       {open && <Card header="Para entrar"><RoomQr code={r.code} /></Card>}
+      {open && <DemoCard room={r} onSaved={(saved) => qc.setQueryData<RoomView>(roomKey(id), newest(saved))} />}
       <div className="cq-actions">
-        {open && <Button onClick={() => act.mutate(() => roomsApi.startAll(id))}>Iniciar todos los tableros listos</Button>}
+        {open && <RoomToolbar editing={editing} onStartAll={() => act.mutate(() => roomsApi.startAll(id))}
+                              onEdit={() => setEditing(!editing)} onClose={() => void closeRoom()} />}
         <Button variant="secondary" onClick={() => setProjector(true)}>Pantalla completa (proyector)</Button>
-        {open && <Button variant="secondary" onClick={() => setEditing(!editing)}>{editing ? 'Cancelar cambios' : 'Cambiar tableros o cupo'}</Button>}
-        {open && <Button variant="danger" onClick={() => void closeRoom()}>Cerrar sala</Button>}
         {dialog}
         <StatusMessage error={act.error} />
       </div>
@@ -163,23 +215,7 @@ export const OrganizerRoom = () => {
                     onSubmit={(req) => act.mutate(() => roomsApi.update(id, req))} />
         </Card>
       )}
-      <Card header={`Jugadores (${r.members.length}/${r.maxPlayers})`}>
-        {r.members.length === 0 ? <p className="cq-muted">Todavía no entra nadie: comparte el código o el QR.</p> : (
-          <ul className="cq-list">
-            {r.members.map((m) => {
-              const playing = r.boards.some((b) => b.boardNo === m.boardNo && inPlay(b));
-              return (
-                <li key={m.playerId}>
-                  {m.name} <span className="cq-muted">· {m.boardNo ? `tablero ${m.boardNo}, ${m.color === 'WHITE' ? 'blancas' : 'negras'}` : 'espectador'}</span>{' '}
-                  {open && !playing && (
-                    <Button size="sm" variant="secondary" onClick={() => act.mutate(() => roomsApi.remove(id, m.playerId))}>Sacar de la sala</Button>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </Card>
+      <MembersCard room={r} onRemove={(playerId) => act.mutate(() => roomsApi.remove(id, playerId))} />
       <BoardGrid boards={r.boards} actions={boardActions} />
     </div>
   );

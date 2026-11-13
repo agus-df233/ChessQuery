@@ -1,0 +1,107 @@
+import { Chess, DEFAULT_POSITION, validateFen, type Square } from 'chess.js';
+
+/**
+ * Ajedrez en el navegador (chess.js, BSD-2) para la pizarra del docente, el visor de partidas y la revisión de
+ * planillas: legalidad, SAN, FEN y la notación en español. El servidor vuelve a validar todo lo que se guarda.
+ */
+
+export const INITIAL_FEN = DEFAULT_POSITION;
+export const FILES = 'abcdefgh';
+
+/** Letra de cada pieza en inglés (SAN) → español: Rey, Dama, Torre, Alfil, Caballo. La «O» del enroque no cambia. */
+const ES: Record<string, string> = { K: 'R', Q: 'D', R: 'T', B: 'A', N: 'C' };
+const EN: Record<string, string> = { R: 'K', D: 'Q', T: 'R', A: 'B', C: 'N' };
+
+/** "Nf3" → "Cf3", "exd8=Q+" → "exd8=D+", "O-O" → "O-O". */
+export const sanEs = (san: string) => san.replace(/[KQRBN]/g, (c) => ES[c]);
+
+/** "Cf3" → "Nf3", "Txe8" → "Rxe8" (también acepta la notación inglesa tal cual: la «R» se lee como torre). */
+export const sanEn = (san: string) => san.replace(/[RDTAC]/g, (c) => EN[c]);
+
+/** Una línea desde una posición: la partida tras `upto` jugadas, la última jugada y el FEN de cada paso. */
+export interface Line { chess: Chess; last: { from: Square; to: Square } | null; fens: string[] }
+
+export const playLine = (fen: string, moves: string[], upto = moves.length): Line => {
+  const chess = new Chess(fen);
+  const fens = [chess.fen()];
+  let last: Line['last'] = null;
+  for (const san of moves.slice(0, upto)) {
+    const m = chess.move(san);
+    last = { from: m.from, to: m.to };
+    fens.push(chess.fen());
+  }
+  return { chess, last, fens };
+};
+
+/** Juega una jugada (de casilla a casilla; corona a dama si hace falta). null si es ilegal. */
+export const tryMove = (fen: string, from: string, to: string): { san: string; fen: string } | null => {
+  const chess = new Chess(fen);
+  try {
+    const m = chess.move({ from, to, promotion: 'q' });
+    return { san: m.san, fen: chess.fen() };
+  } catch {
+    return null;
+  }
+};
+
+/** Mensaje en español para una posición armada que no se puede jugar (o null si está bien). */
+export const fenProblem = (fen: string): string | null => {
+  const result = validateFen(fen);
+  if (result.ok) return null;
+  const error = result.error ?? '';
+  if (/king/i.test(error)) return 'La posición necesita un rey blanco y un rey negro.';
+  if (/pawn/i.test(error)) return 'Hay peones en la primera o la última fila.';
+  return 'La posición no es válida.';
+};
+
+/** Piezas por casilla ("e4" → "P") del campo de posiciones de un FEN. */
+export const piecesOf = (fen: string): Record<string, string> => {
+  const pieces: Record<string, string> = {};
+  fen.split(' ')[0].split('/').forEach((row, i) => {
+    let file = 0;
+    for (const ch of row) {
+      if (/\d/.test(ch)) { file += Number(ch); continue; }
+      pieces[`${FILES[file]}${8 - i}`] = ch;
+      file++;
+    }
+  });
+  return pieces;
+};
+
+/** Enroques posibles según dónde están el rey y las torres (el docente no los marca a mano). */
+const castlingOf = (p: Record<string, string>) => {
+  const rights = [
+    p.e1 === 'K' && p.h1 === 'R' ? 'K' : '', p.e1 === 'K' && p.a1 === 'R' ? 'Q' : '',
+    p.e8 === 'k' && p.h8 === 'r' ? 'k' : '', p.e8 === 'k' && p.a8 === 'r' ? 'q' : '',
+  ].join('');
+  return rights || '-';
+};
+
+/** Arma un FEN a partir de las piezas y el turno (sin captura al paso; los enroques se deducen). */
+export const fenOf = (pieces: Record<string, string>, turn: 'w' | 'b') => {
+  const rows: string[] = [];
+  for (let rank = 8; rank >= 1; rank--) {
+    let row = '';
+    let empty = 0;
+    for (const file of FILES) {
+      const piece = pieces[`${file}${rank}`];
+      if (!piece) { empty++; continue; }
+      row += (empty || '') + piece;
+      empty = 0;
+    }
+    rows.push(row + (empty || ''));
+  }
+  return `${rows.join('/')} ${turn} ${castlingOf(pieces)} - 0 1`;
+};
+
+export const turnOf = (fen: string): 'w' | 'b' => (fen.split(' ')[1] === 'b' ? 'b' : 'w');
+
+/** Ejercicios listos para la pizarra: posiciones clásicas para enseñar. */
+export const EXERCISES: { name: string; fen: string }[] = [
+  { name: 'Posición inicial', fen: INITIAL_FEN },
+  { name: 'Mate de la escalera (dos torres)', fen: '4k3/8/8/8/8/8/R7/1R2K3 w - - 0 1' },
+  { name: 'Mate con dama y rey', fen: '4k3/8/8/8/8/8/8/3QK3 w - - 0 1' },
+  { name: 'La oposición (rey y peón)', fen: '4k3/8/8/4P3/4K3/8/8/8 w - - 0 1' },
+  { name: 'Mate del pasillo', fen: '6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1' },
+  { name: 'Clavada (el alfil va a b5 y clava al caballo)', fen: '4k3/8/2n5/8/8/8/8/4KB2 w - - 0 1' },
+];

@@ -1,5 +1,5 @@
 import { http } from './client';
-import type { AssignRequest, MyRooms, RoomRequest, RoomView } from './roomTypes';
+import type { AssignRequest, DemoRequest, MyRooms, RoomRequest, RoomView } from './roomTypes';
 
 /** Espera máxima del servidor (25 s) + margen de red, igual que en las partidas. */
 const LONG_POLL_TIMEOUT_MS = 35_000;
@@ -23,6 +23,8 @@ export const roomsApi = {
   startAll: (id: number) => data(http.post<RoomView>(`/api/rooms/${id}/start`)),
   rematch: (id: number, boardNo: number) => data(http.post<RoomView>(`/api/rooms/${id}/boards/${boardNo}/rematch`)),
   close: (id: number) => data(http.post<RoomView>(`/api/rooms/${id}/close`)),
+  /** Pizarra del docente (solo el dueño de la sala): la sala la ve en vivo si está visible. */
+  demo: (id: number, body: DemoRequest) => data(http.put<RoomView>(`/api/rooms/${id}/demo`, body)),
 };
 
 /** Enlace para entrar a una sala (lo abre el QR que proyecta el profesor). */
