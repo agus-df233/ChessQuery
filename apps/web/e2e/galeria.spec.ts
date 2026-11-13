@@ -115,7 +115,17 @@ async function scenario(browser: Browser) {
   await ok(await jug.api.post(`/api/games/${game.id}/moves`, { data: { uci: 'e2e4' } }));
   const challenge = await json(jug.api.post('/api/games/open', { data: { minutes: 3, incrementSeconds: 2, color: 'RANDOM', rated: true } }));
   const invite = await json(orga.api.post(`/api/organizations/me/roster/${roster[0]}/invite`));
-  return { orga, jug, otra, nueva, open, live, room, game, challenge, invite };
+  // Pizarra visible con una línea y una partida terminada (mate del pastor), para el visor
+  await ok(await orga.api.put(`/api/rooms/${room.id}/demo`, { data: { fen: '4k3/8/8/4P3/4K3/8/8/8 w - - 0 1', moves: ['Kd5', 'Kd7'],
+    cursor: 1, marks: '{"arrows":[{"from":"e5","to":"e6"}],"squares":[]}', note: '¿Quién tiene la oposición?', visible: true } }));
+  const done = await json(jug.api.post('/api/games', { data: { opponentId: otra.id, minutes: 10, incrementSeconds: 0, color: 'WHITE', rated: false } }));
+  await ok(await otra.api.post(`/api/games/${done.id}/accept`));
+  for (const [who, uci] of [[jug, 'e2e4'], [otra, 'e7e5'], [jug, 'f1c4'], [otra, 'b8c6'], [jug, 'd1h5'], [otra, 'g8f6'], [jug, 'h5f7']] as const) {
+    await ok(await who.api.post(`/api/games/${done.id}/moves`, { data: { uci } }));
+  }
+  // Partida anotada publicada en la mesa 1 de la ronda 1 de la liga
+  await ok(await orga.api.post(`/api/tournaments/${live.id}/rounds/1/boards/1/game/publish`, { data: { moves: ['d4', 'd5', 'c4', 'e6', 'Nc3', 'Nf6'] } }));
+  return { orga, jug, otra, nueva, open, live, room, game, challenge, invite, done };
 }
 
 test('galería: todas las vistas en 375, 768 y 1280 px', async ({ browser }) => {
@@ -135,6 +145,7 @@ test('galería: todas las vistas en 375, 768 y 1280 px', async ({ browser }) => 
     { name: 'publico-seguir-jugador', path: `/torneos/${s.live.id}`, who: 'publico',
       before: async (p) => { await p.getByLabel('Busca a tu hijo, a un amigo o a cualquier jugador').fill('Gino'); } },
     { name: 'publico-pantalla-sala', path: `/torneos/${s.live.id}/pantalla`, who: 'publico' },
+    { name: 'publico-partida-anotada', path: `/torneos/${s.live.id}/partidas/1/1`, who: 'publico' },
     { name: 'nueva-bienvenida', path: '/app', who: 'nueva' },
     { name: 'jugador-inicio', path: '/app', who: 'jugador' },
     { name: 'jugador-menu-movil', path: '/app', who: 'jugador',
@@ -147,6 +158,7 @@ test('galería: todas las vistas en 375, 768 y 1280 px', async ({ browser }) => 
     { name: 'jugador-ranking', path: '/app/ranking', who: 'jugador' },
     { name: 'jugador-partidas', path: '/app/partidas', who: 'jugador' },
     { name: 'jugador-partida', path: `/app/partidas/${s.game.id}`, who: 'jugador' },
+    { name: 'jugador-partida-terminada', path: `/app/partidas/${s.done.id}`, who: 'jugador' },
     { name: 'jugador-amigos', path: '/app/amigos', who: 'jugador' },
     { name: 'jugador-torneos', path: '/app/torneos', who: 'jugador' },
     { name: 'jugador-torneo-inscrito', path: `/app/torneos/${s.open.id}`, who: 'jugador' },
@@ -162,6 +174,9 @@ test('galería: todas las vistas en 375, 768 y 1280 px', async ({ browser }) => 
     { name: 'organizador-credenciales', path: `/club/torneos/${s.open.id}/credenciales`, who: 'organizador' },
     { name: 'organizador-salas', path: '/club/salas', who: 'organizador' },
     { name: 'organizador-sala', path: `/club/salas/${s.room.id}`, who: 'organizador' },
+    { name: 'organizador-pizarra-proyector', path: `/club/salas/${s.room.id}/pizarra?modo=proyector`, who: 'organizador' },
+    { name: 'organizador-planilla-nueva', path: `/club/torneos/${s.live.id}/rondas/2/mesas/1`, who: 'organizador' },
+    { name: 'organizador-planilla-publicada', path: `/club/torneos/${s.live.id}/rondas/1/mesas/1`, who: 'organizador' },
   ];
   for (const view of views) {
     await test.step(view.name, () => audit(pages[view.who], view));

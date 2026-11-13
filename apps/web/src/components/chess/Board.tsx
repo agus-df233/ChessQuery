@@ -2,7 +2,8 @@ import { useMemo } from 'react';
 import { FILES, piecesOf } from '../../lib/chess';
 import { squareLabel } from '../game/PlayBoard';
 
-const GLYPH: Record<string, string> = { K: '♔', Q: '♕', R: '♖', B: '♗', N: '♘', P: '♙', k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟' };
+/** Glifos rellenos para los dos colores: las blancas se pintan de blanco con borde oscuro (el contorno ♙ se pierde en un proyector). */
+const GLYPH: Record<string, string> = { K: '♚', Q: '♛', R: '♜', B: '♝', N: '♞', P: '♟', k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟' };
 
 export interface Arrow { from: string; to: string }
 /** Flechas y casillas marcadas de la pizarra (se guardan como JSON en la sala). */

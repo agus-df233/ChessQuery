@@ -213,7 +213,7 @@
 .cq-board-grid { position: relative; }
 /* En la pantalla de la sala, el tablero ocupa el alto que deja la cabecera (≈ 260 px con el margen del proyector) */
 .cq-board-lg .cq-board-grid, .cq-board-lg .cq-playboard { width: min(calc(100vh - 270px), 60vw); min-width: 280px; }
-.cq-board-lg .cq-sq { font-size: min(calc((100vh - 270px) / 11), 5vw); }
+.cq-board-lg .cq-sq { font-size: min(calc((100vh - 270px) / 9), 6vw); }
 .cq-board-arrows { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .cq-board-arrows line { stroke: rgba(222, 86, 18, 0.85); stroke-width: 0.18; stroke-linecap: round; }
 .cq-board-arrows marker path { fill: rgba(222, 86, 18, 0.85); }
@@ -263,6 +263,10 @@ div.cq-sq { cursor: default; }
 .cq-screen-game .cq-viewer-side p { font-size: var(--scr-text); color: var(--scr-fg); }
 /* El título de la partida ocupa una línea más: el tablero usa el alto que queda */
 .cq-screen-game .cq-board-lg .cq-board-grid, .cq-screen-game .cq-board-lg .cq-playboard { width: min(calc(100vh - 340px), 55vw); }
-.cq-screen-game .cq-board-lg .cq-sq { font-size: min(calc((100vh - 340px) / 11), 5vw); }
+.cq-screen-game .cq-board-lg .cq-sq { font-size: min(calc((100vh - 340px) / 9), 6vw); }
 .cq-screen-game .cq-viewer-lg { font-size: var(--scr-text); }
 .cq-screen-game .cq-viewer .btn { font-size: 14px; }
+
+/* Piezas del tablero genérico: blancas rellenas de blanco con borde oscuro, negras rellenas de negro */
+.cq-board .cq-piece-white { color: #fff; text-shadow: 0 0 1px #000, 0 0 1px #000, 0 0 2px #000, 0 1px 1px #000; }
+.cq-board .cq-piece-black { color: #111; text-shadow: 0 0 1px rgba(255, 255, 255, 0.6); }
