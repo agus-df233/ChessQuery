@@ -19,12 +19,12 @@ import { OrganizerTournament, OrganizerTournaments } from './pages/OrganizerTour
 import { OrganizerRoom, OrganizerRooms } from './pages/OrganizerRooms';
 import { RoomPage, Rooms } from './pages/Rooms';
 import { OpenChallengePage } from './pages/OpenChallengePage';
-import { TournamentScreen } from './pages/TournamentScreen';
 import { ClaimInvite } from './pages/ClaimInvite';
 import { OrganizerCheckin } from './pages/OrganizerCheckin';
-import { OrganizerCredentials } from './pages/OrganizerCredentials';
 
 // Pizarra en el proyector: trae chess.js, así que se carga recién cuando se abre
+const TournamentScreen = lazy(() => import('./pages/TournamentScreen').then((m) => ({ default: m.TournamentScreen })));
+const OrganizerCredentials = lazy(() => import('./pages/OrganizerCredentials').then((m) => ({ default: m.OrganizerCredentials })));
 const RoomDemoScreen = lazy(() => import('./pages/RoomDemoScreen').then((m) => ({ default: m.RoomDemoScreen })));
 const ScoresheetPage = lazy(() => import('./pages/ScoresheetPage').then((m) => ({ default: m.ScoresheetPage })));
 const PublicGamePage = lazy(() => import('./pages/PublicGamePage').then((m) => ({ default: m.PublicGamePage })));
@@ -37,7 +37,7 @@ export const App = () => (
     <Route path="/ranking" element={<PublicRanking />} />
     <Route path="/torneos" element={<PublicTournaments />} />
     <Route path="/torneos/:id" element={<PublicTournamentDetail />} />
-    <Route path="/torneos/:id/pantalla" element={<TournamentScreen />} />
+    <Route path="/torneos/:id/pantalla" element={lazyPage(<TournamentScreen />)} />
     <Route path="/torneos/:id/partidas/:round/:board" element={lazyPage(<PublicGamePage />)} />
     <Route path="/app/*" element={<RequireAuth><Layout><Routes>
       <Route index element={<Dashboard />} />
@@ -61,7 +61,7 @@ export const App = () => (
     <Route path="/club/torneos/:id" element={<RequireAuth><Layout><OrganizerTournament /></Layout></RequireAuth>} />
     <Route path="/club/torneos/:id/rondas/:round/mesas/:board" element={<RequireAuth><Layout>{lazyPage(<ScoresheetPage />)}</Layout></RequireAuth>} />
     <Route path="/club/torneos/:id/acreditacion" element={<RequireAuth><Layout><OrganizerCheckin /></Layout></RequireAuth>} />
-    <Route path="/club/torneos/:id/credenciales" element={<RequireAuth><Layout><OrganizerCredentials /></Layout></RequireAuth>} />
+    <Route path="/club/torneos/:id/credenciales" element={<RequireAuth><Layout>{lazyPage(<OrganizerCredentials />)}</Layout></RequireAuth>} />
     <Route path="/club/salas" element={<RequireAuth><Layout><OrganizerRooms /></Layout></RequireAuth>} />
     <Route path="/club/salas/:id" element={<RequireAuth><Layout><OrganizerRoom /></Layout></RequireAuth>} />
     <Route path="/club/salas/:id/pizarra" element={<RequireAuth><Suspense fallback={<Skeleton height={400} />}><RoomDemoScreen /></Suspense></RequireAuth>} />
