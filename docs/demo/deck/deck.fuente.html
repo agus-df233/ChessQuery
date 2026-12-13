@@ -2,13 +2,14 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ChessQuery · Pitch de fundación</title>
+<meta name="claude:search" content="Presentación de 12 diapositivas con transiciones 3D para fundar ChessQuery, una plataforma chilena de ajedrez para clubes y colegios. Se avanza con las flechas: cuenta el problema de una organizadora de torneos, muestra capturas reales de la app con un cursor animado, compara alternativas y cierra con el plan de validación. Es un pitch deck con modo proyector claro y una versión corta.">
 <!--
   Pitch de fundación de ChessQuery, hecho con la skill «pitch-deck-3d».
   ✏️ Fuente editable: este archivo. Las capturas van como marcadores entre llaves dobles (el nombre del archivo de capturas/) y las reemplaza `python3 armar.py`, que deja
      `chessquery-deck.html` en un solo archivo (funciona sin internet, salvo las fuentes de Google).
-  ⌨️ → avanza (también las etapas) · ← vuelve · F pantalla completa · P modo proyector (claro) · ?corto = versión de 4 min.
+  ⌨️ → avanza (también las etapas) · ← vuelve · F pantalla completa · P modo proyector (claro) · ?corto o #corto = versión de 4 min.
 -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -800,11 +801,11 @@ h1,h2,h3,h4{font-family:var(--font-head)}
 <script>
 /* =====================================================================
    ⚙️ MOTOR DE LA PRESENTACIÓN (plantilla pitch-deck-3d)
-   - ?corto deja solo los slides con data-corto (pitch de 4 minutos).
+   - ?corto o #corto deja solo los slides con data-corto (pitch de 4 minutos).
    - Etapas: data-stages="N" + data-stage="1"; los elementos con data-step="N" aparecen al llegar a la etapa N.
    - Contadores: data-count, data-from, data-prefix, data-suffix. Ganchos: data-hook + HOOKS.nombre.
    ===================================================================== */
-if (new URLSearchParams(location.search).has('corto')) document.querySelectorAll('.slide:not([data-corto])').forEach(s => s.remove());
+if (new URLSearchParams(location.search).has('corto') || location.hash === '#corto') document.querySelectorAll('.slide:not([data-corto])').forEach(s => s.remove());
 const slides = [...document.querySelectorAll('.slide')];
 const dotsBox = document.getElementById('dots'), countEl = document.getElementById('count');
 const progress = document.getElementById('progress');

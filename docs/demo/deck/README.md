@@ -6,7 +6,7 @@ la skill `pitch-deck-3d` (transiciones 3D, etapas y recorrido con cursor) y la i
 
 - **Abrir:** `chessquery-deck.html` en el navegador. Funciona sin internet, salvo las fuentes de Google.
 - **Navegar:** → avanza (también las etapas internas), ← vuelve, **F** pantalla completa, **P** modo proyector (claro).
-- **Versión corta (pitch de 4 minutos):** abrir con `?corto` al final de la dirección. Deja 7 slides: 1, 2, 5, 6, 8,
+- **Versión corta (pitch de 4 minutos):** abrir con `?corto` o `#corto` al final de la dirección. Deja 7 slides: 1, 2, 5, 6, 8,
   10 y 12.
 
 ## Qué cuenta cada slide
