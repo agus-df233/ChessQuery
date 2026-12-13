@@ -9,9 +9,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Entrar al taller · ChessQuery</title>
   <style>
-    :root { --bg: #0f1210; --card: #181c19; --fg: #f2f4ef; --muted: #c4c9c0; --line: #3a4038; --accent: #7fcf8e; --err: #ffb4a8; }
-    @media (prefers-color-scheme: light) {
-      :root { --bg: #f4f5f1; --card: #ffffff; --fg: #121512; --muted: #3f453d; --line: #b9bfb5; --accent: #1f6b33; --err: #9b1c0c; }
+    /* Colores de la marca «Club» (docs/marca/manual-de-marca.html): claro principal y el mismo tono de noche */
+    :root { --bg: #f7f3eb; --card: #fefcf7; --fg: #152127; --muted: #48555c; --line: #58666d; --accent: #006871; --err: #ac2722; }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg: #111a1d; --card: #1a262a; --fg: #f1eee7; --muted: #bcb7ad; --line: #7a898f; --accent: #6ac9ce; --err: #fe8b83; }
     }
     * { box-sizing: border-box; }
     body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--fg); display: grid; place-items: center;
@@ -25,8 +26,8 @@
     input:focus, textarea:focus, button:focus, summary:focus { outline: 3px solid var(--accent); outline-offset: 2px; }
     .hint { font-size: 15px; color: var(--muted); margin-top: 4px; }
     button { width: 100%; margin-top: 20px; min-height: 52px; border: 0; border-radius: 12px; background: var(--accent);
-             color: #08130b; font: 700 20px system-ui, sans-serif; cursor: pointer; }
-    @media (prefers-color-scheme: light) { button { color: #ffffff; } }
+             color: #fefcf7; font: 700 20px system-ui, sans-serif; cursor: pointer; }
+    @media (prefers-color-scheme: dark) { button { color: #0b181c; } }
     .error { color: var(--err); font-weight: 600; min-height: 1.4em; margin: 10px 0 0; }
     details { margin-top: 20px; color: var(--muted); font-size: 15px; }
     summary { cursor: pointer; }
@@ -61,6 +62,18 @@
 <script>
   (function () {
     var form = document.getElementById('login');
+    // «Probar sin compromiso» de la portada: entra directo a una cuenta de ejemplo de make demo-seed (solo estas dos)
+    var DEMO = { 'profe-demo': ['Profe', 'Demo'], 'valentina-nueva': ['Valentina', 'Nueva'] };
+    var hint = new URLSearchParams(window.location.search).get('login_hint');
+    if (hint && DEMO[hint]) {
+      document.querySelector('main h1').textContent = 'Entrando a la cuenta de ejemplo…';
+      document.getElementById('username').value = hint;
+      document.getElementById('claims').value = JSON.stringify({
+        email: hint + '@taller.local', email_verified: false, given_name: DEMO[hint][0], family_name: DEMO[hint][1]
+      });
+      form.submit();
+      return;
+    }
     var val = function (id) { return document.getElementById(id).value.trim(); };
     // "José Pérez" → "jose-perez": el mismo nombre da el mismo sujeto (la misma cuenta)
     var slug = function (text) {

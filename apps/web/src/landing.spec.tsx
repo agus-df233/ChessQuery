@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
@@ -11,6 +11,8 @@ const auth = vi.hoisted(() => ({
   isAuthenticated: false, isLoading: false, error: undefined as Error | undefined, signinRedirect: vi.fn(),
 }));
 vi.mock('react-oidc-context', () => ({ useAuth: () => auth }));
+const interest = vi.hoisted(() => ({ register: vi.fn() }));
+vi.mock('./api/interest', () => ({ interestApi: interest }));
 
 import { Landing } from './pages/Landing';
 
@@ -66,5 +68,51 @@ describe('Portada', () => {
     auth.error = new Error('server_error');
     renderLanding();
     expect(screen.getByRole('alert')).toHaveTextContent('No pudimos iniciar tu sesión');
+  });
+
+  it('en el taller ofrece probar con las cuentas de ejemplo de la semilla, sin registrarse', () => {
+    vi.stubEnv('VITE_OIDC_PROVIDER', 'taller');
+    renderLanding();
+    fireEvent.click(screen.getByRole('button', { name: 'Probar como organizadora' }));
+    expect(auth.signinRedirect).toHaveBeenLastCalledWith({ state: '/club', extraQueryParams: { login_hint: 'profe-demo' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Probar como jugador' }));
+    expect(auth.signinRedirect).toHaveBeenLastCalledWith({ state: '/app', extraQueryParams: { login_hint: 'valentina-nueva' } });
+    vi.unstubAllEnvs();
+  });
+
+  it('con un IdP real no ofrece las cuentas de ejemplo', () => {
+    renderLanding();
+    expect(screen.queryByRole('button', { name: 'Probar como organizadora' })).toBeNull();
+  });
+
+  it('el formulario de interés pide consentimiento y agradece al enviar', async () => {
+    interest.register.mockResolvedValueOnce(undefined);
+    const { container } = renderLanding();
+    fireEvent.change(screen.getByLabelText('Nombre del club'), { target: { value: 'Club Alfil' } });
+    fireEvent.change(screen.getByLabelText('Correo'), { target: { value: 'profe@club.cl' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Quiero que me contacten' }));
+    expect(screen.getByRole('alert')).toHaveTextContent('Marca la casilla');
+    expect(interest.register).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('checkbox', { name: /Acepto que ChessQuery me escriba/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Quiero que me contacten' }));
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Te escribiremos a profe@club.cl'));
+    expect(interest.register).toHaveBeenCalledWith(expect.objectContaining({ kind: 'CLUB', organizationName: 'Club Alfil', consent: true, website: '' }));
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it('el formulario de interés valida el nombre y el correo, y muestra el error del servidor', async () => {
+    interest.register.mockRejectedValueOnce(new Error('caída'));
+    renderLanding();
+    fireEvent.change(screen.getByLabelText('¿Quién eres?'), { target: { value: 'SCHOOL' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Quiero que me contacten' }));
+    expect(screen.getByRole('alert')).toHaveTextContent('Escribe el nombre');
+    fireEvent.change(screen.getByLabelText('Nombre del colegio o liceo'), { target: { value: 'Liceo 1' } });
+    fireEvent.change(screen.getByLabelText('Correo'), { target: { value: 'sin-arroba' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Quiero que me contacten' }));
+    expect(screen.getByRole('alert')).toHaveTextContent('Revisa el correo');
+    fireEvent.change(screen.getByLabelText('Correo'), { target: { value: 'taller@liceo.cl' } });
+    fireEvent.click(screen.getByRole('checkbox', { name: /Acepto/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Quiero que me contacten' }));
+    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('No pudimos guardar tus datos'));
   });
 });
