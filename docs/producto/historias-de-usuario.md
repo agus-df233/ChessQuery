@@ -1,6 +1,6 @@
 # Historias de usuario de ChessQuery — MVP fundacional
 
-**Estado:** validado con el fundador (2026-12-13). Alimenta la etapa de historias de AI-DLC (`/aidlc mvp`, ADR-0004).
+**Estado:** validado con el fundador (2026-12-13); avance del mismo día marcado en E10. Alimenta la etapa de historias de AI-DLC (`/aidlc mvp`, ADR-0004).
 
 **Para qué sirve.** Dejar claro qué ya funciona y está probado, y qué falta para un **MVP con el que fundar ChessQuery**:
 una plataforma que un club, un colegio o un jugador pueda **probar sin compromiso** para validar la idea.
@@ -46,8 +46,8 @@ una plataforma que un club, un colegio o un jugador pueda **probar sin compromis
 | E7 · Taller en colegios y liceos | 6 | 0 | 0 |
 | E8 · Avisos, cuenta y privacidad | 0 | 1 | 3 |
 | E9 · Estados del sistema | 2 | 0 | 4 |
-| E10 · Fundación: marca, prueba y validación | 0 | 1 | 9 |
-| **Total** | **42** | **5** | **20** |
+| E10 · Fundación: marca, prueba y validación | 1 | 3 | 6 |
+| **Total** | **43** | **7** | **17** |
 
 ---
 
@@ -184,9 +184,9 @@ Historias nuevas: no están en el prototipo porque responden al objetivo de **fu
 
 | ID | Historia | Estado | Prioridad | Evidencia |
 |---|---|---|---|---|
-| HU-57 | Como visitante quiero ver una marca ChessQuery reconocible y coherente (logo, colores, tono) en la app, el monitor y el material impreso | ⬜ | M | look «Club» del lienzo; `docs/marca/` |
-| HU-58 | Como organizadora curiosa quiero **probar sin compromiso** como jugador o como organizadora con datos de ejemplo, sin registrarme | ⬜ | M | hoy solo con `make dev` + `make demo-seed` |
-| HU-59 | Como organizadora quiero dejar mi interés (club y correo, con consentimiento) para que me contacten o me avisen del lanzamiento | ⬜ | M | landing con formulario |
+| HU-57 | Como visitante quiero ver una marca ChessQuery reconocible y coherente (logo, colores, tono) en la app, el monitor y el material impreso | 🟡 | M | tema «Club» en toda la app, logo y manual en `docs/marca/`; falta el material impreso real |
+| HU-58 | Como organizadora curiosa quiero **probar sin compromiso** como jugador o como organizadora con datos de ejemplo, sin registrarme | 🟡 | M | portada con «Probar como organizadora / jugador» (local y red local, `landing.spec.tsx`); falta un entorno de demo en la nube |
+| HU-59 | Como organizadora quiero dejar mi interés (club y correo, con consentimiento) para que me contacten o me avisen del lanzamiento | ✅ | M | portada + `POST /api/public/interest` (V6, límite de envíos), `make interesados`, `make interesado-borrar` |
 | HU-60 | Como fundador quiero medir el uso de la prueba (vistas clave, torneos creados, partidas jugadas) sin datos personales, para decidir con evidencia | ⬜ | S | métricas agregadas |
 | HU-61 | Como fundador quiero la app publicada en una URL estable con login real, para que los pilotos la usen sin el notebook | 🟡 | M | Learner Lab desplegado sin web pública; ADR-0002 |
 | HU-62 | Como fundador quiero un pitch con demo (jugador y organizadora) para presentar ChessQuery a clubes, colegios e inversionistas | ⬜ | M | deck `pitch-deck-3d` |
