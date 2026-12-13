@@ -21,6 +21,15 @@ const PLAYER_MENU: MenuEntry[] = [
   ['perfil', 'Mi perfil', '/app/perfil', '♗'],
 ];
 
+/** Pestañas inferiores del jugador en el celular (dirección «Bolsillo»): lo más usado, a un toque. */
+const PLAYER_TABS: MenuEntry[] = [
+  ['inicio', 'Inicio', '/app', '♔'],
+  ['partidas', 'Partidas', '/app/partidas', '♞'],
+  ['torneos', 'Torneos', '/app/torneos', '♜'],
+  ['salas', 'Salas', '/app/salas', '♟'],
+  ['perfil', 'Perfil', '/app/perfil', '♗'],
+];
+
 const ORGANIZER_MENU: MenuEntry[] = [
   ['club', 'Mi club', '/club', '♖'],
   ['club-torneos', 'Torneos del club', '/club/torneos', '♜'],
@@ -75,10 +84,13 @@ export const Layout = ({ children }: { children: ReactNode }) => {
       void signOut(auth);
     }
   };
-  const items: ShellNavItem[] = menuFor(organizer, inOrganizerMode)
-    .map(([id, label, href, icon]) => ({ id, label, icon, href, active: isActive(pathname, href), onClick: () => navigate(href) }));
+  const toItem = ([id, label, href, icon]: MenuEntry): ShellNavItem =>
+    ({ id, label, icon, href, active: isActive(pathname, href), onClick: () => navigate(href) });
+  const items = menuFor(organizer, inOrganizerMode).map(toItem);
+  // El organizador trabaja en «Consola» (menú lateral); el jugador además tiene pestañas abajo en el celular
+  const tabs = inOrganizerMode ? undefined : PLAYER_TABS.map(toItem);
   return (
-    <Shell subtitle={inOrganizerMode ? 'Organizador' : 'Jugador'} items={items} user={shellUser(me.data)}
+    <Shell subtitle={inOrganizerMode ? 'Organizador' : 'Jugador'} items={items} tabs={tabs} user={shellUser(me.data)}
            switcher={organizer ? <ModeSwitch organizerActive={inOrganizerMode} /> : undefined}
            onLogout={() => void logout()}>
       {children}

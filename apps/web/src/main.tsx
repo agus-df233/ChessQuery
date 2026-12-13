@@ -3,12 +3,15 @@ import ReactDOM from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthProvider } from 'react-oidc-context';
-import { ToastProvider } from '@chessquery/ui-lib';
+import { ToastProvider, aplicarTema, temaGuardado } from '@chessquery/ui-lib';
 import './app.css';
 import { oidcConfig } from './auth/oidc';
 import { TokenSync } from './auth/guards';
 import { SessionManager } from './auth/session';
 import { App } from './App';
+
+// Tema «Club» claro u oscuro, el que la persona eligió en este navegador (antes de pintar).
+aplicarTema(temaGuardado());
 
 // Punto de entrada. Orden de providers: sesión OIDC → avisos → puente del token y manejo de sesión → datos → rutas.
 const queryClient = new QueryClient({

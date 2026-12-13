@@ -1,16 +1,36 @@
 /**
- * Paleta de texto validada por contraste (EP-A1 / A1-01).
+ * Paleta «Club» validada por contraste (WCAG AA).
  *
- * Fuente de verdad en JS de los colores de texto sobre el fondo base, para poder
- * validar el contraste WCAG en tests. Los mismos valores viven en `theme.css`
- * como custom properties (`--cq-*`). Si cambia uno, cambiar el otro.
+ * Fuente de verdad en JS de los colores de texto sobre el fondo de cada tema, para validar el contraste en tests.
+ * Los mismos valores viven en `theme.css` como custom properties (`--cq-*`). Si cambia uno, cambiar el otro.
  */
 export const PALETTE = {
-  bg: '#111210',
-  text: '#e8ead4',
-  textDim: '#9a9c8c',
-  textMuted: '#8b8e7b', // A1-01: subido desde #6a6d5e (3.54:1 → 5.59:1) para pasar AA
-  borderFocus: '#4a7c59',
+  bg: '#f7f3eb',
+  surface: '#fefcf7',
+  text: '#152127',
+  textDim: '#48555c',
+  textMuted: '#48555c',
+  accent: '#006871',
+  onAccent: '#fefcf7',
+  ok: '#196632',
+  warn: '#804d0c',
+  err: '#ac2722',
+  borderFocus: '#006871',
+} as const;
+
+/** El mismo tono de noche (`data-theme="dark"`). */
+export const PALETTE_DARK = {
+  bg: '#111a1d',
+  surface: '#1a262a',
+  text: '#f1eee7',
+  textDim: '#bcb7ad',
+  textMuted: '#bcb7ad',
+  accent: '#6ac9ce',
+  onAccent: '#0b181c',
+  ok: '#83d494',
+  warn: '#eec066',
+  err: '#fe8b83',
+  borderFocus: '#6ac9ce',
 } as const;
 
 /** Escala tipográfica (A1-02). Valores en rem; base del documento = 16px. */

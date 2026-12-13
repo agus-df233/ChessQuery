@@ -22,7 +22,7 @@ export const EmptyState = ({ icon = '♟', title, description, action }: EmptySt
     <div style={{ fontSize: 42, opacity: 0.6 }}>{icon}</div>
     <div
       style={{
-        fontFamily: "'Space Grotesk', system-ui, sans-serif",
+        fontFamily: 'var(--font-head)',
         fontWeight: 600,
         fontSize: 16,
         color: 'var(--text)',

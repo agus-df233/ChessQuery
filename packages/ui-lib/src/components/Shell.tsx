@@ -25,31 +25,58 @@ export interface ShellProps {
   onLogout?: () => void;
   /** Control para cambiar de modo (p. ej. Jugador | Organizador): va arriba del menú y en la barra móvil. */
   switcher?: ReactNode;
+  /** Pestañas inferiores en el celular (dirección «Bolsillo», modo jugador). Sin ellas, solo el menú lateral. */
+  tabs?: ShellNavItem[];
   children: ReactNode;
 }
 
-const BrandMark = ({ brand }: { brand?: ReactNode }) => (
+/** Isotipo de la marca: un tablero de 2 × 2 en un cuadrado redondeado (docs/marca/manual-de-marca.html). */
+export const Isotipo = ({ size = 26 }: { size?: number }) => (
+  <svg viewBox="0 0 32 32" width={size} height={size} aria-hidden="true" focusable="false" style={{ flexShrink: 0 }}>
+    <rect width="32" height="32" rx="9" fill="var(--cq-accent-soft)" />
+    <path d="M16 0h7a9 9 0 0 1 9 9v7H16zM0 16h16v16H9a9 9 0 0 1-9-9z" fill="var(--cq-accent)" />
+  </svg>
+);
+
+/** Logotipo: isotipo + «chessquery» en minúscula. */
+const Logotipo = ({ brand, size = 26 }: { brand?: ReactNode; size?: number }) => (
   <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-    <span style={{ fontSize: 24, filter: 'drop-shadow(0 0 12px var(--accent-glow))' }}>♔</span>
-    <div
-      style={{
-        fontFamily: "'Space Grotesk', system-ui, sans-serif",
-        fontWeight: 700,
-        fontSize: 16,
-        letterSpacing: '-0.02em',
-        lineHeight: 1,
-      }}
-    >
-      {brand ?? (
-        <>
-          Chess<span style={{ color: 'var(--accent)' }}>Query</span>
-        </>
-      )}
-    </div>
+    <Isotipo size={size} />
+    <span style={{ fontFamily: 'var(--font-head)', fontWeight: 700, fontSize: 20, letterSpacing: '-0.03em', lineHeight: 1 }}>
+      {brand ?? 'chessquery'}
+    </span>
   </div>
 );
 
-const GROTESK = "'Space Grotesk', system-ui, sans-serif";
+const BrandMark = ({ brand }: { brand?: ReactNode }) => <Logotipo brand={brand} size={24} />;
+
+type Tema = 'light' | 'dark';
+const TEMA_KEY = 'cq-tema';
+
+/** Tema guardado en este navegador (claro por omisión: es el principal de la marca). */
+export const temaGuardado = (): Tema => {
+  try { return localStorage.getItem(TEMA_KEY) === 'dark' ? 'dark' : 'light'; } catch { return 'light'; }
+};
+
+/** Aplica el tema en <html data-theme>; theme.css define el oscuro con ese atributo. */
+export const aplicarTema = (tema: Tema) => {
+  document.documentElement.dataset.theme = tema;
+  try { localStorage.setItem(TEMA_KEY, tema); } catch { /* sin almacenamiento: el tema dura la sesión */ }
+};
+
+const TemaToggle = () => {
+  const [tema, setTema] = useState<Tema>(temaGuardado);
+  const oscuro = tema === 'dark';
+  return (
+    <button type="button" className="btn btn-ghost" aria-pressed={oscuro}
+            onClick={() => { const nuevo: Tema = oscuro ? 'light' : 'dark'; aplicarTema(nuevo); setTema(nuevo); }}
+            style={{ width: '100%', justifyContent: 'center', fontSize: 14 }}>
+      {oscuro ? '☀ Tema claro' : '☾ Tema oscuro'}
+    </button>
+  );
+};
+
+const GROTESK = 'var(--font-head)';
 
 /** Cierra el menú lateral (móvil) con Escape mientras está abierto. */
 const useCloseOnEscape = (open: boolean, close: () => void) => {
@@ -64,16 +91,9 @@ const useCloseOnEscape = (open: boolean, close: () => void) => {
 const SidebarBrand = ({ brand, subtitle }: { brand?: ReactNode; subtitle?: string }) => (
   <div style={{ padding: '20px 18px 16px', borderBottom: '1px solid var(--border)' }}>
     <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-      <span style={{ fontSize: 26, filter: 'drop-shadow(0 0 12px var(--accent-glow))' }}>♔</span>
       <div>
-        <div style={{ fontFamily: GROTESK, fontWeight: 700, fontSize: 16, letterSpacing: '-0.02em', lineHeight: 1 }}>
-          {brand ?? <>Chess<span style={{ color: 'var(--accent)' }}>Query</span></>}
-        </div>
-        {subtitle && (
-          <div style={{ fontSize: 9, color: 'var(--text-dim)', letterSpacing: '0.12em', textTransform: 'uppercase', marginTop: 3 }}>
-            {subtitle}
-          </div>
-        )}
+        <Logotipo brand={brand} />
+        {subtitle && <div style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 6, marginLeft: 36 }}>{subtitle}</div>}
       </div>
     </div>
   </div>
@@ -86,17 +106,17 @@ const NavButton = ({ item, onNavigate }: { item: ShellNavItem; onNavigate: () =>
     className={cn('shell-nav-item', item.active && 'active')}
     aria-current={item.active ? 'page' : undefined}
     style={{
-      display: 'flex', alignItems: 'center', gap: 10, width: '100%', padding: '9px 10px', borderRadius: 8,
+      display: 'flex', alignItems: 'center', gap: 10, width: '100%', minHeight: 44, padding: '8px 10px', borderRadius: 'var(--r-sm)',
       border: 'none', cursor: 'pointer', marginBottom: 2, transition: 'all 0.13s', textAlign: 'left',
       background: item.active ? 'var(--accent-dim)' : 'transparent',
-      color: item.active ? 'var(--accent)' : 'var(--text-muted)',
+      color: item.active ? 'var(--cq-accent-text)' : 'var(--text)',
     }}
   >
     <span style={{ fontSize: 17, width: 22, textAlign: 'center', flexShrink: 0 }}>{item.icon ?? '•'}</span>
     <div style={{ overflow: 'hidden', flex: 1 }}>
-      <div style={{ fontFamily: GROTESK, fontWeight: 600, fontSize: 12, lineHeight: 1.2 }}>{item.label}</div>
+      <div style={{ fontFamily: 'var(--font-body)', fontWeight: 600, fontSize: 15, lineHeight: 1.2 }}>{item.label}</div>
       {item.desc && (
-        <div style={{ fontSize: 10, color: item.active ? 'var(--accent-soft)' : 'var(--text-dim)', marginTop: 1 }}>{item.desc}</div>
+        <div style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 1 }}>{item.desc}</div>
       )}
     </div>
     {item.active && (
@@ -116,22 +136,23 @@ const UserFooter = ({ user, onLogout }: { user: ShellUser; onLogout?: () => void
         {user.name.charAt(0).toUpperCase()}
       </div>
       <div style={{ overflow: 'hidden', flex: 1 }}>
-        <div style={{ fontFamily: GROTESK, fontWeight: 600, fontSize: 12, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+        <div style={{ fontFamily: GROTESK, fontWeight: 600, fontSize: 15, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
           {user.name}
         </div>
-        {user.role && <div style={{ fontSize: 10, color: 'var(--text-muted)' }}>{user.role}</div>}
+        {user.role && <div style={{ fontSize: 13, color: 'var(--text-muted)' }}>{user.role}</div>}
       </div>
     </div>
+    <TemaToggle />
     {onLogout && (
       <button type="button" className="btn btn-ghost" onClick={onLogout}
-              style={{ width: '100%', justifyContent: 'center', fontSize: 12, padding: 6 }}>
+              style={{ width: '100%', justifyContent: 'center', fontSize: 14 }}>
         ← Cerrar sesión
       </button>
     )}
   </div>
 );
 
-export const Shell = ({ brand, subtitle, items, user, onLogout, switcher, children }: ShellProps) => {
+export const Shell = ({ brand, subtitle, items, user, onLogout, switcher, tabs, children }: ShellProps) => {
   const [open, setOpen] = useState(false);
   const close = useCallback(() => setOpen(false), []);
   useCloseOnEscape(open, close);
@@ -154,19 +175,25 @@ export const Shell = ({ brand, subtitle, items, user, onLogout, switcher, childr
         <SidebarBrand brand={brand} subtitle={subtitle} />
         {switcher && <div className="sidebar-switcher">{switcher}</div>}
         <nav aria-label="Navegación principal" style={{ flex: 1, padding: '10px' }}>
-          <div style={{
-            fontSize: 9, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase',
-            color: 'var(--text-dim)', padding: '6px 8px 8px',
-          }}>
-            Navegación
-          </div>
           {/* Al navegar se cierra el drawer (móvil). */}
           {items.map((item) => <NavButton key={item.id} item={item} onNavigate={close} />)}
         </nav>
         {user && <UserFooter user={user} onLogout={onLogout} />}
       </aside>
 
-      <main id="contenido" tabIndex={-1} className="main fade-up">{children}</main>
+      <main id="contenido" tabIndex={-1} className={cn('main fade-up', tabs && 'main-with-tabs')}>{children}</main>
+
+      {tabs && (
+        <nav className="app-tabs" aria-label="Accesos rápidos">
+          {tabs.map((tab) => (
+            <button key={tab.id} type="button" className="app-tab" aria-current={tab.active ? 'page' : undefined}
+                    onClick={() => { tab.onClick?.(); close(); }}>
+              <span aria-hidden="true" className="app-tab-icon">{tab.icon ?? '•'}</span>
+              <span>{tab.label}</span>
+            </button>
+          ))}
+        </nav>
+      )}
     </div>
   );
 };

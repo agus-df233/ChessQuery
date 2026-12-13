@@ -1,60 +1,80 @@
-@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Public+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap');
 
+/* Identidad «Club» (V2, cálida y de aula): claro principal y el mismo tono de noche con data-theme="dark".
+   Fuente: lienzo «ChessQuery v3 · primera entrega» y docs/marca/manual-de-marca.html. Contrastes AA medidos en
+   theme/palette.ts (a11y-contrast.spec.ts). Los nombres antiguos (--bg, --card, --text-muted…) quedan como alias. */
 :root {
-  --bg: oklch(16% 0.012 70);
-  --surface: oklch(20% 0.016 70);
-  --card: oklch(24% 0.02 70);
-  --card-soft: oklch(28% 0.022 72);
-  --card-contrast: oklch(18% 0.012 70 / 0.88);
+  --cq-bg: #f7f3eb;
+  --cq-surface: #fefcf7;
+  --cq-surface-2: #efe9dc;
+  --cq-text: #152127;
+  --cq-muted: #48555c;
+  --cq-border: #d4cdbf;
+  --cq-border-strong: #58666d;
+  --cq-accent: #006871;
+  --cq-accent-text: #005962;
+  --cq-on-accent: #fefcf7;
+  --cq-accent-soft: #c7edef;
+  --cq-ok: #196632;
+  --cq-ok-soft: #d1f2d7;
+  --cq-warn: #804d0c;
+  --cq-warn-soft: #fae6bb;
+  --cq-err: #ac2722;
+  --cq-err-soft: #ffded9;
+  --cq-info: #2e598f;
+  --cq-info-soft: #dbe9fc;
+  --cq-shadow: 0 1px 0 #d4cdbf, 0 12px 28px -16px rgb(74 60 30 / 0.4);
+  --cq-overlay: rgb(21 33 39 / 0.45);
 
-  --text: oklch(96% 0.01 90);
-  --text-muted: oklch(78% 0.02 82);
-  /* Subido de 57% → 64% L para alcanzar contraste AA en texto chico sobre fondo oscuro. */
-  --text-dim: oklch(64% 0.02 80);
+  /* Tablero: fijo en ambos temas; la última jugada en mostaza con marco */
+  --cq-board-light: oklch(93% 0.035 90);
+  --cq-board-dark: oklch(58% 0.07 205);
+  --cq-board-last: oklch(86% 0.15 95 / 0.85);
+  --cq-board-last-ring: oklch(50% 0.11 75);
+  --cq-board-select: oklch(24% 0.02 230);
 
-  --border: oklch(34% 0.015 72);
-  --border-hi: oklch(44% 0.02 74);
+  --font-head: 'Bricolage Grotesque', system-ui, sans-serif;
+  --font-body: 'Public Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-data: 'DM Mono', ui-monospace, monospace;
+  --r-sm: 10px;
+  --r-md: 16px;
+  --r-lg: 24px;
+  --bw: 1.5px;
 
-  --accent: oklch(74% 0.16 145);
-  --accent-hi: oklch(80% 0.16 145);
-  --accent-dim: oklch(74% 0.16 145 / 0.14);
-  --accent-soft: oklch(78% 0.08 145 / 0.72);
-  --accent-outline: oklch(74% 0.16 145 / 0.34);
-  --accent-glow: oklch(74% 0.16 145 / 0.42);
-
-  /* === Subtema "cq" usado por las vistas refinadas (Login, Portal, etc.) ===
-     Paleta hex consistente para que los components nuevos referencien por nombre
-     en lugar de hardcodear. Equivalentes visuales a los oklch de arriba pero
-     en hex puros para legibilidad y compat máxima. */
-  --cq-bg: #111210;
-  --cq-surface-l: #181a17;
-  --cq-surface-r: #141614;
-  --cq-input-bg: #0e100d;
-  --cq-text: #e8ead4;                 /* 15.3:1 sobre --cq-bg */
-  /* Contraste WCAG AA (≥4.5:1) validado en theme/palette.ts:
-     dim #9a9c8c = 6.7:1 · muted #8b8e7b = 5.6:1 (antes #6a6d5e = 3.5:1, fallaba AA). */
-  --cq-text-dim: #9a9c8c;
-  --cq-text-muted: #8b8e7b;
-  --cq-border: #2a2d27;
-  --cq-border-focus: #4a7c59;
-  --cq-accent: #6abf74;
-  --cq-accent-hi: #7ece86;
-  --cq-accent-dark: #3d8a4a;
-  --cq-error: #e05a5a;
-  --cq-board-light: #3a3d33;
-  --cq-board-dark: #1f221c;
-
-  --board-light: oklch(85% 0.07 82);
-  --board-dark: oklch(58% 0.09 72);
-  --blue: oklch(70% 0.16 245);
-  --gold: oklch(81% 0.16 86);
-  --red: oklch(64% 0.22 24);
-  --yellow: oklch(82% 0.18 92);
-  --green: var(--accent);
+  /* Alias de los nombres anteriores, para que las vistas existentes sigan funcionando */
+  --bg: var(--cq-bg);
+  --surface: var(--cq-surface);
+  --card: var(--cq-surface);
+  --card-soft: var(--cq-surface-2);
+  --card-contrast: var(--cq-surface);
+  --bg-elevated: var(--cq-surface);
+  --text: var(--cq-text);
+  --text-muted: var(--cq-muted);
+  --text-dim: var(--cq-muted);
+  --border: var(--cq-border);
+  --border-hi: var(--cq-border-strong);
+  --accent: var(--cq-accent);
+  --accent-hi: var(--cq-accent-text);
+  --accent-dim: var(--cq-accent-soft);
+  --accent-soft: var(--cq-accent-soft);
+  --accent-outline: color-mix(in srgb, var(--cq-accent) 40%, transparent);
+  --accent-glow: color-mix(in srgb, var(--cq-accent) 30%, transparent);
+  --cq-text-dim: var(--cq-muted);
+  --cq-text-muted: var(--cq-muted);
+  --cq-border-focus: var(--cq-accent);
+  --cq-error: var(--cq-err);
+  --cq-input-bg: var(--cq-surface);
+  --board-light: var(--cq-board-light);
+  --board-dark: var(--cq-board-dark);
+  --blue: var(--cq-info);
+  --gold: var(--cq-warn);
+  --red: var(--cq-err);
+  --yellow: var(--cq-warn);
+  --green: var(--cq-ok);
 
   --page-pad: 28px;
   --sidebar-w: 264px;
-  --shadow-lg: 0 28px 60px rgba(0, 0, 0, 0.35);
+  --shadow-lg: var(--cq-shadow);
 
   /* Escala tipográfica (A1-02). Base del documento = 16px. */
   --cq-fs-xs: 0.75rem;   /* 12px — mínimo, solo metadatos */
@@ -66,6 +86,32 @@
   --cq-lh-tight: 1.25;
   --cq-lh-base: 1.5;
 
+  color-scheme: light;
+}
+
+/* Tema oscuro: la misma paleta de noche (TV de la sala, uso nocturno). Lo activa el conmutador del menú. */
+:root[data-theme='dark'] {
+  --cq-bg: #111a1d;
+  --cq-surface: #1a262a;
+  --cq-surface-2: #253337;
+  --cq-text: #f1eee7;
+  --cq-muted: #bcb7ad;
+  --cq-border: #37454a;
+  --cq-border-strong: #7a898f;
+  --cq-accent: #6ac9ce;
+  --cq-accent-text: #89dbdf;
+  --cq-on-accent: #0b181c;
+  --cq-accent-soft: #0c3d3f;
+  --cq-ok: #83d494;
+  --cq-ok-soft: #1f3a25;
+  --cq-warn: #eec066;
+  --cq-warn-soft: #423315;
+  --cq-err: #fe8b83;
+  --cq-err-soft: #4d2623;
+  --cq-info: #97c2f0;
+  --cq-info-soft: #233447;
+  --cq-shadow: 0 0 0 1.5px #37454a, 0 12px 28px -12px rgb(0 0 0 / 0.6);
+  --cq-overlay: rgb(0 0 0 / 0.6);
   color-scheme: dark;
 }
 
@@ -75,12 +121,9 @@ html, body, #root {
   margin: 0;
   padding: 0;
   min-height: 100vh;
-  background:
-    radial-gradient(circle at top left, rgba(181, 136, 99, 0.18), transparent 32%),
-    radial-gradient(circle at top right, rgba(116, 214, 156, 0.12), transparent 28%),
-    linear-gradient(180deg, #161412 0%, #121110 100%);
+  background: var(--cq-bg);
   color: var(--text);
-  font-family: 'IBM Plex Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-family: var(--font-body);
   /* A1-02: base a 16px (antes 14px) para legibilidad; line-height cómodo. */
   font-size: var(--cq-fs-base, 16px);
   line-height: var(--cq-lh-base, 1.5);
@@ -90,7 +133,7 @@ html, body, #root {
 
 /* A1-05: foco visible y consistente en todo control interactivo. */
 :focus-visible {
-  outline: 2px solid var(--cq-border-focus, #4a7c59);
+  outline: 2px solid var(--cq-accent);
   outline-offset: 2px;
   border-radius: 3px;
 }
@@ -108,13 +151,14 @@ html, body, #root {
 h1, h2, h3, h4, h5 {
   margin: 0;
   color: var(--text);
-  font-family: 'Space Grotesk', system-ui, sans-serif;
+  font-family: var(--font-head);
   font-weight: 700;
   line-height: 1.05;
+  letter-spacing: -0.02em;
 }
 
-a { color: var(--accent); text-decoration: none; }
-a:hover { color: var(--accent-hi); }
+a { color: var(--cq-accent-text); text-decoration: none; }
+a:hover { color: var(--cq-accent); text-decoration: underline; }
 
 .eyebrow {
   font-size: 11px;
@@ -133,9 +177,8 @@ a:hover { color: var(--accent-hi); }
 .sidebar {
   display: flex;
   flex-direction: column;
-  background: linear-gradient(180deg, rgba(33, 29, 25, 0.98), rgba(25, 22, 18, 0.98));
-  border-right: 1px solid var(--border);
-  backdrop-filter: blur(14px);
+  background: var(--cq-surface);
+  border-right: var(--bw) solid var(--border);
   overflow-y: auto;
   position: sticky;
   top: 0;
@@ -170,7 +213,7 @@ a:hover { color: var(--accent-hi); }
   padding: 10px 14px;
   border-radius: 8px;
   background: var(--accent);
-  color: #0f130d;
+  color: var(--cq-on-accent);
   font-weight: 700;
   text-decoration: none;
 }
@@ -188,12 +231,12 @@ a:hover { color: var(--accent-hi); }
   gap: 8px; width: min(380px, calc(100vw - 32px)); pointer-events: none; }
 .toast { pointer-events: auto; display: flex; align-items: flex-start; gap: 10px; padding: 12px 12px 12px 14px;
   border-radius: 12px; border: 1px solid var(--border); background: var(--surface); color: var(--text);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45); animation: pop-in 0.18s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  box-shadow: var(--cq-shadow); animation: pop-in 0.18s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 .toast-success { border-color: var(--accent-outline); }
-.toast-error { border-color: oklch(62% 0.19 25); }
+.toast-error { border-color: var(--cq-err); }
 .toast-icon { flex-shrink: 0; width: 22px; height: 22px; border-radius: 50%; display: inline-flex; align-items: center;
   justify-content: center; font-weight: 800; font-size: 12px; background: var(--accent-dim); color: var(--accent); }
-.toast-error .toast-icon { background: oklch(62% 0.19 25 / 0.18); color: oklch(78% 0.14 25); }
+.toast-error .toast-icon { background: var(--cq-err-soft); color: var(--cq-err); }
 .toast-message { flex: 1; font-size: 14px; line-height: 1.4; padding-top: 2px; }
 .toast-close { flex-shrink: 0; min-width: 32px; min-height: 32px; border: 0; border-radius: 8px; background: transparent;
   color: var(--text-muted); font-size: 18px; cursor: pointer; }
@@ -214,25 +257,25 @@ a:hover { color: var(--accent-hi); }
 }
 .mode-switch a {
   flex: 1;
-  min-height: 34px;
+  min-height: 40px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   padding: 0 10px;
   border-radius: 7px;
   color: var(--text-muted);
-  font-family: 'Space Grotesk', system-ui, sans-serif;
+  font-family: var(--font-body);
   font-weight: 600;
-  font-size: 12px;
+  font-size: 14px;
   text-decoration: none;
 }
-.mode-switch a[aria-current='page'] { background: var(--accent-dim); color: var(--accent); }
+.mode-switch a[aria-current='page'] { background: var(--accent-dim); color: var(--cq-accent-text); }
 .mode-switch a:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 
 .card {
-  background: linear-gradient(180deg, rgba(42, 37, 32, 0.95), rgba(32, 28, 24, 0.98));
-  border: 1px solid var(--border);
-  border-radius: 18px;
+  background: var(--cq-surface);
+  border: var(--bw) solid var(--border);
+  border-radius: var(--r-md);
   box-shadow: var(--shadow-lg);
   overflow: hidden;
   transition: border-color 0.16s ease, transform 0.16s ease;
@@ -249,13 +292,13 @@ a:hover { color: var(--accent-hi); }
   justify-content: center;
   gap: 6px;
   padding: 7px 14px;
-  border-radius: 11px;
-  border: 1px solid transparent;
+  border-radius: var(--r-sm);
+  border: var(--bw) solid transparent;
   background: transparent;
   color: var(--text);
-  font-family: 'Space Grotesk', system-ui, sans-serif;
+  font-family: var(--font-body);
   font-weight: 600;
-  font-size: 13px;
+  font-size: 14px;
   cursor: pointer;
   transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease, transform 0.14s ease;
   white-space: nowrap;
@@ -271,14 +314,17 @@ a:hover { color: var(--accent-hi); }
 }
 
 .btn-primary {
-  background: linear-gradient(180deg, var(--accent-hi), var(--accent));
-  color: oklch(17% 0.02 145);
-  box-shadow: 0 12px 24px rgba(88, 160, 106, 0.24);
+  background: var(--cq-accent);
+  color: var(--cq-on-accent);
 }
+.btn-primary:hover:not(:disabled) { background: var(--cq-accent-text); color: var(--cq-on-accent); }
+/* Enlaces con aspecto de botón grande (portada) */
+.btn-lg { height: 48px; padding: 0 22px; font-size: 16px; text-decoration: none; }
+.btn-primary:hover, .btn-secondary:hover { text-decoration: none; }
 
 .btn-secondary {
-  background: rgba(255, 255, 255, 0.03);
-  border-color: var(--border-hi);
+  background: var(--cq-surface);
+  border-color: var(--cq-border-strong);
 }
 
 .btn-ghost {
@@ -286,23 +332,23 @@ a:hover { color: var(--accent-hi); }
 }
 
 .btn-ghost:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--cq-surface-2);
   color: var(--text);
 }
 
 .btn-danger {
-  /* Más oscuro que --red: el texto blanco necesita contraste AA (≥ 4,5:1); --red queda para textos sobre fondo oscuro */
-  background: oklch(50% 0.19 25);
-  color: white;
+  /* Ladrillo con texto en papel: 6,2:1 en claro; en oscuro, coral con tinta (AA) */
+  background: var(--cq-err);
+  color: var(--cq-on-accent);
 }
 
 .input {
   width: 100%;
   height: 40px;
   padding: 0 12px;
-  border-radius: 12px;
-  background: rgba(13, 12, 11, 0.7);
-  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  background: var(--cq-surface);
+  border: var(--bw) solid var(--cq-border-strong);
   color: var(--text);
   font-family: inherit;
   font-size: 13px;
@@ -326,7 +372,7 @@ textarea.input {
 .label {
   display: block;
   margin-bottom: 5px;
-  font-family: 'Space Grotesk', system-ui, sans-serif;
+  font-family: var(--font-body);
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -340,7 +386,7 @@ textarea.input {
   gap: 5px;
   padding: 4px 9px;
   border-radius: 999px;
-  font-family: 'Space Grotesk', system-ui, sans-serif;
+  font-family: var(--font-body);
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.03em;
@@ -353,7 +399,7 @@ textarea.input {
 .badge-yellow { background: color-mix(in srgb, var(--yellow) 16%, transparent); color: var(--yellow); border-color: color-mix(in srgb, var(--yellow) 34%, transparent); }
 .badge-blue { background: color-mix(in srgb, var(--blue) 16%, transparent); color: var(--blue); border-color: color-mix(in srgb, var(--blue) 34%, transparent); }
 .badge-gold { background: color-mix(in srgb, var(--gold) 14%, transparent); color: var(--gold); border-color: color-mix(in srgb, var(--gold) 26%, transparent); }
-.badge-muted { background: rgba(255, 255, 255, 0.03); color: var(--text-muted); border-color: var(--border); }
+.badge-muted { background: var(--cq-surface-2); color: var(--text-muted); border-color: var(--border); }
 
 table {
   width: 100%;
@@ -364,7 +410,7 @@ thead tr { border-bottom: 1px solid var(--border); }
 th {
   text-align: left;
   padding: 12px 14px;
-  font-family: 'Space Grotesk', system-ui, sans-serif;
+  font-family: var(--font-body);
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.12em;
@@ -374,13 +420,13 @@ th {
 
 td {
   padding: 12px 14px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
-  font-size: 13px;
+  border-bottom: 1px solid var(--border);
+  font-size: 14px;
   vertical-align: middle;
 }
 
 tbody tr { transition: background 0.12s ease; }
-tbody tr:hover { background: rgba(255, 255, 255, 0.025); }
+tbody tr:hover { background: var(--cq-surface-2); }
 tbody tr:last-child td { border-bottom: none; }
 
 /* Tablas apiladas en el celular (Table stackOnMobile): cada fila es una tarjeta con la etiqueta de cada dato */
@@ -403,8 +449,7 @@ tbody tr:last-child td { border-bottom: none; }
 .overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.6);
-  backdrop-filter: blur(3px);
+  background: var(--cq-overlay);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -414,8 +459,8 @@ tbody tr:last-child td { border-bottom: none; }
 
 .modal {
   background: var(--card);
-  border: 1px solid var(--border-hi);
-  border-radius: 18px;
+  border: var(--bw) solid var(--border-hi);
+  border-radius: var(--r-lg);
   width: 100%;
   max-width: 520px;
   max-height: 90vh;
@@ -447,7 +492,7 @@ tbody tr:last-child td { border-bottom: none; }
 }
 
 .skeleton {
-  background: linear-gradient(90deg, rgba(34, 30, 26, 0.8) 0%, rgba(51, 46, 40, 0.8) 50%, rgba(34, 30, 26, 0.8) 100%);
+  background: linear-gradient(90deg, var(--cq-surface-2) 0%, var(--cq-border) 50%, var(--cq-surface-2) 100%);
   background-size: 200% 100%;
   animation: skeleton-shimmer 1.4s infinite;
   border-radius: 10px;
@@ -510,11 +555,30 @@ tbody tr:last-child td { border-bottom: none; }
 .app-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.5);
+  background: var(--cq-overlay);
   z-index: 999;
   animation: fade-in 0.2s ease both;
 }
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* ── Pestañas inferiores del jugador (dirección «Bolsillo»): solo en el celular y la tablet ──────────── */
+.app-tabs { display: none; }
+@media (max-width: 980px) {
+  .app-tabs {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 800;
+    display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr);
+    padding: 6px 6px max(6px, env(safe-area-inset-bottom));
+    background: var(--cq-surface); border-top: var(--bw) solid var(--cq-border);
+  }
+  .app-tab {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    min-height: 52px; border: 0; border-radius: var(--r-sm); background: transparent; cursor: pointer;
+    color: var(--cq-muted); font: 600 12px/1.1 var(--font-body);
+  }
+  .app-tab-icon { font-size: 22px; line-height: 1; }
+  .app-tab[aria-current='page'] { color: var(--cq-accent-text); background: var(--cq-accent-soft); }
+  .main-with-tabs { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+}
 
 @media (max-width: 980px) {
   .app-shell {
@@ -539,7 +603,7 @@ tbody tr:last-child td { border-bottom: none; }
   }
   .sidebar.open {
     transform: translateX(0);
-    box-shadow: 0 0 60px rgba(0, 0, 0, 0.55);
+    box-shadow: var(--cq-shadow);
   }
 
   .main {

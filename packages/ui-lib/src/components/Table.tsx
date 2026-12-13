@@ -45,6 +45,45 @@ const cellClass = <T,>(c: TableColumn<T>) =>
 const cellStyle = <T,>(c: TableColumn<T>) =>
   ({ textAlign: c.align ?? 'left', ...(c.mobile?.order != null ? { ['--cell-order' as string]: c.mobile.order } : {}) });
 
+/** Roles de tabla explícitos solo cuando se apila (display:grid quita los roles nativos en algunos lectores). */
+const roleIf = (stack: boolean) => (role: string) => (stack ? role : undefined);
+
+const ACTIVE_ROW_STYLE = { background: 'var(--cq-accent-soft)', boxShadow: 'inset 3px 0 0 var(--cq-accent)' };
+
+interface RowProps<T> { row: T; index: number; columns: TableColumn<T>[]; rowId: string | number; active: boolean; role: (r: string) => string | undefined }
+
+function TableRow<T>({ row, index, columns, rowId, active, role }: RowProps<T>) {
+  return (
+    <tr key={rowId} role={role('row')} data-active={active || undefined} style={active ? ACTIVE_ROW_STYLE : undefined}>
+      {columns.map((c) => (
+        <td key={c.key} role={role('cell')} style={cellStyle(c)}
+            data-label={c.mobile?.label ?? (typeof c.header === 'string' ? c.header : '')}
+            className={cellClass(c)}>
+          {c.render(row, index)}
+        </td>
+      ))}
+    </tr>
+  );
+}
+
+interface PagerProps { page?: number; totalPages?: number; onPageChange?: (page: number) => void }
+
+/** Paginación del servidor: solo aparece con más de una página. */
+const Pager = ({ page, totalPages, onPageChange }: PagerProps) => {
+  if (typeof page !== 'number' || typeof totalPages !== 'number' || totalPages <= 1 || !onPageChange) return null;
+  return (
+    <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 8, padding: '12px 16px', borderTop: '1px solid var(--border)' }}>
+      <button type="button" className="btn btn-ghost" disabled={page <= 0} onClick={() => onPageChange(page - 1)}>
+        ← Anterior
+      </button>
+      <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>Página {page + 1} de {totalPages}</span>
+      <button type="button" className="btn btn-ghost" disabled={page >= totalPages - 1} onClick={() => onPageChange(page + 1)}>
+        Siguiente →
+      </button>
+    </div>
+  );
+};
+
 export function Table<T>({
   columns,
   rows,
@@ -58,88 +97,37 @@ export function Table<T>({
   totalPages,
   onPageChange,
 }: TableProps<T>) {
+  const role = roleIf(stackOnMobile);
   return (
     <div>
       <div style={{ overflowX: 'auto' }} tabIndex={0} role="region" aria-label={label}>
-        <table className={stackOnMobile ? 'table-stack' : undefined} role={stackOnMobile ? 'table' : undefined}
+        <table className={stackOnMobile ? 'table-stack' : undefined} role={role('table')}
                style={stackOnMobile ? ({ ['--stack-cols' as string]: stackColumns }) : undefined}>
-          <thead role={stackOnMobile ? 'rowgroup' : undefined}>
-            <tr role={stackOnMobile ? 'row' : undefined}>
+          <thead role={role('rowgroup')}>
+            <tr role={role('row')}>
               {columns.map((c) => (
-                <th key={c.key} role={stackOnMobile ? 'columnheader' : undefined} style={{ width: c.width, textAlign: c.align ?? 'left' }}>
+                <th key={c.key} role={role('columnheader')} style={{ width: c.width, textAlign: c.align ?? 'left' }}>
                   {c.header}
                 </th>
               ))}
             </tr>
           </thead>
-          <tbody role={stackOnMobile ? 'rowgroup' : undefined}>
+          <tbody role={role('rowgroup')}>
             {rows.length === 0 ? (
               <tr>
                 <td colSpan={columns.length} style={{ textAlign: 'center', color: 'var(--text-muted)', padding: '32px 16px' }}>
                   {emptyMessage}
                 </td>
               </tr>
-            ) : (
-              rows.map((row, i) => {
-                const key = rowKey(row, i);
-                const active = activeRowKey != null && key === activeRowKey;
-                return (
-                  <tr
-                    key={key}
-                    role={stackOnMobile ? 'row' : undefined}
-                    data-active={active || undefined}
-                    style={active ? {
-                      background: 'rgba(106,191,116,0.1)',
-                      boxShadow: 'inset 3px 0 0 var(--accent, #6abf74)',
-                    } : undefined}
-                  >
-                    {columns.map((c) => (
-                      <td key={c.key} role={stackOnMobile ? 'cell' : undefined} style={cellStyle(c)}
-                          data-label={c.mobile?.label ?? (typeof c.header === 'string' ? c.header : '')}
-                          className={cellClass(c)}>
-                        {c.render(row, i)}
-                      </td>
-                    ))}
-                  </tr>
-                );
-              })
-            )}
+            ) : rows.map((row, i) => {
+              const id = rowKey(row, i);
+              return <TableRow key={id} row={row} index={i} columns={columns} rowId={id} role={role}
+                               active={activeRowKey != null && id === activeRowKey} />;
+            })}
           </tbody>
         </table>
       </div>
-
-      {typeof page === 'number' && typeof totalPages === 'number' && totalPages > 1 && onPageChange && (
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'flex-end',
-            alignItems: 'center',
-            gap: 8,
-            padding: '12px 16px',
-            borderTop: '1px solid var(--border)',
-          }}
-        >
-          <button
-            type="button"
-            className="btn btn-ghost"
-            disabled={page <= 0}
-            onClick={() => onPageChange(page - 1)}
-          >
-            ← Anterior
-          </button>
-          <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>
-            Página {page + 1} de {totalPages}
-          </span>
-          <button
-            type="button"
-            className="btn btn-ghost"
-            disabled={page >= totalPages - 1}
-            onClick={() => onPageChange(page + 1)}
-          >
-            Siguiente →
-          </button>
-        </div>
-      )}
+      <Pager page={page} totalPages={totalPages} onPageChange={onPageChange} />
     </div>
   );
 }

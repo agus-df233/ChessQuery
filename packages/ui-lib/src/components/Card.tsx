@@ -15,7 +15,7 @@ export const Card = ({ header, footer, padded = true, hover, className, children
         style={{
           padding: '12px 18px',
           borderBottom: '1px solid var(--border)',
-          fontFamily: "'Space Grotesk', system-ui, sans-serif",
+          fontFamily: 'var(--font-head)',
           fontWeight: 600,
           fontSize: 14,
         }}

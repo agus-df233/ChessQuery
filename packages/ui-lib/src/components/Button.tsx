@@ -12,9 +12,9 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const SIZE_STYLES: Record<Size, { height: string; padding: string; fontSize: string }> = {
-  sm: { height: '28px', padding: '0 10px', fontSize: '12px' },
-  md: { height: '36px', padding: '0 14px', fontSize: '13px' },
-  lg: { height: '44px', padding: '0 20px', fontSize: '14px' },
+  sm: { height: '32px', padding: '0 12px', fontSize: '13px' },
+  md: { height: '40px', padding: '0 16px', fontSize: '14px' },
+  lg: { height: '48px', padding: '0 22px', fontSize: '16px' },
 };
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(

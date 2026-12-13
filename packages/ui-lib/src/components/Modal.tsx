@@ -72,7 +72,7 @@ export const Modal = ({
           >
             <div
               id={titleId}
-              style={{ fontFamily: "'Space Grotesk', system-ui, sans-serif", fontWeight: 600, fontSize: 15 }}
+              style={{ fontFamily: 'var(--font-head)', fontWeight: 600, fontSize: 15 }}
             >
               {title}
             </div>

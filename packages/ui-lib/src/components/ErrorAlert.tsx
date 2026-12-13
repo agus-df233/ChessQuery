@@ -9,8 +9,8 @@ export interface ErrorAlertProps {
 export const ErrorAlert = ({ title = 'Ocurrió un error', message, onRetry }: ErrorAlertProps) => (
   <div
     style={{
-      border: '1px solid oklch(62% 0.22 20 / 0.3)',
-      background: 'oklch(62% 0.22 20 / 0.08)',
+      border: '1.5px solid var(--cq-err)',
+      background: 'var(--cq-err-soft)',
       borderRadius: 10,
       padding: '14px 16px',
       color: 'var(--text)',
@@ -22,7 +22,7 @@ export const ErrorAlert = ({ title = 'Ocurrió un error', message, onRetry }: Er
   >
     <div
       style={{
-        fontFamily: "'Space Grotesk', system-ui, sans-serif",
+        fontFamily: 'var(--font-head)',
         fontWeight: 600,
         fontSize: 13,
         color: 'var(--red)',
