@@ -42,7 +42,7 @@ export const Isotipo = ({ size = 26 }: { size?: number }) => (
 const Logotipo = ({ brand, size = 26 }: { brand?: ReactNode; size?: number }) => (
   <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
     <Isotipo size={size} />
-    <span style={{ fontFamily: 'var(--font-head)', fontWeight: 700, fontSize: 20, letterSpacing: '-0.03em', lineHeight: 1 }}>
+    <span className="cq-logotype" style={{ fontFamily: 'var(--font-head)', fontWeight: 700, fontSize: 20, letterSpacing: '-0.03em', lineHeight: 1 }}>
       {brand ?? 'chessquery'}
     </span>
   </div>

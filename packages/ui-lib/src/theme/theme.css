@@ -269,6 +269,12 @@ a:hover { color: var(--cq-accent); text-decoration: underline; }
   font-size: 14px;
   text-decoration: none;
 }
+/* Enlaces en medio de un texto: subrayados, para no depender solo del color (WCAG 1.4.1, axe link-in-text-block). */
+:where(p, li, dd, td, small, span, label) > a:not([class]) { text-decoration: underline; text-underline-offset: 2px; }
+
+/* En el celular la barra superior lleva menú, isotipo y selector de modo: el nombre ya está en el menú lateral. */
+@media (max-width: 440px) { .app-topbar .cq-logotype { display: none; } }
+
 .mode-switch a[aria-current='page'] { background: var(--accent-dim); color: var(--cq-accent-text); }
 .mode-switch a:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 

@@ -274,7 +274,7 @@ div.cq-sq { cursor: default; }
 .cq-pizarra-moves { columns: 2; list-style: none; padding-left: 0; } /* la numeración ya va en cada jugada */
 .cq-linkbutton { background: none; border: 0; padding: 2px 4px; font: inherit; color: var(--text); cursor: pointer; border-radius: 4px; min-height: 28px; }
 .cq-linkbutton[aria-current='step'], .cq-move-current { background: var(--cq-warn-soft); color: var(--cq-text); font-weight: 700; border-radius: 4px; }
-.cq-move-ahead { opacity: 0.6; }
+.cq-move-ahead { color: var(--cq-muted); } /* color AA en vez de opacidad: con fondo claro la opacidad baja del 4.5:1 */
 .cq-pizarra-note { font-size: 1.2em; font-weight: 600; margin: 0; }
 .cq-pizarra-view { display: grid; gap: 16px; grid-template-columns: minmax(0, auto) minmax(200px, 1fr); align-items: start; }
 @media (max-width: 720px) { .cq-pizarra-view { grid-template-columns: 1fr; } }
@@ -295,7 +295,7 @@ div.cq-sq { cursor: default; }
 .cq-review-state { font-size: 0.8em; color: var(--text-muted); }
 .cq-review-corrected, .cq-review-fixed { border-color: var(--cq-warn); background: var(--cq-warn-soft); }
 .cq-review-flagged { border: 2px solid var(--cq-err); background: var(--cq-err-soft); }
-.cq-review-pending { opacity: 0.6; }
+.cq-review-pending { border-style: dashed; color: var(--cq-muted); }
 .cq-flagged { border: 2px solid var(--cq-err); border-radius: 10px; padding: 10px 12px; display: grid; gap: 8px; }
 .cq-flagged p { margin: 0; }
 .cq-board-extra { font-size: 0.85em; margin-top: 2px; }
