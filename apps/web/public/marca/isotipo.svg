@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="ChessQuery">
+  <!-- Isotipo de ChessQuery: un tablero de 2 × 2 casillas (verde azulado y celeste) en un cuadrado redondeado -->
+  <clipPath id="r"><rect width="32" height="32" rx="9"/></clipPath>
+  <g clip-path="url(#r)">
+    <rect width="32" height="32" fill="#c7edef"/>
+    <rect x="16" width="16" height="16" fill="#006871"/>
+    <rect y="16" width="16" height="16" fill="#006871"/>
+  </g>
+</svg>

@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manual de marca ChessQuery</title>
+<meta name="claude:search" content="Manual de marca de ChessQuery, plataforma chilena de ajedrez para clubes y colegios. Muestra el logo con su isotipo de tablero, la paleta cálida con contrastes medidos, las tipografías, el tono de voz y piezas de ejemplo como afiche, credencial y publicación. Es una guía de identidad visual tipo brand book.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Public+Sans:wght@400;600;700&family=DM+Mono:wght@400;500&display=swap">
+<style>
+/* Tokens «Club» (V2) del lienzo de diseño: claro principal, oscuro como la misma idea de noche */
+:root{color-scheme:light dark;
+--bg:light-dark(#f7f3eb,#111a1d);--sf:light-dark(#fefcf7,#1a262a);--sf2:light-dark(#efe9dc,#253337);
+--ink:light-dark(#152127,#f1eee7);--mut:light-dark(#48555c,#bcb7ad);--bd:light-dark(#d4cdbf,#37454a);
+--ac:light-dark(#006871,#6ac9ce);--act:light-dark(#005962,#89dbdf);--onac:light-dark(#fefcf7,#0b181c);--acs:light-dark(#c7edef,#0c3d3f);
+--mos:oklch(.86 .15 95);--bdl:oklch(.93 .035 90);--bdd:oklch(.58 .07 205);
+--h:"Bricolage Grotesque",system-ui,sans-serif;--b:"Public Sans",system-ui,sans-serif;--m:"DM Mono",ui-monospace,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--b);overflow-x:clip}
+h1,h2,h3{font-family:var(--h);line-height:1.05;margin:0;letter-spacing:-.02em}
+h1{font-size:clamp(36px,6vw,64px)}h2{font-size:clamp(28px,3.4vw,40px);margin-bottom:12px}h3{font-size:20px}
+p{max-width:68ch}
+.band{padding-block:clamp(28px,5vw,72px);padding-inline:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+.alt{background:var(--sf)}
+.deep{background:#006871;color:#fefcf7}
+.deep h2,.deep p{color:#fefcf7}
+nav.scroll{display:flex;gap:18px;overflow-x:auto;padding:14px max(5vw,16px);border-bottom:1.5px solid var(--bd);background:var(--bg);position:sticky;top:0;z-index:2}
+nav a{color:var(--act);font-weight:600;text-decoration:none;flex:none;padding:10px 0}
+nav a:focus-visible,button:focus-visible{outline:3px solid var(--ac);outline-offset:2px;border-radius:6px}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.lead{font-size:clamp(18px,2vw,21px);color:var(--mut)}
+.stage{background:var(--sf2);border-radius:24px;aspect-ratio:4/3;display:grid;place-items:center;position:relative;overflow:hidden}
+.stage svg.big{width:58%;height:auto;filter:drop-shadow(0 18px 24px rgb(0 40 45 / .18))}
+.word{font-family:var(--h);font-weight:700;letter-spacing:-.03em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:20px}
+.card{background:var(--bg);border:1.5px solid var(--bd);border-radius:16px;padding:20px}
+.alt .card{background:var(--bg)}
+.sw{border-radius:16px;overflow:hidden;border:1.5px solid var(--bd);background:var(--sf)}
+.sw div{height:96px}
+.sw p{margin:0;padding:12px 14px;font-size:14px}
+.sw b{display:block;font-family:var(--h);font-size:17px}
+.mono{font-family:var(--m);font-size:14px}
+.ok{color:var(--ac);font-weight:600}
+.do,.dont{border-radius:16px;padding:18px;border:1.5px solid var(--bd)}
+.do h3::before{content:"Sí  ";color:var(--ac)}.dont h3::before{content:"No  ";color:#ac2722}
+:root[data-theme=dark] .dont h3::before{color:#fe8b83}
+.logo-row{display:flex;flex-wrap:wrap;gap:16px}
+.logo-row>div{flex:1 1 220px;border-radius:16px;padding:28px;display:grid;place-items:center;min-height:140px}
+.l1{background:#f7f3eb}.l2{background:#111a1d}.l3{background:#006871}
+.wrong{position:relative}.wrong::after{content:"";position:absolute;inset:12px;border:3px solid #ac2722;border-radius:12px;opacity:.7}
+.type p{margin:6px 0}
+table{border-collapse:collapse;width:100%}
+td,th{text-align:left;padding:10px 12px;border-bottom:1.5px solid var(--bd);vertical-align:top}
+th{font-family:var(--h);font-size:15px}
+.scroll{overflow-x:auto}
+/* Piezas */
+.pieces{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:24px;align-items:start}
+.poster{background:#f7f3eb;color:#152127;border-radius:16px;padding:28px;aspect-ratio:1/1.414;display:flex;flex-direction:column;gap:14px;border:1.5px solid #d4cdbf}
+.poster .t{font-family:var(--h);font-weight:700;font-size:clamp(26px,3vw,34px);line-height:1.02;letter-spacing:-.03em}
+.poster .qr{width:42%;aspect-ratio:1;background:#fff;border-radius:10px;padding:8px;margin-top:auto}
+.cred{background:#fefcf7;color:#152127;border-radius:16px;border:1.5px solid #d4cdbf;overflow:hidden}
+.cred .top{background:#006871;color:#fefcf7;padding:14px 18px;display:flex;align-items:center;gap:10px;font-family:var(--h);font-weight:700}
+.cred .body{padding:18px;display:grid;grid-template-columns:1fr 96px;gap:12px;align-items:center}
+.cred .name{font-family:var(--h);font-weight:700;font-size:24px;line-height:1.05}
+.post{background:#006871;color:#fefcf7;border-radius:16px;aspect-ratio:1;padding:28px;display:flex;flex-direction:column;justify-content:space-between}
+.post .t{font-family:var(--h);font-weight:700;font-size:clamp(26px,3vw,36px);line-height:1.02;letter-spacing:-.03em}
+.sig{background:#fefcf7;color:#152127;border:1.5px solid #d4cdbf;border-radius:16px;padding:18px;display:flex;gap:14px;align-items:center;font-size:14px}
+.note{font-size:13px;color:var(--mut)}
+.board{display:grid;grid-template-columns:repeat(4,1fr);width:min(260px,100%);aspect-ratio:1;border-radius:10px;overflow:hidden}
+.board i{display:block}
+.copy{font:600 14px var(--b);padding:10px 14px;min-height:44px;border-radius:10px;border:1.5px solid var(--bd);background:var(--sf);color:var(--ink);cursor:pointer}
+footer{padding:28px max(5vw,16px);color:var(--mut);font-size:14px;border-top:1.5px solid var(--bd)}
+@media(max-width:760px){.hero{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:no-preference){.stage svg.big{animation:f 6s ease-in-out infinite}@keyframes f{50%{transform:translateY(-8px)}}}
+</style>
+</head>
+<body>
+<nav class="scroll" aria-label="Secciones">
+  <a href="#logo">Logo</a><a href="#color">Color</a><a href="#tipo">Tipografía</a><a href="#voz">Voz</a><a href="#piezas">Piezas</a><a href="#tablero">Tablero</a>
+</nav>
+
+<header class="band">
+  <div class="in hero">
+    <div>
+      <p class="mono" style="color:var(--mut)">Manual de marca · versión 1 · diciembre 2026</p>
+      <h1>chessquery</h1>
+      <p class="lead">Una marca cálida y de aula para la plataforma chilena de ajedrez: clara para la organizadora el día del torneo, amable para el alumno en el taller y legible en el proyector del club.</p>
+      <p><strong>Promesa:</strong> el ajedrez de tu club, en un solo lugar.</p>
+    </div>
+    <div class="stage" aria-hidden="true">
+      <svg class="big" viewBox="0 0 32 32"><clipPath id="hr"><rect width="32" height="32" rx="9"/></clipPath><g clip-path="url(#hr)"><rect width="32" height="32" fill="var(--acs)"/><rect x="16" width="16" height="16" fill="var(--ac)"/><rect y="16" width="16" height="16" fill="var(--ac)"/></g></svg>
+    </div>
+  </div>
+</header>
+
+<section class="band alt" id="logo">
+  <div class="in">
+    <h2>Un tablero de 2 × 2 y el nombre en minúscula</h2>
+    <p>El isotipo es la unidad mínima del ajedrez: cuatro casillas que alternan verde azulado y celeste dentro de un cuadrado redondeado. El logotipo va en Bricolage Grotesque Bold, en minúscula, con −3 % de espaciado. En el texto corrido se escribe ChessQuery.</p>
+    <div class="logo-row" style="margin-top:20px">
+      <div class="l1"><svg viewBox="0 0 220 44" width="220" role="img" aria-label="Logo sobre crema"><use href="#lg"/></svg></div>
+      <div class="l2"><svg viewBox="0 0 220 44" width="220" role="img" aria-label="Logo sobre fondo oscuro"><use href="#lgd"/></svg></div>
+      <div class="l3"><svg viewBox="0 0 220 44" width="220" role="img" aria-label="Logo sobre verde azulado"><use href="#lgw"/></svg></div>
+    </div>
+    <div class="grid" style="margin-top:24px">
+      <div class="card"><h3>Área de respeto</h3><p>Alrededor del logo, deja libre al menos la mitad del alto del isotipo.</p></div>
+      <div class="card"><h3>Tamaño mínimo</h3><p>El logo completo, 96 px de ancho en pantalla o 25 mm impreso. Bajo eso, usa solo el isotipo (mínimo 16 px, el favicon).</p></div>
+      <div class="card"><h3>Archivos</h3><p class="mono">apps/web/public/marca/logo.svg<br>isotipo.svg · isotipo-oscuro.svg</p></div>
+    </div>
+    <h3 style="margin-top:28px">Usos que no van</h3>
+    <div class="logo-row" style="margin-top:12px">
+      <div class="l1 wrong"><svg viewBox="0 0 220 44" width="200" aria-label="Logo estirado, incorrecto" role="img" style="transform:scaleX(1.35)"><use href="#lg"/></svg></div>
+      <div class="l1 wrong"><svg viewBox="0 0 220 44" width="200" aria-label="Logo con colores cambiados, incorrecto" role="img" style="filter:hue-rotate(150deg)"><use href="#lg"/></svg></div>
+      <div class="wrong" style="background:#e3b83c"><svg viewBox="0 0 220 44" width="200" aria-label="Logo sobre mostaza, poco contraste, incorrecto" role="img"><use href="#lg"/></svg></div>
+    </div>
+    <p class="note">Sin estirar, sin cambiar los colores y sin ponerlo sobre la mostaza, que está reservada para el tablero.</p>
+  </div>
+</section>
+
+<section class="band" id="color">
+  <div class="in">
+    <h2>Crema, tinta y verde azulado; mostaza solo en el tablero</h2>
+    <p>El tema claro es el principal. El oscuro es la misma paleta de noche, para la TV de la sala o la casa. Los contrastes están medidos sobre el fondo de cada tema; todos los textos pasan AA (4,5:1).</p>
+    <div class="grid" style="margin-top:20px" id="sw"></div>
+    <p class="note" style="margin-top:12px">Los colores salen de los tokens <span class="mono">--cq-*</span> de <span class="mono">packages/ui-lib/src/theme/theme.css</span>; se definieron en OKLCH y aquí se muestran en hex.</p>
+  </div>
+</section>
+
+<section class="band alt" id="tipo">
+  <div class="in">
+    <h2>Tres familias: títulos con carácter, texto que se lee y datos alineados</h2>
+    <div class="grid type" style="margin-top:20px">
+      <div class="card"><p class="mono" style="color:var(--mut)">Títulos · Bricolage Grotesque 700</p><p style="font:700 38px/1.05 var(--h);letter-spacing:-.03em">Ronda 3 en juego</p></div>
+      <div class="card"><p class="mono" style="color:var(--mut)">Texto · Public Sans 400 y 600</p><p>La mesa 4 terminó 1-0. La tabla ya está al día y el monitor de la sala la muestra.</p></div>
+      <div class="card"><p class="mono" style="color:var(--mut)">Datos · DM Mono 500</p><p style="font:500 26px var(--m)">05:00 · 1. e4 e5 2. Cf3</p></div>
+    </div>
+    <p class="note" style="margin-top:12px">Texto de 16 px como mínimo en pantalla (13 px para notas). Títulos con interlineado 1,05. En el proyector, todo un 50 % más grande y bordes de 2 px.</p>
+  </div>
+</section>
+
+<section class="band" id="voz">
+  <div class="in">
+    <h2>Hablamos como un buen profe del club</h2>
+    <p>Tuteamos, con frases cortas. Primero decimos qué pasó y después qué puede hacer la persona. Decimos jugador, organizadora o profe; nunca «usuario».</p>
+    <div class="grid" style="margin-top:20px" id="voz-ej"></div>
+  </div>
+</section>
+
+<section class="band alt" id="piezas">
+  <div class="in">
+    <h2>La marca en el club: afiche, credencial, publicación y firma</h2>
+    <p class="note">Piezas de ejemplo con datos ficticios; el QR es ilustrativo.</p>
+    <div class="pieces" style="margin-top:20px">
+      <div class="poster" aria-label="Afiche de torneo de ejemplo">
+        <svg viewBox="0 0 220 44" width="160" aria-hidden="true"><use href="#lg"/></svg>
+        <div class="t">Torneo de verano del club</div>
+        <p style="margin:0">Sábado 10 de enero · 10:00 · Suizo a 5 rondas · Rápido 15+5</p>
+        <p style="margin:0;font-weight:600">Inscríbete y sigue las rondas en vivo desde tu celular.</p>
+        <svg class="qr" viewBox="0 0 21 21" aria-label="QR ilustrativo" role="img" id="qr"></svg>
+      </div>
+      <div style="display:grid;gap:24px">
+        <div class="cred" aria-label="Credencial de torneo de ejemplo">
+          <div class="top"><svg viewBox="0 0 32 32" width="24" aria-hidden="true"><use href="#iso-w"/></svg>Torneo de verano · Credencial</div>
+          <div class="body"><div><div class="name">Valentina Rojas</div><p class="mono" style="margin:6px 0 0">Código 7KQ2-M · Sub-14</p></div><svg viewBox="0 0 21 21" width="96" aria-label="QR ilustrativo" role="img"><use href="#qrg"/></svg></div>
+        </div>
+        <div class="sig" aria-label="Firma de correo de ejemplo">
+          <svg viewBox="0 0 32 32" width="40" aria-hidden="true"><use href="#iso"/></svg>
+          <div><strong>Equipo ChessQuery</strong><br>El ajedrez de tu club, en un solo lugar.<br><span class="mono">chessquery.cl</span></div>
+        </div>
+      </div>
+      <div class="post" aria-label="Publicación para redes de ejemplo">
+        <svg viewBox="0 0 220 44" width="150" aria-hidden="true"><use href="#lgw"/></svg>
+        <div class="t">Del tablero a la tabla, sin papel.</div>
+        <p style="margin:0">Organiza tu próximo torneo con ChessQuery. Pruébalo gratis.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="tablero">
+  <div class="in hero">
+    <div>
+      <h2>El tablero: crema y verde azulado, con la última jugada en mostaza</h2>
+      <p>Las casillas claras son crema y las oscuras, verde azulado apagado. La última jugada se marca en mostaza con un marco, para que se vea desde el fondo de la sala. El tablero no cambia con el tema claro u oscuro.</p>
+      <p class="mono">claras oklch(.93 .035 90) · oscuras oklch(.58 .07 205)<br>última jugada oklch(.86 .15 95 / .85)</p>
+    </div>
+    <div class="board" aria-label="Muestra del tablero con la última jugada marcada" role="img" id="bd"></div>
+  </div>
+</section>
+
+<section class="band deep">
+  <div class="in">
+    <h2>Tokens para copiar</h2>
+    <p>Las variables del tema claro tal como las usa la app.</p>
+    <button class="copy" id="cp" type="button" style="background:#fefcf7;color:#152127">Copiar tokens</button>
+    <span id="cpm" aria-live="polite" style="margin-left:10px"></span>
+  </div>
+</section>
+
+<footer>ChessQuery · manual de marca v1 · fuente: <span class="mono">docs/marca/manual-de-marca.html</span> · plataforma de marca y plan de validación en <span class="mono">docs/marca/</span></footer>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <clipPath id="ri"><rect width="32" height="32" rx="9"/></clipPath>
+    <g id="iso"><g clip-path="url(#ri)"><rect width="32" height="32" fill="#c7edef"/><rect x="16" width="16" height="16" fill="#006871"/><rect y="16" width="16" height="16" fill="#006871"/></g></g>
+    <g id="iso-d"><g clip-path="url(#ri)"><rect width="32" height="32" fill="#0c3d3f"/><rect x="16" width="16" height="16" fill="#6ac9ce"/><rect y="16" width="16" height="16" fill="#6ac9ce"/></g></g>
+    <g id="iso-w"><g clip-path="url(#ri)"><rect width="32" height="32" fill="#fefcf7"/><rect x="16" width="16" height="16" fill="#c7edef"/><rect y="16" width="16" height="16" fill="#c7edef"/></g></g>
+    <g id="lg"><use href="#iso" x="2" y="6"/><text x="44" y="32" fill="#152127" font-family="Bricolage Grotesque, system-ui, sans-serif" font-weight="700" font-size="28" letter-spacing="-0.84">chessquery</text></g>
+    <g id="lgd"><use href="#iso-d" x="2" y="6"/><text x="44" y="32" fill="#f1eee7" font-family="Bricolage Grotesque, system-ui, sans-serif" font-weight="700" font-size="28" letter-spacing="-0.84">chessquery</text></g>
+    <g id="lgw"><use href="#iso-w" x="2" y="6"/><text x="44" y="32" fill="#fefcf7" font-family="Bricolage Grotesque, system-ui, sans-serif" font-weight="700" font-size="28" letter-spacing="-0.84">chessquery</text></g>
+    <g id="qrg"></g>
+  </defs>
+</svg>
+
+<script>
+{
+const SW=[
+ ['Crema','fondo','#f7f3eb','#111a1d',null,null],
+ ['Papel','superficie','#fefcf7','#1a262a',null,null],
+ ['Tinta','texto','#152127','#f1eee7','14,8:1','15,2:1'],
+ ['Gris pizarra','texto secundario','#48555c','#bcb7ad','7,0:1','8,8:1'],
+ ['Verde azulado','acento y botones','#006871','#6ac9ce','5,9:1','9,1:1'],
+ ['Celeste','acento suave','#c7edef','#0c3d3f',null,null],
+ ['Bosque','éxito','#196632','#83d494','6,4:1','9,9:1'],
+ ['Ocre','advertencia','#804d0c','#eec066','6,4:1','10,4:1'],
+ ['Ladrillo','error','#ac2722','#fe8b83','6,2:1','7,8:1'],
+ ['Mostaza','última jugada','oklch(.86 .15 95)','oklch(.86 .15 95)',null,null]];
+document.getElementById('sw').innerHTML=SW.map(([n,u,l,d,cl,cd])=>`<div class="sw"><div style="background:linear-gradient(90deg,${l} 50%,${d} 50%)"></div><p><b>${n}</b>${u}<br><span class="mono">${l===d?l:l+' · '+d}</span>${cl?`<br><span class="ok">AA</span> claro ${cl} · oscuro ${cd}`:''}</p></div>`).join('');
+const VOZ=[['Bienvenida','«¡Hola, Valentina! ¿Qué ritmo te gusta jugar?»','«Bienvenido/a al sistema. Complete su perfil.»'],
+ ['Resultado','«Listo: la mesa 4 terminó 1-0. La tabla ya está al día.»','«Operación realizada con éxito.»'],
+ ['Error','«No pudimos guardar el resultado. Revisa tu conexión e inténtalo de nuevo.»','«Error 500: Internal Server Error.»'],
+ ['Planilla dudosa','«No estamos seguros de la jugada 23. ¿Fue Cf3 o Cd3?»','«OCR confidence < 0.6 en move[45].»']];
+document.getElementById('voz-ej').innerHTML=VOZ.map(([t,s,n])=>`<div class="card"><p class="mono" style="color:var(--mut);margin-top:0">${t}</p><div class="do" style="margin-bottom:10px"><h3>${s}</h3></div><div class="dont"><h3 style="font-weight:500">${n}</h3></div></div>`).join('');
+// QR ilustrativo (patrón fijo, no codifica nada)
+let r='';const f=(x,y,s)=>`<rect x="${x}" y="${y}" width="${s}" height="${s}" fill="#152127"/><rect x="${x+1}" y="${y+1}" width="${s-2}" height="${s-2}" fill="#fff"/><rect x="${x+2}" y="${y+2}" width="${s-4}" height="${s-4}" fill="#152127"/>`;
+r+=f(0,0,7)+f(14,0,7)+f(0,14,7);
+for(let y=0;y<21;y++)for(let x=0;x<21;x++){if((x<8&&y<8)||(x>12&&y<8)||(x<8&&y>12))continue;if(((x*7+y*13+x*y)%5)<2)r+=`<rect x="${x}" y="${y}" width="1" height="1" fill="#152127"/>`}
+document.getElementById('qr').innerHTML=r;document.getElementById('qrg').innerHTML=r;
+// Tablero de 4×4 con la última jugada
+const last=[5,10];document.getElementById('bd').innerHTML=Array.from({length:16},(_,i)=>{const dark=(Math.floor(i/4)+i)%2;const bg=last.includes(i)?'var(--mos)':dark?'var(--bdd)':'var(--bdl)';return `<i style="background:${bg};${last.includes(i)?'box-shadow:inset 0 0 0 3px oklch(.5 .11 75)':''}"></i>`}).join('');
+const T=`--cq-bg:#f7f3eb;--cq-surface:#fefcf7;--cq-surface-2:#efe9dc;--cq-text:#152127;--cq-muted:#48555c;--cq-border:#d4cdbf;--cq-accent:#006871;--cq-accent-soft:#c7edef;--cq-ok:#196632;--cq-warn:#804d0c;--cq-err:#ac2722;`;
+document.getElementById('cp').addEventListener('click',async()=>{const m=document.getElementById('cpm');try{await navigator.clipboard.writeText(T);m.textContent='Copiado.'}catch(e){m.textContent=T}});
+}
+</script>
+</body>
+</html>
