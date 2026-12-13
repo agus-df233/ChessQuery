@@ -46,8 +46,8 @@ una plataforma que un club, un colegio o un jugador pueda **probar sin compromis
 | E7 · Taller en colegios y liceos | 6 | 0 | 0 |
 | E8 · Avisos, cuenta y privacidad | 0 | 1 | 3 |
 | E9 · Estados del sistema | 2 | 0 | 4 |
-| E10 · Fundación: marca, prueba y validación | 1 | 3 | 6 |
-| **Total** | **43** | **7** | **17** |
+| E10 · Fundación: marca, prueba y validación | 2 | 4 | 4 |
+| **Total** | **44** | **8** | **15** |
 
 ---
 
@@ -189,11 +189,11 @@ Historias nuevas: no están en el prototipo porque responden al objetivo de **fu
 | HU-59 | Como organizadora quiero dejar mi interés (club y correo, con consentimiento) para que me contacten o me avisen del lanzamiento | ✅ | M | portada + `POST /api/public/interest` (V6, límite de envíos), `make interesados`, `make interesado-borrar` |
 | HU-60 | Como fundador quiero medir el uso de la prueba (vistas clave, torneos creados, partidas jugadas) sin datos personales, para decidir con evidencia | ⬜ | S | métricas agregadas |
 | HU-61 | Como fundador quiero la app publicada en una URL estable con login real, para que los pilotos la usen sin el notebook | 🟡 | M | Learner Lab desplegado sin web pública; ADR-0002 |
-| HU-62 | Como fundador quiero un pitch con demo (jugador y organizadora) para presentar ChessQuery a clubes, colegios e inversionistas | ⬜ | M | deck `pitch-deck-3d` |
+| HU-62 | Como fundador quiero un pitch con demo (jugador y organizadora) para presentar ChessQuery a clubes, colegios e inversionistas | ✅ | M | `docs/demo/deck/chessquery-deck.html` (12 slides, versión corta `?corto`, capturas reales y modo proyector) |
 | HU-63 | Como club piloto quiero una guía corta para usar ChessQuery en mi próximo torneo o clase | ⬜ | S | `docs/demo/prueba-en-vivo.md` como base |
 | HU-64 | Como fundador quiero términos de uso y política de privacidad visibles, para operar con clubes y colegios con menores | ⬜ | M | Ley 21.719 |
 | HU-65 | Como fundador quiero que el piloto se pueda reiniciar con datos limpios entre una prueba y otra | ⬜ | S | extender `make demo-seed` |
-| HU-67 | Como encargado de talleres de un colegio o liceo quiero ver una presentación y una guía del **taller extraprogramático con ChessQuery** (clase tipo, sala, pizarra, proyector, cuidado de menores), para decidir incorporarlo sin costo | ⬜ | S | deck (HU-62) + guía para colegios |
+| HU-67 | Como encargado de talleres de un colegio o liceo quiero ver una presentación y una guía del **taller extraprogramático con ChessQuery** (clase tipo, sala, pizarra, proyector, cuidado de menores), para decidir incorporarlo sin costo | 🟡 | S | slide «El taller que engancha» del deck (HU-62); falta la guía para colegios |
 
 **HU-58 · criterios:** botón «Probar como jugador / como organizadora» en la portada; entra a una cuenta de ejemplo con
 club, torneo en juego, sala y partidas; un aviso fijo indica que son datos de prueba; solo existe con el IdP simulado
