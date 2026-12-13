@@ -29,7 +29,7 @@ EOF
    Logs: .logs/  ·  Ctrl+C para apagar todo.
 EOF
 else
-cat <<'EOF'
+cat <<EOF
 
 == Listo: http://localhost:5173
    Entrar: "Entrar como jugador" → nombre y apellido (el mismo nombre vuelve a la misma cuenta; sujeto y claims a
