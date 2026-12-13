@@ -38,7 +38,7 @@ cat <<'EOF'
    Ficha federativa de prueba: cualquier id que empiece con 7 (la Federación es falsa, datos ficticios).
    Probar sin compromiso: make demo-seed y luego, en la portada, «Probar como organizadora» o «como jugador».
    Lista de interés de la portada: make interesados (CSV) · borrar un correo: make interesado-borrar EMAIL=…
-   Logs: .logs/  ·  Correos: http://localhost:8025  ·  Ctrl+C para apagar todo.
+   Logs: .logs/  ·  Correos: http://localhost:${MAILPIT_UI_PORT:-8025}  ·  Ctrl+C para apagar todo.
    API (Swagger): http://localhost:8081/swagger-ui.html · :8082 · :8083 — token para «Authorize»: make token
 EOF
 fi
