@@ -282,6 +282,40 @@
         },
         "type" : "object"
       },
+      "InterestRequest" : {
+        "properties" : {
+          "commune" : {
+            "maxLength" : 80,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "consent" : {
+            "type" : "boolean"
+          },
+          "email" : {
+            "format" : "email",
+            "maxLength" : 254,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "kind" : {
+            "enum" : [ "CLUB", "SCHOOL", "PLAYER" ],
+            "type" : "string"
+          },
+          "organizationName" : {
+            "maxLength" : 120,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "website" : {
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "email", "kind", "organizationName" ],
+        "type" : "object"
+      },
       "InviteView" : {
         "properties" : {
           "expiresAt" : {
@@ -2427,6 +2461,68 @@
         "tags" : [ "Club" ]
       }
     },
+    "/api/public/interest" : {
+      "post" : {
+        "operationId" : "register",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/InterestRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "202" : {
+            "description" : "Accepted"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description" : "Datos inválidos: el mensaje dice qué campo y por qué"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description" : "Sin permiso sobre ese recurso"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description" : "No existe"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description" : "Conflicto con el estado actual (otro cambio llegó primero, duplicado)"
+          }
+        },
+        "summary" : "Dejar el interés de un club, colegio o jugador (con consentimiento explícito)",
+        "tags" : [ "Público · interés" ]
+      }
+    },
     "/api/public/players/{id}" : {
       "get" : {
         "operationId" : "player",
@@ -3903,6 +3999,9 @@
   }, {
     "description" : "Sin login: ranking y perfil público (menores abreviados)",
     "name" : "Público · jugadores"
+  }, {
+    "description" : "Sin login: lista de interés del lanzamiento (clubes, colegios y jugadores)",
+    "name" : "Público · interés"
   }, {
     "description" : "Unir a mi cuenta un perfil del roster con una invitación",
     "name" : "Reclamar perfil"

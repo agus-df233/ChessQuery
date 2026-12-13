@@ -26,7 +26,7 @@ COMPOSE := docker compose -f infra/docker-compose.yml
 LOCAL_AWS := AWS_ENDPOINT_URL=http://localhost:4566 AWS_REGION=us-east-1 AWS_DEFAULT_REGION=us-east-1 \
              AWS_ACCESS_KEY_ID=test AWS_SECRET_ACCESS_KEY=test
 
-.PHONY: dev dev-lan dev-idp demo-seed token local-up local-down users tournament game web etl-setup etl-fide-local federation-contract federation-tournaments-local etl-bus-local etl-docs arquitectura-docs test test-java test-etl test-web e2e image tf-check complexity
+.PHONY: dev dev-lan dev-idp demo-seed token interesados interesado-borrar local-up local-down users tournament game web etl-setup etl-fide-local federation-contract federation-tournaments-local etl-bus-local etl-docs arquitectura-docs test test-java test-etl test-web e2e image tf-check complexity
 
 # Stack completo con IdP simulado y Federación falsa (no necesita tenant de Entra). Ver scripts/dev.sh.
 dev:
@@ -118,6 +118,17 @@ QUIEN ?= jugador
 token:
 	@$(SEED_ENV) python3 scripts/demo_seed.py --token $(QUIEN)
 
+# Lista de interés de la portada (clubes, colegios y jugadores) en CSV, desde la base local. Contiene correos: no se
+# comparte ni se commitea (Ley 21.719). El CSV neutraliza fórmulas (scripts/sql/interesados.sql).
+interesados:
+	@docker compose -f infra/docker-compose.yml exec -T postgres psql -q -U chessquery -d chessquery < scripts/sql/interesados.sql
+
+# Borra un correo de la lista cuando la persona lo pide: make interesado-borrar EMAIL=correo@dominio
+interesado-borrar:
+	@printf '%s' "$$EMAIL" | grep -Eq '^[^[:space:]"'"'"';\\]+@[^[:space:]"'"'"';\\]+$$' || { echo "Uso: make interesado-borrar EMAIL=correo@dominio"; exit 1; }
+	@docker compose -f infra/docker-compose.yml exec -T postgres psql -q -U chessquery -d chessquery -v email="$$EMAIL" < scripts/sql/interesado-borrar.sql
+
+image:
 image:
 	mvn -B -ntp -q -pl services/users -am -DskipTests package jib:dockerBuild -Djib.from.platforms=linux/arm64
 
