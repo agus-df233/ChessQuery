@@ -11,6 +11,7 @@ import cl.chessquery.users.player.PlayerRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -42,11 +43,26 @@ public class IdentityService implements PlayerIdentityResolver {
     private final TrustedEmailIssuers trustedIssuers;
     private final PlayerProvisioner provisioner;
 
+    /**
+     * Sin transacción propia, a propósito: cada paso (buscar, insertar, adoptar) usa una transacción corta del
+     * repositorio. Así un request nunca retiene una conexión mientras pide otra: con una transacción envolvente, el
+     * insert en {@code REQUIRES_NEW} necesitaba una segunda conexión y, con tantos primeros ingresos simultáneos como
+     * conexiones del pool (un taller entrando a la vez), todos se bloqueaban (pool deadlock) y respondían 500. Tampoco
+     * se publica el evento a SNS con una conexión tomada.
+     */
     @Override
-    @Transactional
     public ResolvedIdentity resolve(String subject, Map<String, Object> claims) {
-        Player player = players.findByExternalSubject(subject).orElseGet(() -> adoptOrCreate(subject, claims));
+        Player player = players.findByExternalSubject(subject).orElseGet(() -> provision(subject, claims));
         return identityOf(player);
+    }
+
+    /** Primer ingreso. Si otro request del mismo usuario ganó la carrera, se relee la fila que creó o adoptó. */
+    private Player provision(String subject, Map<String, Object> claims) {
+        try {
+            return adoptOrCreate(subject, claims);
+        } catch (DataIntegrityViolationException | OptimisticLockingFailureException race) {
+            return players.findByExternalSubject(subject).orElseThrow(() -> race);
+        }
     }
 
     /** Solo lectura: 404 si el sujeto no tiene jugador (lo usan otros servicios antes de provisionar). */
@@ -77,15 +93,10 @@ public class IdentityService implements PlayerIdentityResolver {
                 .lastName(names.last())
                 .displayName(str(claims.get("name")))
                 .build();
-        try {
-            Player saved = provisioner.insert(fresh);
-            events.publish(UsersEvents.PLAYER_PROVISIONED, payload(saved));
-            log.info("Jugador {} provisionado para sujeto {}", saved.getId(), subject);
-            return saved;
-        } catch (DataIntegrityViolationException race) {
-            // Dos requests simultáneos del mismo usuario nuevo: gana el primero.
-            return players.findByExternalSubject(subject).orElseThrow(() -> race);
-        }
+        Player saved = provisioner.insert(fresh);
+        events.publish(UsersEvents.PLAYER_PROVISIONED, payload(saved));
+        log.info("Jugador {} provisionado para sujeto {}", saved.getId(), subject);
+        return saved;
     }
 
     /** La cuenta nueva se queda con la fila que ya existía (provisoria o federada). */

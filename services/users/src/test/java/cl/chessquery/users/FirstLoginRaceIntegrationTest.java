@@ -31,11 +31,19 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 
 /**
- * Regresión: al entrar por primera vez la web pide varias cosas a la vez y cada request intenta crear el jugador. Uno
- * gana y los demás deben releer esa fila (antes, el choque con el índice único dejaba la sesión de Hibernate rota y el
- * request respondía 500).
+ * Regresiones del primer ingreso:
+ * <ul>
+ *   <li>la web pide varias cosas a la vez y cada request intenta crear el jugador. Uno gana y los demás deben releer
+ *   esa fila (antes, el choque con el índice único dejaba la sesión de Hibernate rota y el request respondía 500);</li>
+ *   <li>un taller: muchas personas entran por primera vez al mismo tiempo. Antes, cada request retenía una conexión
+ *   (la transacción de {@code resolve}) y pedía otra para insertar ({@code REQUIRES_NEW}): con tantos ingresos como
+ *   conexiones del pool, todos esperaban una segunda conexión que nunca llegaba (pool deadlock) y respondían 500 a los
+ *   30 s. El pool de esta prueba es chico a propósito, para que esa situación se dé siempre.</li>
+ * </ul>
  */
-@SpringBootTest
+@SpringBootTest(properties = {
+        "spring.datasource.hikari.maximum-pool-size=4",
+        "spring.datasource.hikari.connection-timeout=3000"})
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
 @Testcontainers(disabledWithoutDocker = true)
@@ -75,5 +83,30 @@ class FirstLoginRaceIntegrationTest {
         pool.shutdown();
         assertThat(ids).hasSize(1);
         assertThat(players.findByExternalSubject("sub-nueva")).isPresent();
+    }
+
+    @Test
+    void unTallerCompletoEntraPorPrimeraVezAlMismoTiempo() throws Exception {
+        int people = 30; // más que las conexiones del pool (4)
+        ExecutorService pool = Executors.newFixedThreadPool(people);
+        CountDownLatch start = new CountDownLatch(1);
+        List<Future<MvcResult>> calls = new ArrayList<>();
+        for (int i = 0; i < people; i++) {
+            String subject = "sub-taller-" + i;
+            calls.add(pool.submit(() -> {
+                start.await();
+                return mvc.perform(get("/api/users/me").with(jwt().jwt(j -> j.subject(subject)
+                        .claim("given_name", "Alumno").claim("family_name", "Taller")))).andReturn();
+            }));
+        }
+        start.countDown();
+        Set<Long> ids = new HashSet<>();
+        for (Future<MvcResult> call : calls) {
+            MvcResult r = call.get();
+            assertThat(r.getResponse().getStatus()).as(r.getResponse().getContentAsString()).isEqualTo(200);
+            ids.add(json.readTree(r.getResponse().getContentAsString()).at("/profile/id").asLong());
+        }
+        pool.shutdown();
+        assertThat(ids).hasSize(people);
     }
 }
