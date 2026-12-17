@@ -86,6 +86,40 @@ describe('partidas', () => {
     expect(await axe(container)).toHaveNoViolations();
   });
 
+  it('jugada optimista: se dibuja antes de que responda el servidor y pasa el turno', async () => {
+    vi.mocked(gamesApi.move).mockClear().mockReturnValueOnce(new Promise(() => undefined)); // el servidor no responde aún
+    renderAt('/app/partidas/9', '/app/partidas/:id', <GamePage />);
+    fireEvent.click(await screen.findByRole('button', { name: 'e2, peón blanco' }));
+    await vi.dynamicImportSettled(); // las reglas del cliente (chess.js) se cargan aparte del bundle inicial
+    fireEvent.click(screen.getByRole('button', { name: 'e4, vacía' }));
+    expect(await screen.findByRole('button', { name: 'e4, peón blanco' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'e2, vacía' })).toBeInTheDocument();
+    expect(screen.getByText('Turno de tu rival')).toBeInTheDocument();
+    expect(gamesApi.move).toHaveBeenCalledWith(9, 'e2e4');
+  });
+
+  it('jugada optimista: si el servidor la rechaza, el tablero vuelve atrás y dice por qué', async () => {
+    vi.mocked(gamesApi.move).mockClear().mockRejectedValueOnce(new Error('409'));
+    renderAt('/app/partidas/9', '/app/partidas/:id', <GamePage />);
+    fireEvent.click(await screen.findByRole('button', { name: 'e2, peón blanco' }));
+    await vi.dynamicImportSettled();
+    fireEvent.click(screen.getByRole('button', { name: 'e4, vacía' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Ocurrió un error inesperado');
+    expect(screen.getByRole('button', { name: 'e2, peón blanco' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'e4, vacía' })).toBeInTheDocument();
+    expect(screen.getByText('Tu turno')).toBeInTheDocument();
+  });
+
+  it('una jugada ilegal no viaja al servidor y se avisa', async () => {
+    vi.mocked(gamesApi.move).mockClear();
+    renderAt('/app/partidas/9', '/app/partidas/:id', <GamePage />);
+    fireEvent.click(await screen.findByRole('button', { name: 'e2, peón blanco' }));
+    await vi.dynamicImportSettled();
+    fireEvent.click(screen.getByRole('button', { name: 'e5, vacía' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Esa jugada no es legal');
+    expect(gamesApi.move).not.toHaveBeenCalled();
+  });
+
   it('no puedo tomar piezas del rival y acepto las tablas ofrecidas', async () => {
     renderAt('/app/partidas/9', '/app/partidas/:id', <GamePage />);
     fireEvent.click(await screen.findByRole('button', { name: 'e7, peón negro' }));

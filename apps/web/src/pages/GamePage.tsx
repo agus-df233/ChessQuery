@@ -1,4 +1,4 @@
-import { Suspense, lazy } from 'react';
+import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Badge, Button, Card, ErrorAlert, Skeleton } from '@chessquery/ui-lib';
@@ -11,6 +11,7 @@ import { PlayBoard } from '../components/game/PlayBoard';
 import { useLiveGame } from '../components/game/useLiveGame';
 import { ratingDelta, resultFor, timeControl } from '../components/game/labels';
 import { useConfirm } from '../components/useConfirm';
+import { withMyMove } from '../components/game/optimistic';
 import { newest } from '../lib/versioned';
 
 // El visor trae chess.js: se carga solo para reproducir una partida terminada
@@ -110,9 +111,66 @@ const ResultCard = ({ g, myId }: { g: GameView; myId: number }) => {
   return text[g.status] ? <p role="status" className="cq-muted">{text[g.status]}</p> : null;
 };
 
+type Rules = typeof import('../lib/chess');
+
+/** Reglas en el cliente (chess.js), cargadas aparte para no sumar al bundle inicial; null mientras llegan. */
+const useRules = (enabled: boolean) => {
+  const [rules, setRules] = useState<Rules | null>(null);
+  useEffect(() => {
+    if (!enabled || rules) return undefined;
+    let alive = true;
+    void import('../lib/chess').then((m) => { if (alive) setRules(m); });
+    return () => { alive = false; };
+  }, [enabled, rules]);
+  return rules;
+};
+
+/** Cuándo llegó este estado de la partida (por versión): desde ahí corre el reloj del que tiene el turno. */
+const useReceivedAt = (version: number) => {
+  const ref = useRef({ version, at: Date.now() });
+  if (ref.current.version !== version) ref.current = { version, at: Date.now() };
+  return ref.current.at;
+};
+
+/**
+ * Mi jugada: se dibuja al instante (jugada optimista) si las reglas del cliente la aceptan, y se manda al servidor.
+ * Si el servidor la rechaza, el tablero vuelve al estado anterior y se muestra el motivo. Sin las reglas cargadas
+ * todavía, se manda igual y se espera la respuesta (como antes).
+ */
+const useMove = (g: GameView, rules: Rules | null) => {
+  const qc = useQueryClient();
+  const receivedAt = useReceivedAt(g.version);
+  const key = ['game', g.id];
+  return useMutation({
+    mutationFn: (uci: string) => gamesApi.move(g.id, uci),
+    onMutate: (uci: string) => {
+      const prev = qc.getQueryData<GameView>(key);
+      const next = prev && rules?.playUci(prev.fen, uci);
+      if (prev && next) qc.setQueryData<GameView>(key, withMyMove(prev, uci, next, Date.now() - receivedAt));
+      return { prev };
+    },
+    onError: (_error, _uci, ctx) => {
+      if (ctx?.prev && qc.getQueryData<GameView>(key)?.pending) qc.setQueryData<GameView>(key, ctx.prev);
+    },
+    onSuccess: (latest) => {
+      qc.setQueryData<GameView>(key, newest(latest));
+      if (latest.status === 'FINISHED') void qc.invalidateQueries({ queryKey: ['me'] });
+    },
+  });
+};
+
 /** Tablero con las barras de cada jugador; abajo siempre quien mira (o blancas si es espectador). */
 const BoardArea = ({ g, myColor }: { g: GameView; myColor: 'WHITE' | 'BLACK' | null }) => {
-  const move = useGameAction(g.id);
+  const rules = useRules(g.status === 'ACTIVE' && myColor !== null);
+  const move = useMove(g, rules);
+  // Posición en la que intenté una jugada ilegal: el aviso se va solo cuando la posición cambia
+  const [illegalAt, setIllegalAt] = useState<string | null>(null);
+  const play = (uci: string) => {
+    // Con las reglas a mano, una jugada ilegal ni siquiera viaja al servidor
+    if (rules && !rules.playUci(g.fen, uci)) { setIllegalAt(g.fen); return; }
+    setIllegalAt(null);
+    move.mutate(uci);
+  };
   const active = g.status === 'ACTIVE';
   const [top, bottom] = myColor === 'BLACK' ? [g.white, g.black] : [g.black, g.white];
   const running = (s: GameSide) => active && (g.sideToMove === 'WHITE') === (s.playerId === g.white.playerId);
@@ -121,9 +179,10 @@ const BoardArea = ({ g, myColor }: { g: GameView; myColor: 'WHITE' | 'BLACK' | n
     <div>
       <PlayerBar side={top} running={running(top)} active={active} />
       <PlayBoard fen={g.fen} myColor={myColor} canMove={myTurn} showPromotion={active} lastMove={g.moves[g.moves.length - 1]}
-                 onMove={(uci) => move.mutate((gid) => gamesApi.move(gid, uci))} />
+                 onMove={play} />
       <PlayerBar side={bottom} running={running(bottom)} active={active} />
       <StatusMessage error={move.error} />
+      {illegalAt === g.fen && <p role="alert" className="cq-muted">Esa jugada no es legal: elige otra.</p>}
       {active && myColor && <p className="cq-muted" role="status">{myTurn ? 'Tu turno' : 'Turno de tu rival'}</p>}
     </div>
   );

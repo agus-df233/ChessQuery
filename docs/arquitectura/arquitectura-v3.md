@@ -91,8 +91,12 @@ token interno.
   - Lo normal es el WebSocket: API Gateway en la nube, `/ws` en local.
   - De respaldo, long polling: `GET /api/games/{id}?afterVersion=n`, que responde apenas hay una jugada o a los
     25 s sin cambios.
-  - El servidor valida cada jugada y lleva el reloj. Un barrido cada segundo cierra por tiempo aunque nadie esté
-    conectado.
+  - El servidor valida cada jugada y lleva el reloj. Un barrido cada 250 ms (`chessquery.games.flag-sweep-ms`) cierra
+    por tiempo aunque nadie esté conectado; los desafíos sin respuesta vencen en otro barrido, cada 5 s.
+  - **Jugada optimista** en la web: si `chess.js` (cargado aparte del bundle inicial) acepta la jugada, se dibuja al
+    instante con mi reloj detenido y el del rival corriendo, marcada `pending` y con la versión anterior. La respuesta
+    del servidor (versión siguiente) la reemplaza; si la rechaza, el tablero vuelve atrás y se muestra el motivo. El
+    servidor sigue siendo la autoridad de reglas y relojes.
 - **Al terminar.** `game` guarda el resultado y el PGN y publica `elo.updated` con el ritmo. `users` actualiza el ELO
   de ese ritmo y el historial. El factor K es 40 en los primeros juegos (provisional), 20 bajo 2400 y 10 desde 2400.
 - **Salas de juego (clases).** Cada tablero es una partida normal sin ELO. La vista del organizador muestra hasta

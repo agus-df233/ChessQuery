@@ -47,6 +47,17 @@ export const numbered = (fen: string, moves: string[]) => {
   });
 };
 
+/** Juega una jugada en UCI («e2e4», «e7e8q»): la posición y el SAN que quedan, o null si es ilegal. */
+export const playUci = (fen: string, uci: string): { san: string; fen: string } | null => {
+  const chess = new Chess(fen);
+  try {
+    const m = chess.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] });
+    return { san: m.san, fen: chess.fen() };
+  } catch {
+    return null;
+  }
+};
+
 /** Juega una jugada (de casilla a casilla; corona a dama si hace falta). null si es ilegal. */
 export const tryMove = (fen: string, from: string, to: string): { san: string; fen: string } | null => {
   const chess = new Chess(fen);

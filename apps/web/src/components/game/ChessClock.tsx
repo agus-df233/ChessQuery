@@ -19,7 +19,8 @@ export const ChessClock = ({ ms, running, label }: { ms: number; running: boolea
     setShown(ms);
     if (!running) return undefined;
     const started = Date.now();
-    const timer = setInterval(() => setShown(ms - (Date.now() - started)), 200);
+    // Cada 100 ms: bajo 10 s se muestran décimas y en bala cada una cuenta
+    const timer = setInterval(() => setShown(ms - (Date.now() - started)), 100);
     return () => clearInterval(timer);
   }, [ms, running]);
   return (

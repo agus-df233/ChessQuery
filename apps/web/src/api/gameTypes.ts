@@ -14,6 +14,8 @@ export interface GameView {
   termination: string | null; terminationLabel: string | null; version: number; createdAt: string; finishedAt: string | null;
   /** Partida de una sala de juego (null = desafío entre jugadores). */
   roomId?: number | null; boardNo?: number | null;
+  /** Solo en el cliente: mi jugada ya se dibujó y espera la confirmación del servidor (jugada optimista). */
+  pending?: boolean;
 }
 
 export interface MyGames { incoming: GameView[]; outgoing: GameView[]; active: GameView[]; finished: GameView[] }
