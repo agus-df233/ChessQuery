@@ -43,6 +43,10 @@ export const isDarkSquare = (square: string) => (FILES.indexOf(square[0]) + Numb
 const needsPromotion = (piece: string | undefined, to: string) =>
   (piece === 'P' && to.endsWith('8')) || (piece === 'p' && to.endsWith('1'));
 
+/** Un peón a una casilla de coronar (séptima de las blancas, segunda de las negras): solo entonces se elige pieza. */
+export const canPromoteFrom = (piece: string | undefined, square: string | null) =>
+  !!square && ((piece === 'P' && square.endsWith('7')) || (piece === 'p' && square.endsWith('2')));
+
 /** "e4, peón blanco", "d8, dama negra", "e5, vacía" (concordancia de género en español). */
 export const squareLabel = (square: string, piece?: string) => {
   if (!piece) return `${square}, vacía`;
@@ -57,7 +61,8 @@ export interface PlayBoardProps {
   myColor: 'WHITE' | 'BLACK' | null;
   /** Solo se puede mover cuando es mi turno y la partida está en juego. */
   canMove: boolean;
-  /** Mostrar la elección de pieza al coronar (solo mientras la partida está en juego). */
+  /** Permitir la elección de pieza al coronar (solo mientras la partida está en juego). Aparece recién al tomar un
+   *  peón que puede coronar, para no ocupar lugar ni distraer el resto de la partida. */
   showPromotion?: boolean;
   lastMove?: string;
   onMove: (uci: string) => void;
@@ -105,7 +110,7 @@ export const PlayBoard = ({ fen, myColor, canMove, showPromotion = false, lastMo
           </div>
         ))}
       </div>
-      {myColor && showPromotion && (
+      {myColor && showPromotion && canPromoteFrom(from ? pieces[from] : undefined, from) && (
         <PromotionPicker color={myColor} value={promotion} onChange={setPromotion} />
       )}
     </div>

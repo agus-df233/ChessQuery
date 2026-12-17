@@ -1,10 +1,10 @@
-import { render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
 import * as axeMatchers from 'vitest-axe/matchers';
 import { ChessPiece, PIECE_SET, pieceUrl } from './components/chess/ChessPiece';
 import { Board } from './components/chess/Board';
-import { PlayBoard, isDarkSquare } from './components/game/PlayBoard';
+import { PlayBoard, canPromoteFrom, isDarkSquare } from './components/game/PlayBoard';
 
 expect.extend(axeMatchers);
 
@@ -61,8 +61,28 @@ describe('piezas', () => {
     expect(await axe(container)).toHaveNoViolations();
   });
 
+  it('«Coronar a» aparece solo al tomar un peón que puede coronar, y corona con la pieza elegida', () => {
+    const onMove = vi.fn();
+    // Negras con un peón en b2 (puede coronar) y otro en h7 (no)
+    render(<PlayBoard fen="4k3/7p/8/8/8/8/1p6/4K3 b - - 0 1" myColor="BLACK" canMove showPromotion onMove={onMove} />);
+    expect(screen.queryByRole('group', { name: 'Coronar a' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'h7, peón negro' }));
+    expect(screen.queryByRole('group', { name: 'Coronar a' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'b2, peón negro' }));
+    expect(screen.getByRole('group', { name: 'Coronar a' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'caballo' }));
+    fireEvent.click(screen.getByRole('button', { name: 'b1, vacía' }));
+    expect(onMove).toHaveBeenCalledWith('b2b1n');
+    expect(screen.queryByRole('group', { name: 'Coronar a' })).toBeNull();
+    expect(canPromoteFrom('P', 'e7')).toBe(true);
+    expect(canPromoteFrom('P', 'e2')).toBe(false);
+    expect(canPromoteFrom('N', 'e7')).toBe(false);
+    expect(canPromoteFrom('p', null)).toBe(false);
+  });
+
   it('la coronación muestra el dibujo de cada pieza con su nombre', () => {
-    render(<PlayBoard fen={START} myColor="BLACK" canMove showPromotion onMove={() => undefined} />);
+    render(<PlayBoard fen="4k3/8/8/8/8/8/1p6/4K3 b - - 0 1" myColor="BLACK" canMove showPromotion onMove={() => undefined} />);
+    fireEvent.click(screen.getByRole('button', { name: 'b2, peón negro' }));
     const picker = screen.getByRole('group', { name: 'Coronar a' });
     expect(picker.querySelectorAll('img')).toHaveLength(4);
     expect(screen.getByRole('button', { name: 'caballo' }).querySelector('img')).toHaveAttribute('src', `/piezas/${PIECE_SET}/bN.svg`);
