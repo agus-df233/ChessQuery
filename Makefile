@@ -26,7 +26,7 @@ COMPOSE := docker compose -f infra/docker-compose.yml
 LOCAL_AWS := AWS_ENDPOINT_URL=http://localhost:4566 AWS_REGION=us-east-1 AWS_DEFAULT_REGION=us-east-1 \
              AWS_ACCESS_KEY_ID=test AWS_SECRET_ACCESS_KEY=test
 
-.PHONY: dev dev-lan dev-idp demo-seed token interesados interesado-borrar local-up local-down users tournament game web etl-setup etl-fide-local federation-contract federation-tournaments-local etl-bus-local etl-docs arquitectura-docs test test-java test-etl test-web e2e image tf-check complexity
+.PHONY: dev dev-lan dev-idp demo-seed carga-taller token interesados interesado-borrar local-up local-down users tournament game web etl-setup etl-fide-local federation-contract federation-tournaments-local etl-bus-local etl-docs arquitectura-docs test test-java test-etl test-web e2e image tf-check complexity
 
 # Stack completo con IdP simulado y Federación falsa (no necesita tenant de Entra). Ver scripts/dev.sh.
 dev:
@@ -112,6 +112,11 @@ SEED_ENV := set -a; [ -f .logs/lan.env ] && . ./.logs/lan.env; set +a;
 
 demo-seed:
 	@$(SEED_ENV) python3 scripts/demo_seed.py
+
+# Varias partidas 1v1 a la vez (por omisión 12): mide jugada → rival. Objetivo p95 < 300 ms. PARTIDAS=15 para cambiarlo.
+PARTIDAS ?= 12
+carga-taller:
+	@$(SEED_ENV) python3 scripts/carga_taller.py --partidas $(PARTIDAS)
 
 # Token de una persona de la demo (jugador, jugadora u organizadora) para «Authorize» en Swagger: make token QUIEN=organizadora
 QUIEN ?= jugador

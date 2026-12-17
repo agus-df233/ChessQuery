@@ -19,6 +19,8 @@ make tf-check     # terraform fmt + validate
 | Qué | Dónde | Cómo |
 |---|---|---|
 | Dominio con ramas y casos límite: pareo suizo y round robin, desempates, ELO por ritmo y categoría del ritmo (cortes 180/480/1500 s), reloj, inscripción con cupo y lista de espera, escape del TRF | `services/*/src/test`, `libs/common/src/test` | JUnit 5 + AssertJ |
+| Reloj por modalidad: los 7 ritmos de la web (1+0 a 30+0) | `GameFlowIntegrationTest.cadaModalidadDescuentaSumaElIncrementoYCaePorTiempo` (reloj simulado `MutableClock`) | categoría correcta; cada jugada descuenta lo que tardó y suma el incremento; fuera de turno 409 sin tocar el reloj; a 1 ms sigue en juego y al llegar a cero el barrido la cierra por tiempo |
+| Jugada optimista en la web | `apps/web/src/optimistic.spec.ts`, `lib/versioned.spec.ts` | la jugada se dibuja con el turno y el reloj correctos; una ilegal no viaja; una respuesta sin cambios no la deshace y la del servidor la reemplaza |
 | Persistencia y flujos reales con PostgreSQL | `*IntegrationTest` (Testcontainers, Postgres 16) | carrera del primer ingreso, roster masivo, inscripción, sala en vivo por versión, salas de juego |
 | Reglas puras de la web (CSV del roster, ritmos, seguimiento, bienvenida) | `apps/web/src/lib/*.spec.ts`, `welcome.a11y.spec.tsx` | Vitest |
 | ETL: parsers, contrato, privacidad (hash igual al de Java), clientes HTTP con ritmo, reintentos y corte | `etl/tests` | pytest con transporte simulado |
@@ -33,6 +35,7 @@ make tf-check     # terraform fmt + validate
 |---|---|---|
 | 1 · Nuevo jugador | `jugador.spec.ts`, `desafio-abierto.spec.ts`, `respaldo.spec.ts` | bienvenida completa; Lichess/Chess.com por Lambda; desafío con el ritmo favorito; sin WebSocket sigue por long polling; enlace abierto sin sesión |
 | 2 · Organizador | `organizador.spec.ts`, `torneo-completo.spec.ts`, `roster-invitacion.spec.ts` | CSV con filas inválidas y duplicadas; cupo lleno y lista de espera; aprobación; acreditación repetida; no presentados; retiro a mitad de torneo; invitación usada una vez |
+| 1v1 en cada modalidad | `modalidades.spec.ts` | 7 ritmos en dos navegadores: cada una de 12 jugadas se dibuja al instante y le llega al rival en < 1 s; corre un solo reloj; en bala 1+0 la partida termina sola por tiempo en ambas pantallas |
 | 3 · Sala en vivo | `sala-apoderado.spec.ts` | dos dispositivos (monitor y celular); se actualiza sin recargar |
 | 4 · Clase | `sala.spec.ts` | cupo de la sala; espectadores; cambiar la cantidad de tableros con partidas en curso |
 | Todas las vistas | `vistas.spec.ts`, `galeria.spec.ts` | axe WCAG 2 A/AA y sin scroll horizontal en 375 px; la galería (31 vistas en 375, 768 y 1280 px) falla con controles cortados, objetivos táctiles < 24 px o títulos pegados al borde |
@@ -135,7 +138,9 @@ Allí se revisa con pedidos manuales y en modo pasivo, nunca con un escaneo acti
 |---|---|---|---|
 | Lecturas públicas (ranking, búsqueda), p95 | < 300 ms | `scripts/bench` (1 CPU, 1 GB, 10.000 jugadores) | 166–181 ms (28-09) |
 | Evento `elo.updated` → visible en la API | < 1 s | `scripts/bench` (SNS → SQS en LocalStack) | p50 26 ms, máx. 58 ms |
-| Jugada → la ve el rival | < 1 s | E2E (la jugada aparece sola en el otro navegador) | sin esperas fijas en la prueba |
+| Jugada → la ve el rival | < 1 s | E2E `modalidades.spec.ts` (mide cada jugada en los 7 ritmos) | ver sección 6 |
+| Jugada → rival con un taller lleno (12 a 30 partidas a la vez, todos entrando por primera vez) | p95 < 300 ms | `make carga-taller` (`scripts/carga_taller.py`, long polling) | p95 57–90 ms (17-12, `carga-taller.md`) |
+| Bandera en bala sin que nadie mueva | ≤ 250 ms de atraso | barrido `GameSweeper.flagTimeouts` cada `chessquery.games.flag-sweep-ms` (250 ms) | prueba de integración por modalidad |
 | Pantalla del monitor tras un resultado | < 3 s | E2E `sala-apoderado.spec.ts` (long polling por versión) | la tabla cambia sin recargar |
 | Ratings de Lichess/Chess.com tras vincular | segundos | E2E `jugador.spec.ts` | dentro de la espera de la prueba |
 
