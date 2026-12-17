@@ -7,6 +7,7 @@ import type { ColorChoice, OpenChallengeView } from '../../api/gameTypes';
 import { StatusMessage } from '../StatusMessage';
 import { QrCode } from '../QrCode';
 import { PRESETS, timeControlLabel } from '../../lib/timeControl';
+import { useDoneFlash } from '../../lib/useDoneFlash';
 
 const POLL_MS = 2_000;
 
@@ -28,6 +29,10 @@ export const useWaitForRival = (token: string | undefined) => {
 export const WaitingForRival = ({ challenge, onCancel }: { challenge: OpenChallengeView; onCancel: () => void }) => {
   const url = openChallengeUrl(challenge.token);
   useWaitForRival(challenge.token);
+  // «Copiado ✓» durante un momento, solo si el portapapeles aceptó el texto
+  const [copiedAt, setCopiedAt] = useState(0);
+  const copied = useDoneFlash(copiedAt);
+  const copy = () => void navigator.clipboard?.writeText(url).then(() => setCopiedAt(Date.now()), () => undefined);
   return (
     <div className="cq-room-code">
       <div>
@@ -35,7 +40,7 @@ export const WaitingForRival = ({ challenge, onCancel }: { challenge: OpenChalle
         <p className="cq-muted">Comparte el enlace o muestra el QR. El primero que lo acepte juega contigo.</p>
         <input readOnly value={url} aria-label="Enlace del desafío" onFocus={(e) => e.target.select()} style={{ width: '100%' }} />
         <div className="cq-actions" style={{ marginTop: 8 }}>
-          <Button size="sm" variant="secondary" onClick={() => void navigator.clipboard?.writeText(url)}>Copiar enlace</Button>
+          <Button size="sm" variant="secondary" onClick={copy} done={copied}>{copied ? 'Copiado' : 'Copiar enlace'}</Button>
           <Button size="sm" variant="secondary" onClick={onCancel}>Cancelar desafío</Button>
         </div>
       </div>

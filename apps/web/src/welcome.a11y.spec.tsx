@@ -64,6 +64,20 @@ describe('bienvenida', () => {
     expect(screen.queryByRole('alert')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Atrás' }));
     expect(screen.getByText(/paso 1 de 3/)).toBeInTheDocument();
+    // al volver, el paso entra desde la izquierda y el foco queda en el paso (no en el botón que desapareció)
+    expect(document.activeElement).toHaveClass('cq-wizard-step', 'cq-wizard-back');
+    expect(document.activeElement).toContainElement(screen.getByRole('radio', { name: /Rápida/ }));
+  });
+
+  it('la barra de progreso se llena paso a paso y el foco sigue al paso nuevo', () => {
+    renderWizard();
+    const filled = () => document.querySelectorAll('.cq-wizard-progress .is-filled').length;
+    expect(filled()).toBe(1);
+    expect(document.querySelector('.cq-wizard-step')).not.toHaveFocus(); // al abrir no se roba el foco
+    next();
+    expect(filled()).toBe(2);
+    expect(document.activeElement).toHaveClass('cq-wizard-step', 'cq-wizard-next');
+    expect(document.activeElement).toContainElement(screen.getByLabelText('Lichess (opcional)'));
   });
 
   it('omitir marca la bienvenida como vista y cierra', async () => {

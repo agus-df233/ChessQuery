@@ -25,7 +25,7 @@ export const TournamentList = ({ items, base, empty, action }: {
 }) => {
   if (!items) return <Skeleton height={80} />;
   if (items.length === 0) return <EmptyState title={empty} />;
-  return <ul className="cq-list">{items.map((t) => <TournamentItem key={t.id} t={t} base={base}>{action?.(t)}</TournamentItem>)}</ul>;
+  return <ul className="cq-list cq-stagger">{items.map((t) => <TournamentItem key={t.id} t={t} base={base}>{action?.(t)}</TournamentItem>)}</ul>;
 };
 
 const fedLine = (f: FederationTournament) =>
@@ -39,7 +39,7 @@ export const FederationCalendar = () => {
       {calendar.isLoading ? <Skeleton height={80} /> : (calendar.data ?? []).length === 0
         ? <p className="cq-muted">Sin torneos federados próximos.</p>
         : (
-          <ul className="cq-list">
+          <ul className="cq-list cq-stagger">
             {calendar.data!.map((f) => (
               <li key={f.federationTournamentId}>
                 <strong>{f.title}</strong>{' '}

@@ -20,7 +20,7 @@ export const RoomList = ({ items, base, empty }: { items?: RoomSummary[]; base: 
   if (!items) return <Skeleton height={80} />;
   if (items.length === 0) return <p className="cq-muted">{empty}</p>;
   return (
-    <ul className="cq-list">
+    <ul className="cq-list cq-stagger">
       {items.map((r) => (
         <li key={r.id}>
           <Link to={`${base}/${r.id}`}>{r.name}</Link>{' '}
@@ -110,7 +110,7 @@ const DemoCard = ({ room, onSaved }: { room: RoomView; onSaved: (r: RoomView) =>
 const MembersCard = ({ room: r, onRemove }: { room: RoomView; onRemove: (playerId: number) => void }) => (
   <Card header={`Jugadores (${r.members.length}/${r.maxPlayers})`}>
     {r.members.length === 0 ? <p className="cq-muted">Todavía no entra nadie: comparte el código o el QR.</p> : (
-      <ul className="cq-list">
+      <ul className="cq-list cq-stagger">
         {r.members.map((m) => {
           const playing = r.boards.some((b) => b.boardNo === m.boardNo && inPlay(b));
           return (

@@ -5,6 +5,8 @@ import { useMe } from '../api/hooks';
 import { usersApi } from '../api/users';
 import type { Profile, UpdateProfileRequest } from '../api/types';
 import { StatusMessage } from '../components/StatusMessage';
+import { Field } from '../components/Field';
+import { useDoneFlash } from '../lib/useDoneFlash';
 
 type SetField = <K extends keyof UpdateProfileRequest>(k: K, v: UpdateProfileRequest[K]) => void;
 type SectionProps = { profile: Profile; set: SetField };
@@ -14,10 +16,10 @@ const TextField = ({ label, field, initial, set, required, placeholder }: {
   label: string; field: 'firstName' | 'lastName' | 'displayName' | 'rut' | 'region' | 'lichessUsername' | 'chesscomUsername';
   initial: string | null; set: SetField; required?: boolean; placeholder?: string;
 }) => (
-  <label>{label}
+  <Field label={label}>
     <input required={required} placeholder={placeholder} defaultValue={initial ?? ''}
            onChange={(e) => set(field, e.target.value)} />
-  </label>
+  </Field>
 );
 
 const PersonalData = ({ profile: p, set }: SectionProps) => (
@@ -26,15 +28,15 @@ const PersonalData = ({ profile: p, set }: SectionProps) => (
     <TextField label="Apellido" field="lastName" initial={p.lastName} set={set} required />
     <TextField label="Nombre visible" field="displayName" initial={p.displayName} set={set} />
     <TextField label="RUT" field="rut" initial={p.rut} set={set} placeholder="12345678-9" />
-    <label>Fecha de nacimiento
+    <Field label="Fecha de nacimiento">
       <input type="date" defaultValue={p.birthDate ?? ''} onChange={(e) => set('birthDate', e.target.value)} />
-    </label>
-    <label>Género
+    </Field>
+    <Field label="Género">
       <select defaultValue={p.gender ?? ''} onChange={(e) => set('gender', e.target.value)}>
         <option value="">Prefiero no decir</option><option value="F">Femenino</option>
         <option value="M">Masculino</option><option value="O">Otro</option>
       </select>
-    </label>
+    </Field>
     <TextField label="Región" field="region" initial={p.region} set={set} />
   </>
 );
@@ -43,12 +45,12 @@ const PersonalData = ({ profile: p, set }: SectionProps) => (
 const CatalogSelect = ({ label, options, initial, onPick }: {
   label: string; options: { id: number; name: string }[] | undefined; initial: number | undefined; onPick: (id?: number) => void;
 }) => (
-  <label>{label}
+  <Field label={label}>
     <select defaultValue={initial ?? ''} onChange={(e) => onPick(Number(e.target.value) || undefined)}>
       <option value="">—</option>
       {(options ?? []).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
     </select>
-  </label>
+  </Field>
 );
 
 /** País y club federativo vienen del catálogo (se cargan una vez y no cambian durante la sesión). */
@@ -79,6 +81,8 @@ export const ProfileEdit = () => {
     mutationFn: () => usersApi.updateMyProfile(changes),
     onSuccess: () => { setChanges({}); void qc.invalidateQueries({ queryKey: ['me'] }); },
   });
+  // ✓ en el botón tras cada guardado (submittedAt distingue un guardado del siguiente)
+  const saved = useDoneFlash(save.isSuccess && save.submittedAt);
 
   if (me.isLoading || !me.data) return <Skeleton height={200} />;
   const profile = me.data.profile;
@@ -100,7 +104,7 @@ export const ProfileEdit = () => {
           <div className="cq-form"><LinkedAccounts profile={profile} set={set} /></div>
         </Card>
         <div className="cq-actions" style={{ marginTop: 16 }}>
-          <Button type="submit" disabled={!dirty} loading={save.isPending}>Guardar cambios</Button>
+          <Button type="submit" disabled={!dirty} loading={save.isPending} done={saved}>Guardar cambios</Button>
           <StatusMessage error={save.error} success={save.isSuccess && !dirty ? 'Perfil guardado' : null} />
         </div>
       </form>

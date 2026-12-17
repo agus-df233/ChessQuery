@@ -47,7 +47,8 @@ make tf-check     # terraform fmt + validate
 | Regresión visual | `visual.spec.ts` + `visual.spec.ts-snapshots/` | una captura distinta (> 1 % de píxeles) de la portada, el torneo público (375 y 1280 px) y el monitor (1920 px), con datos fijos y reloj congelado. Un cambio intencional se acepta con `--update-snapshots` y el diff va en el PR |
 | Celulares emulados | proyectos `iphone` (WebKit) y `pixel` en `playwright.config.ts` | los recorridos de jugador, desafío abierto, sala en vivo y torneo completo, también en Safari de iPhone y Chrome de Android |
 | Solo teclado | `teclado.spec.ts` | «Saltar al contenido», foco atrapado y devuelto en un diálogo, desafío y carga de un resultado sin mouse |
-| Preferencias del sistema | `preferencias.spec.ts` | una animación de más de 10 ms con «reducir movimiento»; axe con colores forzados (alto contraste de Windows) |
+| Preferencias del sistema | `preferencias.spec.ts` | una animación de más de 10 ms con «reducir movimiento» (diálogo que entra y sale, cambio de pantalla, error de un campo); axe con colores forzados (alto contraste de Windows) |
+| Formularios y movimiento | `apps/web/src/motion.spec.tsx`, `organizador.spec.ts` | error que no aparece junto al campo, sin `aria-invalid`/`aria-describedby` o sin foco en el primer campo inválido; globo nativo visible; botón que cambia de ancho al cargar; diálogo o aviso que no sale, que sigue anunciado mientras sale o que no se quita |
 | Gráficos | `apps/web/src/charts.a11y.spec.tsx` | 0, 1 y muchos puntos sin `NaN`, resumen en texto y axe; pauta para el kit de gráficos |
 | Presupuesto del bundle | `apps/web/scripts/bundle-budget.mjs` (`npm run budget -w web`, en el CI y en `make test`) | JS + CSS inicial sobre 161 KB gzip (base del 10-10-2026: 146 KB + 10 %) |
 

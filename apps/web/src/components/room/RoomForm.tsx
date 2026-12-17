@@ -3,6 +3,7 @@ import { Button } from '@chessquery/ui-lib';
 import type { RoomRequest } from '../../api/roomTypes';
 import { StatusMessage } from '../StatusMessage';
 import { PRESETS, timeControlLabel } from '../../lib/timeControl';
+import { Field } from '../Field';
 
 export const EMPTY_ROOM: RoomRequest = { name: '', boards: 4, maxPlayers: 8, minutes: 10, incrementSeconds: 5 };
 
@@ -20,16 +21,16 @@ export const RoomForm = ({ initial, submitLabel, pending, error, onSubmit }: {
   return (
     <form onSubmit={submit}>
       <div className="cq-form">
-        <label>Nombre de la sala
+        <Field label="Nombre de la sala">
           <input required maxLength={120} value={form.name} onChange={(e) => set({ name: e.target.value })} placeholder="Clase 4°B" />
-        </label>
-        <label>Tableros
+        </Field>
+        <Field label="Tableros">
           <input type="number" min={1} max={16} required value={form.boards} onChange={(e) => set({ boards: Number(e.target.value) })} />
-        </label>
-        <label>Cupo de jugadores
+        </Field>
+        <Field label="Cupo de jugadores">
           <input type="number" min={2} max={64} required value={form.maxPlayers ?? ''} onChange={(e) => set({ maxPlayers: Number(e.target.value) })} />
-        </label>
-        <label>Ritmo
+        </Field>
+        <Field label="Ritmo">
           <select value={preset} onChange={(e) => {
             const [minutes, incrementSeconds] = PRESETS[Number(e.target.value)] ?? [form.minutes, form.incrementSeconds];
             set({ minutes, incrementSeconds });
@@ -37,7 +38,7 @@ export const RoomForm = ({ initial, submitLabel, pending, error, onSubmit }: {
             {preset < 0 && <option value={-1}>{timeControlLabel(form.minutes, form.incrementSeconds)}</option>}
             {PRESETS.map(([m, i], idx) => <option key={`${m}+${i}`} value={idx}>{timeControlLabel(m, i)}</option>)}
           </select>
-        </label>
+        </Field>
       </div>
       <p className="cq-muted" aria-live="polite">
         {form.boards * 2} jugadores juegan a la vez; {Math.max(0, (form.maxPlayers ?? 0) - form.boards * 2)} más pueden mirar.

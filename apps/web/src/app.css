@@ -6,12 +6,13 @@
 .cq-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
 .cq-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
 .cq-form label, .cq-field { display: flex; flex-direction: column; gap: 4px; font-size: 0.85rem; color: var(--text-dim); }
-/* Controles de formulario: mismo estilo dentro y fuera de .cq-form (resultados de mesa, filtros, asignación de tableros) y
+/* Especificidad baja a propósito (:where): los estados (foco, error, válido) de más abajo deben poder ganarle.
+   Controles de formulario: mismo estilo dentro y fuera de .cq-form (resultados de mesa, filtros, asignación de tableros) y
    alto táctil de 40 px. En el celular, fuente de 16 px: con menos, iOS hace zoom al enfocar. */
 .cq-form input, .cq-form select, .cq-form textarea, .cq-input,
 .main select, .cq-public select,
-.main input:not([type='checkbox']):not([type='radio']):not([type='file']),
-.cq-public input:not([type='checkbox']):not([type='radio']) {
+.main input:where(:not([type='checkbox']):not([type='radio']):not([type='file'])),
+.cq-public input:where(:not([type='checkbox']):not([type='radio'])) {
   background: var(--cq-surface); color: var(--text); border: 1px solid var(--border);
   border-radius: 8px; padding: 8px 10px; font: inherit; min-height: 40px;
 }
@@ -36,6 +37,55 @@
 .cq-form > .cq-actions { grid-column: 1 / -1; }
 .cq-status { color: var(--text-dim); margin: 0; }
 .cq-ok { color: var(--accent); margin: 0; }
+
+/* ── Movimiento en formularios (tokens en ui-lib/theme.css; «reducir movimiento» los deja en ~0 ms) ───────── */
+/* Campo (components/Field.tsx): etiqueta, control y su mensaje de error junto al campo */
+.cq-field > label { color: var(--text-dim); font-size: 0.85rem; }
+.cq-field-hint { color: var(--text-dim); font-size: 0.8rem; }
+.cq-field-error { color: var(--cq-err); font-size: 0.82rem; font-weight: 600; animation: slide-down var(--motion-base) var(--ease-out) both; }
+.cq-field-error::before { content: '!' / ''; display: inline-grid; place-items: center; width: 1.1em; height: 1.1em; margin-right: 6px;
+  border-radius: 50%; background: var(--cq-err); color: var(--cq-on-accent); font-size: 0.75em; font-weight: 800; }
+.cq-field-invalid :is(input, select, textarea) { border-color: var(--cq-err); animation: shake var(--motion-slow) var(--ease-out) 1; }
+/* El foco crece desde el borde; tras interactuar, rojo si quedó inválido y verde si un obligatorio quedó bien */
+.cq-form :is(input, select, textarea), .cq-field :is(input, select, textarea) {
+  transition: border-color var(--motion-fast) ease, box-shadow var(--motion-base) var(--ease-out); }
+.cq-form :is(input, select, textarea):focus-visible, .cq-field :is(input, select, textarea):focus-visible {
+  outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-dim); }
+.cq-form :is(input, select, textarea):user-invalid { border-color: var(--cq-err); }
+/* Con error y enfocado sigue rojo (el anillo de foco no tapa el error) */
+.cq-field-invalid :is(input, select, textarea):focus-visible { border-color: var(--cq-err);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--cq-err) 22%, transparent); }
+.cq-form :is(input:not([type='checkbox']):not([type='radio']), select, textarea):required:user-valid { border-color: var(--cq-ok); }
+
+/* Mensajes de estado (StatusMessage): entran deslizándose con su ícono; el ícono no es parte del texto */
+.cq-msg { margin: 0; display: flex; align-items: baseline; gap: 6px; animation: slide-down var(--motion-base) var(--ease-out) both; }
+.cq-form > .cq-msg { grid-column: 1 / -1; }
+.cq-msg::before { display: inline-grid; place-items: center; flex-shrink: 0; width: 1.25em; height: 1.25em; border-radius: 50%;
+  font-size: 0.8em; font-weight: 800; color: var(--cq-on-accent); }
+.cq-msg.cq-ok::before { content: '✓' / ''; background: var(--accent); }
+.cq-msg-err { color: var(--cq-err); }
+.cq-msg-err::before { content: '!' / ''; background: var(--cq-err); }
+
+/* Asistente de bienvenida: barra de 3 tramos que se llenan y pasos que entran desde el lado al que se avanza */
+.cq-wizard-progress { display: grid; grid-auto-flow: column; gap: 6px; margin-bottom: 14px; }
+.cq-wizard-progress span { height: 6px; border-radius: 3px; background: var(--border);
+  background-image: linear-gradient(var(--accent), var(--accent)); background-repeat: no-repeat; background-size: 0% 100%;
+  transition: background-size var(--motion-slow) var(--ease-out); }
+.cq-wizard-progress span.is-filled { background-size: 100% 100%; }
+.cq-wizard-step { grid-column: 1 / -1; outline: none; }
+.cq-wizard-next { animation: slide-in-next var(--motion-slow) var(--ease-out) both; }
+.cq-wizard-back { animation: slide-in-back var(--motion-slow) var(--ease-out) both; }
+
+/* Listas que aparecen escalonadas (solo al montarse): 30 ms entre cada una de las 8 primeras, el resto sin espera */
+.cq-stagger > * { animation: fade-up var(--motion-slow) var(--ease-out) both; }
+.cq-stagger > :nth-child(2) { animation-delay: 30ms; } .cq-stagger > :nth-child(3) { animation-delay: 60ms; }
+.cq-stagger > :nth-child(4) { animation-delay: 90ms; } .cq-stagger > :nth-child(5) { animation-delay: 120ms; }
+.cq-stagger > :nth-child(6) { animation-delay: 150ms; } .cq-stagger > :nth-child(7) { animation-delay: 180ms; }
+.cq-stagger > :nth-child(8) { animation-delay: 210ms; }
+
+/* Toque: sin destello gris en el celular y respuesta al presionar en tarjetas con enlace y navegación */
+a, button, [role='button'] { -webkit-tap-highlight-color: transparent; }
+.card-hover:active, .app-tab:active, .shell-nav-item:active { transform: scale(0.98); transition: transform var(--motion-fast) var(--ease-out); }
 .cq-ratings { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
 .cq-rating { border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
 .cq-rating .label { font-size: 0.75rem; color: var(--text-dim); }
@@ -65,6 +115,9 @@
 .cq-tournament-item { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: center; }
 .cq-public { max-width: 1100px; margin: 0 auto; padding: 16px; }
 .cq-check { display: flex; align-items: center; gap: 8px; }
+/* Dentro de un formulario la casilla va a la izquierda de su texto (le gana a «.cq-form label», que apila en columna) */
+.cq-form label.cq-check { flex-direction: row; align-items: center; align-self: end; min-height: 40px; color: var(--text); font-size: 0.9rem; cursor: pointer; }
+.cq-form .cq-check input { min-height: 0; width: 18px; height: 18px; padding: 0; margin: 0; flex-shrink: 0; accent-color: var(--accent); cursor: pointer; }
 /* El resultado de una mesa no debe empujar fuera de la tabla la columna de negras en el celular */
 .cq-result-select { width: auto; max-width: 7.5rem; }
 

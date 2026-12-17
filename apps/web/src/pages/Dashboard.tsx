@@ -94,7 +94,7 @@ export const Dashboard = () => {
       <h1>Hola, {p.displayName ?? p.firstName}</h1>
       <WelcomeSlot profile={p} />
       <ClaimSuggestions />
-      <div className="cq-grid">
+      <div className="cq-grid cq-stagger">
         <MyCard profile={p} organizer={me.data.organizer} />
         <FederationCard profile={p} />
         <ExternalAccountsCard profile={p} />

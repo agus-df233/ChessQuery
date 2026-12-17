@@ -10,6 +10,8 @@ import { parseRosterCsv, type RosterCsvRow } from '../lib/rosterCsv';
 import { StatusMessage } from '../components/StatusMessage';
 import { QrCode } from '../components/QrCode';
 import { useConfirm } from '../components/useConfirm';
+import { Field } from '../components/Field';
+import { useDoneFlash } from '../lib/useDoneFlash';
 
 const EMPTY_CLUB: OrganizationRequest = { name: '', city: '', description: '' };
 
@@ -26,8 +28,8 @@ const ClubForm = ({ initial, onSubmit, pending, error, submitLabel }: {
   return (
     <form onSubmit={(e: FormEvent) => { e.preventDefault(); onSubmit(form); }}>
       <div className="cq-form">
-        <label>Nombre del club<input required maxLength={150} value={form.name} onChange={(e) => set({ name: e.target.value })} /></label>
-        <label>Ciudad<input maxLength={120} value={form.city ?? ''} onChange={(e) => set({ city: e.target.value })} /></label>
+        <Field label="Nombre del club"><input required maxLength={150} value={form.name} onChange={(e) => set({ name: e.target.value })} /></Field>
+        <Field label="Ciudad"><input maxLength={120} value={form.city ?? ''} onChange={(e) => set({ city: e.target.value })} /></Field>
         <label style={{ gridColumn: '1 / -1' }}>Descripción<textarea maxLength={500} rows={3} value={form.description ?? ''} onChange={(e) => set({ description: e.target.value })} /></label>
       </div>
       <div className="cq-actions" style={{ marginTop: 12 }}>
@@ -54,6 +56,7 @@ export const CreateClub = () => {
 /** Alta individual de un jugador provisorio en el roster. */
 const AddPlayerCard = ({ onAdded }: { onAdded: () => void }) => {
   const add = useMutation({ mutationFn: organizationsApi.addToRoster, onSuccess: onAdded });
+  const added = useDoneFlash(add.isSuccess && add.submittedAt);
   const [player, setPlayer] = useState<RosterCreateRequest>({ firstName: '', lastName: '' });
   const set = (patch: Partial<RosterCreateRequest>) => setPlayer({ ...player, ...patch });
   const onSubmit = (e: FormEvent) => {
@@ -64,14 +67,14 @@ const AddPlayerCard = ({ onAdded }: { onAdded: () => void }) => {
     <Card header="Agregar jugador al roster">
       <form onSubmit={onSubmit}>
         <div className="cq-form">
-          <label>Nombre<input required value={player.firstName} onChange={(e) => set({ firstName: e.target.value })} /></label>
-          <label>Apellido<input required value={player.lastName} onChange={(e) => set({ lastName: e.target.value })} /></label>
-          <label>RUT<input value={player.rut ?? ''} onChange={(e) => set({ rut: e.target.value || undefined })} /></label>
-          <label>Email<input type="email" value={player.email ?? ''} onChange={(e) => set({ email: e.target.value || undefined })} /></label>
-          <label>ELO nacional<input type="number" min={0} value={player.eloNational ?? ''} onChange={(e) => set({ eloNational: Number(e.target.value) || undefined })} /></label>
+          <Field label="Nombre"><input required value={player.firstName} onChange={(e) => set({ firstName: e.target.value })} /></Field>
+          <Field label="Apellido"><input required value={player.lastName} onChange={(e) => set({ lastName: e.target.value })} /></Field>
+          <Field label="RUT"><input value={player.rut ?? ''} onChange={(e) => set({ rut: e.target.value || undefined })} /></Field>
+          <Field label="Email"><input type="email" value={player.email ?? ''} onChange={(e) => set({ email: e.target.value || undefined })} /></Field>
+          <Field label="ELO nacional"><input type="number" min={0} value={player.eloNational ?? ''} onChange={(e) => set({ eloNational: Number(e.target.value) || undefined })} /></Field>
         </div>
         <div className="cq-actions" style={{ marginTop: 12 }}>
-          <Button type="submit" loading={add.isPending}>Agregar</Button>
+          <Button type="submit" loading={add.isPending} done={added}>Agregar</Button>
           <StatusMessage error={add.error} />
         </div>
       </form>
@@ -141,12 +144,12 @@ const CsvImportCard = ({ roster, onImported }: { roster: Profile[]; onImported: 
             {preview.map((r) => <li key={r.line}>Línea {r.line}: {r.status === 'ok' ? `${r.input!.firstName} ${r.input!.lastName}` : r.reason}</li>)}
           </ul>
           {(open.data?.length ?? 0) > 0 && (
-            <label>Inscribir también en
+            <Field label="Inscribir también en">
               <select value={tournamentId} onChange={(e) => setTournamentId(e.target.value)}>
                 <option value="">Ningún torneo</option>
                 {open.data!.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
               </select>
-            </label>
+            </Field>
           )}
           <Button onClick={importRows} loading={run.isPending} disabled={countBy(preview, 'ok') === 0}>Importar</Button>
         </div>
@@ -184,9 +187,9 @@ const TagsDialog = ({ player, pending, onSave, onClose }: {
     <Modal open onClose={onClose} size="sm" title={`Etiquetas de ${player.firstName} ${player.lastName}`}
            footer={<><Button variant="ghost" onClick={onClose}>Cancelar</Button><Button onClick={save} loading={pending}>Guardar etiquetas</Button></>}>
       <form className="cq-form" onSubmit={(e) => { e.preventDefault(); save(); }}>
-        <label>Etiquetas (separadas por coma)
+        <Field label="Etiquetas (separadas por coma)">
           <input autoFocus value={value} onChange={(e) => setValue(e.target.value)} placeholder="sub12, federado" />
-        </label>
+        </Field>
       </form>
     </Modal>
   );

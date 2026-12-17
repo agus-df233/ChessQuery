@@ -12,6 +12,8 @@ import { TournamentList } from './PublicTournaments';
 import { timeControlLabel } from '../lib/timeControl';
 import { RegistrationRules } from '../components/tournament/RegistrationRules';
 import { RegistrationsCard } from '../components/tournament/RegistrationsCard';
+import { Field } from '../components/Field';
+import { useDoneFlash } from '../lib/useDoneFlash';
 
 const today = () => new Date().toISOString().slice(0, 10);
 const EMPTY: TournamentRequest = { name: '', city: '', startDate: today(), format: 'SWISS', rounds: 5, baseMinutes: 60, incrementSeconds: 30, rated: true };
@@ -28,26 +30,26 @@ const TournamentForm = ({ onCreated }: { onCreated: (id: number) => void }) => {
   return (
     <form onSubmit={onSubmit}>
       <div className="cq-form">
-        <label>Nombre del torneo<input required maxLength={160} value={form.name} onChange={(e) => set({ name: e.target.value })} /></label>
-        <label>Ciudad<input maxLength={100} value={form.city ?? ''} onChange={(e) => set({ city: e.target.value })} /></label>
-        <label>Fecha de inicio<input type="date" required value={form.startDate} onChange={(e) => set({ startDate: e.target.value })} /></label>
-        <label>Sistema
+        <Field label="Nombre del torneo"><input required maxLength={160} value={form.name} onChange={(e) => set({ name: e.target.value })} /></Field>
+        <Field label="Ciudad"><input maxLength={100} value={form.city ?? ''} onChange={(e) => set({ city: e.target.value })} /></Field>
+        <Field label="Fecha de inicio"><input type="date" required value={form.startDate} onChange={(e) => set({ startDate: e.target.value })} /></Field>
+        <Field label="Sistema">
           <select value={form.format} onChange={(e) => set({ format: e.target.value as TournamentRequest['format'] })}>
             <option value="SWISS">Suizo</option><option value="ROUND_ROBIN">Todos contra todos</option>
           </select>
-        </label>
-        <label>Rondas{form.format === 'ROUND_ROBIN' ? ' (se calculan solas)' : ''}
+        </Field>
+        <Field label={<>Rondas{form.format === 'ROUND_ROBIN' ? ' (se calculan solas)' : ''}</>}>
           <input type="number" min={1} max={30} required value={form.rounds} disabled={form.format === 'ROUND_ROBIN'}
                  onChange={(e) => set({ rounds: Number(e.target.value) })} />
-        </label>
-        <label>Minutos por jugador
+        </Field>
+        <Field label="Minutos por jugador">
           <input type="number" min={1} max={300} required value={form.baseMinutes ?? ''}
                  onChange={(e) => set({ baseMinutes: Number(e.target.value) })} />
-        </label>
-        <label>Incremento (segundos)
+        </Field>
+        <Field label="Incremento (segundos)">
           <input type="number" min={0} max={180} required value={form.incrementSeconds ?? ''}
                  onChange={(e) => set({ incrementSeconds: Number(e.target.value) })} />
-        </label>
+        </Field>
         <p className="cq-muted" aria-live="polite">
           {timeControlLabel(form.baseMinutes ?? 0, form.incrementSeconds ?? 0)}: actualiza el ELO ChessQuery de ese ritmo
         </p>
@@ -109,19 +111,20 @@ const useRegisterAll = (id: number) => {
 const RegisterFromRoster = ({ d }: { d: TournamentDetail }) => {
   const roster = useQuery({ queryKey: ['roster'], queryFn: organizationsApi.roster });
   const register = useTournamentMutation(d.tournament.id, (playerId: number) => tournamentsApi.register(d.tournament.id, playerId));
+  const registered = useDoneFlash(register.isSuccess && register.submittedAt);
   const inTournament = new Set(d.players.map((p) => p.player.playerId));
   const available = (roster.data ?? []).filter((p) => p.active && !inTournament.has(p.id));
   const [picked, setPicked] = useState('');
   const bulk = useRegisterAll(d.tournament.id);
   return (
     <div className="cq-actions">
-      <label>Inscribir del roster
+      <Field label="Inscribir del roster">
         <select value={picked} onChange={(e) => setPicked(e.target.value)} aria-label="Jugador del roster">
           <option value="">Elige un jugador…</option>
           {available.map((p) => <option key={p.id} value={p.id}>{p.firstName} {p.lastName}</option>)}
         </select>
-      </label>
-      <Button size="sm" disabled={!picked} loading={register.isPending}
+      </Field>
+      <Button size="sm" disabled={!picked} loading={register.isPending} done={registered}
               onClick={() => register.mutate(Number(picked), { onSuccess: () => setPicked('') })}>Inscribir</Button>
       <Button size="sm" variant="secondary" disabled={available.length === 0} loading={bulk.pending}
               onClick={() => bulk.run(available.map((p) => p.id))}>Inscribir a todo el roster</Button>

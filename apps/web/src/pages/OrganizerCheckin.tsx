@@ -6,6 +6,8 @@ import { publicTournamentsApi, tournamentsApi } from '../api/tournaments';
 import type { CheckinResult, RegistrationView } from '../api/tournamentTypes';
 import { StatusMessage } from '../components/StatusMessage';
 import { registrationsKey, useRegistrationAction } from '../components/tournament/RegistrationsCard';
+import { Field } from '../components/Field';
+import { useDoneFlash } from '../lib/useDoneFlash';
 
 // El lector de QR (zxing) pesa más que el resto de la app junta: solo se baja al abrir la acreditación
 const QrScanner = lazy(() => import('../components/tournament/QrScanner').then((m) => ({ default: m.QrScanner })));
@@ -26,6 +28,7 @@ export const OrganizerCheckin = () => {
   const [code, setCode] = useState('');
   const [filter, setFilter] = useState('');
   const scan = useRegistrationAction(id, (value: string) => tournamentsApi.checkin(id, value));
+  const scanned = useDoneFlash(scan.isSuccess && scan.submittedAt);
   const toggle = useRegistrationAction(id, (r: RegistrationView) =>
     (r.checkedInAt ? tournamentsApi.undoCheckin(id, r.playerId) : tournamentsApi.checkinManually(id, r.playerId)));
   const onCode = useCallback((value: string) => scan.mutate(value, { onSuccess: (r) => setLast(r as CheckinResult) }), [scan.mutate]); // mutate es estable entre renders
@@ -45,15 +48,15 @@ export const OrganizerCheckin = () => {
       <Card header="Leer el QR del jugador">
         <Suspense fallback={<Skeleton height={200} />}><QrScanner onCode={onCode} /></Suspense>
         <form className="cq-actions" onSubmit={submit} style={{ marginTop: 8 }}>
-          <label>Código de acreditación
+          <Field label="Código de acreditación">
             <input value={code} onChange={(e) => setCode(e.target.value)} autoComplete="off" />
-          </label>
-          <Button type="submit" size="sm" disabled={!code.trim()} loading={scan.isPending}>Acreditar</Button>
+          </Field>
+          <Button type="submit" size="sm" disabled={!code.trim()} loading={scan.isPending} done={scanned}>Acreditar</Button>
         </form>
         <StatusMessage error={scan.error} />
       </Card>
       <Card header="Lista de confirmados">
-        <label>Buscar jugador<input value={filter} onChange={(e) => setFilter(e.target.value)} /></label>
+        <Field label="Buscar jugador"><input value={filter} onChange={(e) => setFilter(e.target.value)} /></Field>
         <ul className="cq-list">
           {shown.map((r) => (
             <li key={r.playerId} className="cq-tournament-item">

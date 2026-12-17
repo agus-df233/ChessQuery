@@ -10,6 +10,7 @@ import { BoardGrid } from '../components/room/BoardGrid';
 import { roomKey, useLiveRoom } from '../components/room/useLiveRoom';
 import { CATEGORY_LABEL } from '../lib/timeControl';
 import { RoomList } from './OrganizerRooms';
+import { Field } from '../components/Field';
 
 // La pizarra trae chess.js: se carga solo si el docente la está mostrando
 const PizarraView = lazy(() => import('../components/room/Pizarra').then((m) => ({ default: m.PizarraView })));
@@ -31,10 +32,10 @@ export const Rooms = () => {
       <h1>Salas de juego</h1>
       <Card header="Entrar a una sala">
         <form onSubmit={submit} className="cq-actions">
-          <label>Código de la sala
+          <Field label="Código de la sala">
             <input required maxLength={20} value={code} onChange={(e) => setCode(e.target.value.toUpperCase())}
                    autoComplete="off" placeholder="AB3K9Q" style={{ letterSpacing: '0.2em', textTransform: 'uppercase' }} />
-          </label>
+          </Field>
           <Button type="submit" loading={join.isPending}>Entrar</Button>
           <StatusMessage error={join.error} />
         </form>

@@ -120,3 +120,35 @@ El detalle, con muestras y contrastes medidos, está en el [manual](manual-de-ma
 - **Tipografías:** Bricolage Grotesque (títulos), Public Sans (texto) y DM Mono (datos, relojes y jugadas).
 - **Iconos:** Phosphor, versión rellena.
 - **Proyector:** bordes de 2 px y letra grande, para que se lea desde el fondo de la sala.
+
+## 12. Movimiento
+
+El movimiento **explica**, no adorna: dice qué cambió, dónde mirar y que la app respondió. Nunca hace esperar: nada
+bloquea el uso mientras se anima. Todo es CSS o la Web Animations API, sin librerías (el bundle inicial tiene un
+presupuesto de 161 KB).
+
+- **Tres duraciones y dos curvas** (variables en `packages/ui-lib/src/theme/theme.css`):
+
+  | Token | Valor | Para qué |
+  |---|---|---|
+  | `--motion-fast` | 120 ms | respuesta al toque: presionar un botón, cambiar un borde |
+  | `--motion-base` | 180 ms | entradas y salidas: mensajes, avisos, diálogos, cambio de pantalla |
+  | `--motion-slow` | 260 ms | lo que se desplaza: pasos de la bienvenida, el ✓ de «listo» |
+  | `--ease-out` | `cubic-bezier(0.2, 0.8, 0.2, 1)` | lo que entra (llega rápido y se asienta) |
+  | `--ease-in` | `cubic-bezier(0.4, 0, 1, 1)` | lo que sale (se va sin rebote) |
+
+- **Qué se anima:**
+  - **Formularios** (`Field`): el error aparece junto al campo con un ícono y el borde tiembla una vez. Reemplaza al
+    globo del navegador. Al corregir, el error se va solo. El foco se marca con un anillo que crece.
+  - **Botones:** se hunden al presionarlos. Mientras guardan, un anillo gira sin cambiar el ancho del botón. Al
+    terminar, un ✓ breve (1,6 s): «Guardar cambios», «Agregar», «Acreditar», «Inscribir», «Copiado».
+  - **Mensajes de estado:** entran deslizándose con su ícono (✓ o !).
+  - **Avisos y diálogos:** entran y también **salen** (patrón «saliendo, luego quitar» de `usePresence`). Mientras
+    salen ya están ocultos para el lector de pantalla.
+  - **Pantallas:** fundido con una subida de 4 px al cambiar de ruta. Las listas aparecen escalonadas, con 30 ms
+    entre elementos y como máximo 8 elementos.
+  - **Bienvenida:** barra de 3 tramos que se llena; cada paso entra desde el lado hacia el que se avanza.
+- **Qué no se anima:** el tablero y el reloj de la partida (la jugada debe verse al instante), las tablas que se
+  actualizan solas y la pantalla del proyector.
+- **«Reducir movimiento»** del sistema: una sola regla al final de `theme.css` deja toda duración y retraso en
+  ~0 ms, y los diálogos y avisos se quitan al instante. Lo comprueba el E2E `preferencias.spec.ts`.

@@ -34,7 +34,7 @@ const Section = ({ title, games, me, empty, action }: {
   if (!games.length && !empty) return null;
   return (
     <Card header={title}>
-      {games.length ? <ul className="cq-list">{games.map((g) => <GameRow key={g.id} g={g} me={me}>{action?.(g)}</GameRow>)}</ul>
+      {games.length ? <ul className="cq-list cq-stagger">{games.map((g) => <GameRow key={g.id} g={g} me={me}>{action?.(g)}</GameRow>)}</ul>
         : <p className="cq-muted">{empty}</p>}
     </Card>
   );
@@ -50,7 +50,7 @@ const ChallengeFriends = () => {
   }
   return (
     <Card header="Nueva partida">
-      <ul className="cq-list">
+      <ul className="cq-list cq-stagger">
         {friends.data.map((f) => (
           <li key={f.playerId} className="cq-tournament-item">
             <span>{f.firstName} {f.lastName}</span>

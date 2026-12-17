@@ -5,6 +5,7 @@ import { isApiError } from '../api/client';
 import { usersApi } from '../api/users';
 import type { ClaimRequest, Profile } from '../api/types';
 import { StatusMessage } from './StatusMessage';
+import { Field } from './Field';
 
 /** Tras vincular o reclamar, el perfil, los ratings y el historial cambian. */
 const useRefreshMe = () => {
@@ -43,7 +44,7 @@ export const FederationCard = ({ profile }: { profile: Profile }) => {
           <p className="cq-muted" style={{ margin: 0 }}>
             Esa ficha ya está en ChessQuery. Para unirla a tu cuenta confirma tu RUT: lo comparamos con el de la ficha.
           </p>
-          <label>RUT<input required value={rut} onChange={(e) => setRut(e.target.value)} placeholder="12.345.678-9" /></label>
+          <Field label="RUT"><input required value={rut} onChange={(e) => setRut(e.target.value)} placeholder="12.345.678-9" /></Field>
           <div className="cq-actions">
             <Button type="submit" size="sm" loading={claim.isPending}>Reclamar mi ficha</Button>
             <StatusMessage error={claim.error} />
@@ -51,10 +52,10 @@ export const FederationCard = ({ profile }: { profile: Profile }) => {
         </form>
       ) : (
         <form className="cq-form" onSubmit={onLink}>
-          <label>Mi id federativo
+          <Field label="Mi id federativo">
             <input required inputMode="numeric" pattern="\d{1,10}" value={federationId}
                    onChange={(e) => setFederationId(e.target.value)} placeholder="Ej: 738" />
-          </label>
+          </Field>
           <p className="cq-muted" style={{ margin: 0 }}>Con tu autorización consultamos solo tu ficha para traer tu ELO nacional y club.</p>
           <div className="cq-actions">
             <Button type="submit" size="sm" loading={link.isPending}>Vincular mi ficha</Button>

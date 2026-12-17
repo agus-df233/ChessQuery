@@ -36,7 +36,15 @@ test('organizador: club, roster, torneo suizo completo, TRF y vista pública', a
   await expectAccessible(page);
 
   await page.getByRole('link', { name: 'Torneos del club' }).click();
-  await page.getByLabel('Nombre del torneo').fill(`Abierto E2E ${RUN}`);
+  // Sin nombre no se crea: el error va junto al campo (no el globo del navegador), con el foco ahí y accesible
+  const nombre = page.getByLabel('Nombre del torneo');
+  await page.getByRole('button', { name: 'Crear torneo' }).click();
+  await expect(nombre).toHaveAttribute('aria-invalid', 'true');
+  await expect(nombre).toBeFocused();
+  await expect(nombre).toHaveAccessibleDescription(/\S/);
+  await expectAccessible(page);
+  await nombre.fill(`Abierto E2E ${RUN}`);
+  await expect(nombre).not.toHaveAttribute('aria-invalid');
   await page.getByLabel('Ciudad').fill('Santiago');
   await page.getByLabel('Rondas').fill('3');
   await page.getByRole('button', { name: 'Crear torneo' }).click();

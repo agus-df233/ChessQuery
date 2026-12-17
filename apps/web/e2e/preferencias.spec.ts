@@ -8,12 +8,24 @@ import { expectAccessible, login, persona } from './support/helpers';
  */
 test('con «reducir movimiento» no hay animaciones', async ({ browser }) => {
   const page = await login(browser, persona('Quieta'), { reducedMotion: 'reduce' });
-  await page.getByRole('button', { name: /Cerrar sesión/ }).first().click(); // abre un diálogo (animado normalmente)
-  await expect(page.getByRole('dialog')).toBeVisible();
-  const slow = await page.evaluate(() => document.getAnimations()
+  const slow = () => page.evaluate(() => document.getAnimations()
     .map((a) => Number(a.effect?.getComputedTiming().duration) || 0)
     .filter((ms) => ms > 10));
-  expect(slow).toEqual([]);
+
+  // Diálogo: entra sin animación y, al cerrarlo, se quita al instante (sin salida animada)
+  await page.getByRole('button', { name: /Cerrar sesión/ }).first().click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  expect(await slow()).toEqual([]);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.overlay')).toHaveCount(0);
+
+  // Cambio de pantalla dentro de la app y error de un campo: tampoco se animan
+  await page.getByRole('link', { name: 'Editar perfil' }).first().click();
+  const nombre = page.getByLabel('Nombre', { exact: true });
+  await nombre.fill('');
+  await page.getByRole('button', { name: 'Guardar cambios' }).click();
+  await expect(nombre).toHaveAttribute('aria-invalid', 'true');
+  expect(await slow()).toEqual([]);
 });
 
 test('con colores forzados la portada, el inicio y un diálogo siguen accesibles', async ({ browser }) => {
