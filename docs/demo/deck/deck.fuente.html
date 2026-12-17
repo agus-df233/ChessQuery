@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ChessQuery · Pitch de fundación</title>
-<meta name="claude:search" content="Presentación de 12 diapositivas con transiciones 3D para fundar ChessQuery, una plataforma chilena de ajedrez para clubes y colegios. Se avanza con las flechas: cuenta el problema de una organizadora de torneos, muestra capturas reales de la app con un cursor animado, compara alternativas y cierra con el plan de validación. Es un pitch deck con modo proyector claro y una versión corta.">
+<meta name="claude:search" content="Presentación de 12 diapositivas con transiciones 3D para fundar ChessQuery, una plataforma chilena de ajedrez para clubes y colegios. Se avanza con las flechas: cuenta el problema de una organizadora de torneos, muestra la app funcionando con capturas reales que se recorren solas (la organizadora en el navegador y el jugador en el celular, con una partida en vivo), compara alternativas y cierra con el plan de validación. Es un pitch deck con modo proyector claro y una versión corta.">
 <!--
   Pitch de fundación de ChessQuery, hecho con la skill «pitch-deck-3d».
   ✏️ Fuente editable: este archivo. Las capturas van como marcadores entre llaves dobles (el nombre del archivo de capturas/) y las reemplaza `python3 armar.py`, que deja
@@ -280,6 +280,14 @@ h1,h2,h3,h4{font-family:var(--font-head)}
 .shot-screen{position:relative;height:100%;border-radius:calc(var(--ph) * .06);overflow:hidden;background:#f7f3eb}
 .shot-screen img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;opacity:0;transition:opacity .5s}
 .shot-screen img.shown{opacity:1}
+/* Recorrido del jugador: el toque (pulso) y el globo que explica cada pantalla */
+.ph-tap{position:absolute;width:13%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%) scale(.4);z-index:3;opacity:0;
+  background:rgba(232,196,64,.55);box-shadow:0 0 0 3px rgba(21,33,39,.55);pointer-events:none}
+.ph-tap.go{animation:phTap .6s ease-out forwards}
+@keyframes phTap{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}30%{opacity:1;transform:translate(-50%,-50%) scale(.8)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.5)}}
+.ph-cap{position:absolute;left:6%;right:6%;bottom:12%;z-index:4;padding:9px 12px;border-radius:14px;font-weight:700;font-size:.85rem;line-height:1.3;
+  color:#152127;background:var(--mustard);box-shadow:0 12px 24px -8px rgba(0,0,0,.45);opacity:0;transform:translateY(8px);transition:opacity .35s,transform .35s}
+.ph-cap.on{opacity:1;transform:none}
 .pl-steps{display:grid;gap:10px;margin-top:18px}
 .pl-step{display:flex;gap:12px;align-items:flex-start;padding:12px 16px;text-align:left;opacity:.45;transition:opacity .4s,transform .4s;border-radius:18px}
 .pl-step b{flex:0 0 30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--glass-strong);font-size:.85rem}
@@ -607,27 +615,36 @@ h1,h2,h3,h4{font-family:var(--font-head)}
     </div>
   </section>
 
-  <!-- ===================== SLIDE 6: EL JUGADOR EN EL CELULAR =====================
-       ✏️ Cuatro capturas reales (data-step) y su explicación (.pl-step). Tomás y Valentina son cuentas de ejemplo.
-       🎬 → cambia la pantalla del teléfono y enciende el paso. -->
-  <section class="slide" data-corto data-stages="4" data-stage="1" aria-label="Slide 6: El jugador en el celular">
+  <!-- ===================== SLIDE 6: EL JUGADOR EN EL CELULAR (funcionando) =====================
+       ✏️ Capturas reales en secuencia; el recorrido (pasos, toques y globos) lo genera capturas.cjs en
+          capturas/recorrido-jugador.json y armar.py lo inserta en PHONE_TOUR. Tomás y Valentina son cuentas de ejemplo.
+       🎬 El celular se usa solo, en loop, mientras el slide está activo: un toque, la pantalla responde, el globo
+          explica y se enciende el paso de la derecha. -->
+  <section class="slide" data-corto data-hook="phone" aria-label="Slide 6: El jugador en el celular">
     <div class="scene grid-2">
       <div class="phone-wrap">
         <div class="phone-shadow" aria-hidden="true"></div>
         <div class="shot-phone"><div class="shot-screen">
-          <img data-step="1" alt="Inicio de Tomás: su ficha, la Federación y sus cuentas externas" src="{{j-inicio}}">
-          <img data-step="2" alt="Partida en vivo Tomás contra Valentina, rápida 10+5, con reloj y tablero" src="{{j-partida}}">
-          <img data-step="3" alt="Mis ratings: el ELO de ChessQuery junto a los de Lichess y Chess.com, por ritmo" src="{{j-ratings}}">
-          <img data-step="4" alt="Vista pública del torneo siguiendo a un jugador: ronda 2, mesa 3, con blancas, ganó" src="{{j-apoderado}}">
+          <img data-shot="j-inicio" alt="Inicio de Tomás: su ficha, la Federación y sus cuentas externas" src="{{j-inicio}}">
+          <img data-shot="j-partida-1" alt="Partida en vivo Tomás contra Valentina, rápida 10+5: le toca a Tomás" src="{{j-partida-1}}">
+          <img data-shot="j-partida-2" alt="Tomás toca su peón de c3 y la casilla queda marcada" src="{{j-partida-2}}">
+          <img data-shot="j-partida-3" alt="El peón ya está en d4 y corre el reloj de Valentina" src="{{j-partida-3}}">
+          <img data-shot="j-partida-4" alt="Valentina responde con el alfil en b4: jaque" src="{{j-partida-4}}">
+          <img data-shot="j-partida-5" alt="Tomás toca su alfil de c1" src="{{j-partida-5}}">
+          <img data-shot="j-partida-6" alt="El alfil tapa el jaque en d2 y vuelve a jugar Valentina" src="{{j-partida-6}}">
+          <img data-shot="j-ratings" alt="Mis ratings: el ELO de ChessQuery junto a los de Lichess y Chess.com, por ritmo" src="{{j-ratings}}">
+          <img data-shot="j-apoderado" alt="Vista pública del torneo siguiendo a un jugador: ronda 2, mesa 3, con blancas, ganó" src="{{j-apoderado}}">
+          <div class="ph-tap" aria-hidden="true"></div>
+          <div class="ph-cap" aria-live="polite"></div>
         </div></div>
       </div>
       <div>
         <h2 class="h-lg depth-text" data-split>Y así lo vive <span class="accent">el jugador</span></h2>
         <div class="pl-steps">
-          <div class="pl-step glass" data-step="1"><b>1</b><div><h4>Su ajedrez en un lugar</h4><p>Su ficha, la Federación y sus cuentas, en el celular.</p></div></div>
-          <div class="pl-step glass" data-step="2"><b>2</b><div><h4>Partidas en vivo</h4><p>Con reloj, desafíos por enlace o QR y un ELO por ritmo.</p></div></div>
-          <div class="pl-step glass" data-step="3"><b>3</b><div><h4>Todos sus ratings juntos</h4><p>Lichess, Chess.com, FIDE y Federación, en un perfil.</p></div></div>
-          <div class="pl-step glass" data-step="4"><b>4</b><div><h4>El apoderado lo sigue</h4><p>Mesa, rival y resultado, sin crear una cuenta.</p></div></div>
+          <div class="pl-step glass" data-tour="1"><b>1</b><div><h4>Su ajedrez en un lugar</h4><p>Su ficha, la Federación y sus cuentas, en el celular.</p></div></div>
+          <div class="pl-step glass" data-tour="2"><b>2</b><div><h4>Partidas en vivo</h4><p>Con reloj, desafíos por enlace o QR y un ELO por ritmo. La jugada llega al rival al instante.</p></div></div>
+          <div class="pl-step glass" data-tour="3"><b>3</b><div><h4>Todos sus ratings juntos</h4><p>Lichess, Chess.com, FIDE y Federación, en un perfil.</p></div></div>
+          <div class="pl-step glass" data-tour="4"><b>4</b><div><h4>El apoderado lo sigue</h4><p>Mesa, rival y resultado, sin crear una cuenta.</p></div></div>
         </div>
       </div>
     </div>
@@ -682,19 +699,19 @@ h1,h2,h3,h4{font-family:var(--font-head)}
   </section>
 
   <!-- ===================== SLIDE 9: LO QUE YA EXISTE (prueba) =====================
-       ✏️ Cifras del repositorio al 13-12-2026 (docs/producto/historias-de-usuario.md, CI y E2E).
+       ✏️ Cifras del repositorio al 17-12-2026 (docs/producto/historias-de-usuario.md, CI, E2E y docs/verificacion/carga-taller.md).
        🎬 Contadores y tarjetas en cascada. -->
   <section class="slide" aria-label="Slide 9: Lo que ya existe">
     <div class="scene center">
       <h2 class="h-md depth-text" data-split>No es una idea: <span class="accent">ya funciona</span></h2>
       <div class="kpis-4">
         <div class="kpi glass pop" style="--d:.8s"><b data-count="44">44</b><span>historias de usuario listas, de 67</span></div>
-        <div class="kpi glass pop" style="--d:.95s"><b data-count="35">35</b><span>pruebas de punta a punta en el navegador</span></div>
+        <div class="kpi glass pop" style="--d:.95s"><b data-count="50">50</b><span>pruebas de punta a punta en el navegador (escritorio y celular)</span></div>
         <div class="kpi glass pop" style="--d:1.1s"><b data-count="90" data-prefix="≥ " data-suffix=" %">≥ 90 %</b><span>de cobertura de pruebas por módulo</span></div>
         <div class="kpi star glass pop" style="--d:1.25s"><b data-count="4">4</b><span>fuentes de rating en un perfil: FIDE, Federación, Lichess y Chess.com</span></div>
       </div>
       <div class="proof">
-        <div class="card glass" style="--i:0"><span class="ic">📶</span><h4>Probado en la sala</h4><p>Celulares por la Wi-Fi, proyector y pizarra del profe: ensayo del taller del 13-11-2026.</p></div>
+        <div class="card glass" style="--i:0"><span class="ic">📶</span><h4>Probado en la sala</h4><p>Celulares por la Wi-Fi, proyector y pizarra del profe. Con 30 partidas a la vez, la jugada le llega al rival en menos de 0,1 s.</p></div>
         <div class="card glass" style="--i:1"><span class="ic">🇨🇱</span><h4>Datos reales de Chile</h4><p>La lista FIDE de jugadores chilenos se carga sola y se cruza solo por identificador, nunca por nombre.</p></div>
         <div class="card glass" style="--i:2"><span class="ic">☁️</span><h4>Listo para la nube</h4><p>Infraestructura como código en AWS. Hoy se prueba en local y en la red del club, sin instalar nada en los celulares.</p></div>
       </div>
@@ -972,7 +989,7 @@ const DEMO_STEPS = [
   { screen: 'torneo', x: 51.2, y: 41.8, click: true, hl: [46, 38, 10.5, 7.6], cap: 'El TRF para homologar en la Federación, listo.', cx: 58, cy: 27, wait: 2400 },
   { screen: 'monitor', x: 65.8, y: 41.7, click: true, hl: [2, 24.5, 96, 48], cap: 'La tabla en la TV de la sala, en vivo.', cx: 30, cy: 77, wait: 2800 },
   { screen: 'monitor', x: 92, y: 12, hl: [86.5, 2.5, 11.5, 22], cap: 'El apoderado escanea y sigue a su hijo, sin cuenta.', cx: 50, cy: 6, wait: 2800 },
-  { screen: 'partida', x: 30, y: 62, click: true, hl: [11.5, 31, 38.5, 66], cap: 'La planilla, ya convertida en partida: se reproduce jugada a jugada.', cx: 53, cy: 45, wait: 3000 },
+  { screen: 'partida', x: 30, y: 62, click: true, hl: [12.1, 29.1, 37.5, 66.5], cap: 'La planilla, ya convertida en partida: se reproduce jugada a jugada.', cx: 53, cy: 45, wait: 3000 },
   { screen: 'sala', x: 38, y: 40, click: true, hl: [24, 33, 31, 15], cap: 'Clase 4°B: los alumnos entran con el código o el QR.', cx: 58, cy: 54, wait: 2700 },
   { screen: 'pizarra', x: 70, y: 66.7, click: true, hl: [4.5, 27, 36, 63.5], cap: 'La pizarra del profe, en el proyector y en cada celular.', cx: 44, cy: 55, wait: 3200 },
 ];
@@ -1004,6 +1021,41 @@ STOPPERS.push(() => demoRun++);
 document.querySelectorAll('.demo-tabs button').forEach(b => b.addEventListener('click', e => {
   e.stopPropagation(); demoPlay(DEMO_STEPS.findIndex(s => s.screen === b.dataset.go));
 }));
+
+/* =====================================================================
+   📲 EL JUGADOR, FUNCIONANDO (slide 6)
+   PHONE_TOUR lo genera capturas.cjs (capturas/recorrido-jugador.json): shot = captura que se muestra, step = paso de
+   la derecha que se enciende, tap = [x, y] en % donde se tocó (en la pantalla anterior), cap = globo, wait = ms.
+   ===================================================================== */
+const PHONE_TOUR = {{json:recorrido-jugador}};
+let phoneRun = 0;
+function phoneShow(slide, st) {
+  slide.querySelectorAll('.shot-screen img').forEach(i => i.classList.toggle('shown', i.dataset.shot === st.shot));
+  slide.querySelectorAll('.pl-step').forEach(p => p.classList.toggle('shown', +p.dataset.tour === st.step));
+  const cap = slide.querySelector('.ph-cap'); cap.textContent = st.cap; cap.classList.add('on');
+}
+async function phonePlay(slide) {
+  const run = ++phoneRun, tap = slide.querySelector('.ph-tap'), cap = slide.querySelector('.ph-cap');
+  for (let k = 0; ; k = (k + 1) % PHONE_TOUR.length) {
+    const st = PHONE_TOUR[k]; if (run !== phoneRun) return;
+    if (k > 0 || st.tap) {
+      cap.classList.remove('on');
+      if (st.tap) {
+        Object.assign(tap.style, { left: st.tap[0] + '%', top: st.tap[1] + '%' });
+        tap.classList.remove('go'); void tap.offsetWidth; tap.classList.add('go');
+        await sleep(420); if (run !== phoneRun) return;
+      } else await sleep(250);
+    }
+    phoneShow(slide, st);
+    await sleep(st.wait);
+  }
+}
+HOOKS.phone = (slide) => {
+  slide = slide || document.querySelector('[data-hook="phone"]');
+  phoneShow(slide, PHONE_TOUR[0]); const run = ++phoneRun;
+  setTimeout(() => { if (run === phoneRun) phonePlay(slide); }, 1400);
+};
+STOPPERS.push(() => phoneRun++);
 
 goTo(0);
 </script>

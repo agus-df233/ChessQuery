@@ -17,8 +17,8 @@ la skill `pitch-deck-3d` (transiciones 3D, etapas y recorrido con cursor) y la i
 | 2 | El problema | Carla, organizadora y árbitra (personaje), en 3 etapas: el sábado, la realidad y las cifras del sector |
 | 3 | Del WhatsApp al enlace | Chat del grupo del torneo que avanza mensaje a mensaje |
 | 4 | El día del torneo en 4 pasos | Inscribe, empareja, resultados (con la planilla a PGN) y publica |
-| 5 | Así lo vive la organizadora | Recorrido con cursor por **capturas reales** del MVP |
-| 6 | Así lo vive el jugador | Celular con capturas reales: inicio, partida en vivo, ratings y apoderado |
+| 5 | Así lo vive la organizadora | Navegador que **se usa solo**: el cursor recorre capturas reales del MVP (torneo, TV de la sala, partida, sala de clase y pizarra) |
+| 6 | Así lo vive el jugador | Celular que **se usa solo**: inicio, una partida 1v1 jugada en pantalla (toque, jugada al instante, reloj y respuesta de la rival), ratings y apoderado |
 | 7 | El taller que engancha | Colegios y liceos: sala, pizarra en el proyector, sin costo |
 | 8 | ¿Por qué no otro sitio de ajedrez? | Diferenciación por categoría (responde la retroalimentación de All In 2026) |
 | 9 | No es una idea: ya funciona | Historias hechas, pruebas y lo que ya está probado |
@@ -32,8 +32,11 @@ la skill `pitch-deck-3d` (transiciones 3D, etapas y recorrido con cursor) y la i
    (🎬). Las capturas van como marcadores entre llaves dobles con el nombre del archivo de `capturas/`.
 2. Arma el archivo final: `python3 docs/demo/deck/armar.py` (reemplaza los marcadores por las imágenes en base64).
 3. Para regenerar las capturas con la app actual: `make dev`, `make demo-seed` y luego
-   `node docs/demo/deck/capturas.cjs` (usa solo cuentas y datos ficticios). Las cajas del cursor del slide 5
-   (`DEMO_STEPS`) están medidas sobre capturas de 1280 × 720: si cambia mucho una pantalla, hay que ajustarlas.
+   `node docs/demo/deck/capturas.cjs` (usa solo cuentas y datos ficticios).
+   - **Slide 6 (jugador):** el script juega la partida en pantalla y mide dónde toca. Guarda los pasos, toques y globos
+     en `capturas/recorrido-jugador.json`, y `armar.py` los inserta en `PHONE_TOUR`. No se ajusta nada a mano.
+   - **Slide 5 (organizadora):** las cajas del cursor (`DEMO_STEPS`) están medidas sobre capturas de 1280 × 720. Si
+     cambia mucho una pantalla, hay que medirlas de nuevo (la del tablero se midió el 17-12-2026).
 
 ## Fuentes y cifras
 
@@ -46,4 +49,6 @@ la skill `pitch-deck-3d` (transiciones 3D, etapas y recorrido con cursor) y la i
   él; conviene revisarlo a mano antes de presentar.
 - **Plan Club $14.990, capital propio e infraestructura de ≈ US$34 al mes:** plan de negocios v2 y plan de arranque
   (oct-2026). Son referencias a validar en el piloto: hoy no se cobra.
-- **44 de 67 historias (con este deck), 35 pruebas de punta a punta y cobertura ≥ 90 %:** estado del repositorio al 13-12-2026.
+- **44 de 67 historias (con este deck), 50 pruebas de punta a punta y cobertura ≥ 90 %:** estado del repositorio al 17-12-2026.
+- **«Menos de 0,1 s» con 30 partidas a la vez:** p95 de 90 ms de la jugada al rival en `make carga-taller`
+  (17-12-2026, [carga-taller.md](../../verificacion/carga-taller.md)).

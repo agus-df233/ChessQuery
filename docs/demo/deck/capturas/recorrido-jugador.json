@@ -1,0 +1,83 @@
+[
+ {
+  "shot": "j-inicio",
+  "step": 1,
+  "tap": null,
+  "cap": "Su ficha, la Federación y sus cuentas, en el celular.",
+  "wait": 2600
+ },
+ {
+  "shot": "j-partida-1",
+  "step": 2,
+  "tap": [
+   30.6,
+   96.2
+  ],
+  "cap": "Partida en vivo con Valentina: rápida 10+5, con reloj.",
+  "wait": 2600
+ },
+ {
+  "shot": "j-partida-2",
+  "step": 2,
+  "tap": [
+   33,
+   54.8
+  ],
+  "cap": "Toca su peón…",
+  "wait": 1600
+ },
+ {
+  "shot": "j-partida-3",
+  "step": 2,
+  "tap": [
+   44.3,
+   49.6
+  ],
+  "cap": "…y la casilla: la jugada se ve al instante y corre el reloj de Valentina.",
+  "wait": 3000
+ },
+ {
+  "shot": "j-partida-4",
+  "step": 2,
+  "tap": null,
+  "cap": "Valentina responde desde su celular: ¡jaque! Llega en menos de 0,1 s.",
+  "wait": 3000
+ },
+ {
+  "shot": "j-partida-5",
+  "step": 2,
+  "tap": [
+   33,
+   65.3
+  ],
+  "cap": "Tomás se defiende con el alfil…",
+  "wait": 1600
+ },
+ {
+  "shot": "j-partida-6",
+  "step": 2,
+  "tap": [
+   44.3,
+   60.1
+  ],
+  "cap": "…y la partida sigue, jugada a jugada, en tiempo real.",
+  "wait": 2800
+ },
+ {
+  "shot": "j-ratings",
+  "step": 3,
+  "tap": [
+   11.2,
+   96.2
+  ],
+  "cap": "Todos sus ratings juntos: ChessQuery, Lichess y Chess.com, por ritmo.",
+  "wait": 3200
+ },
+ {
+  "shot": "j-apoderado",
+  "step": 4,
+  "tap": null,
+  "cap": "El apoderado sigue a su hijo en el torneo: mesa, rival y resultado, sin cuenta.",
+  "wait": 3400
+ }
+]
