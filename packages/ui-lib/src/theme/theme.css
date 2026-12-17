@@ -26,12 +26,14 @@
   --cq-shadow: 0 1px 0 #d4cdbf, 0 12px 28px -16px rgb(74 60 30 / 0.4);
   --cq-overlay: rgb(21 33 39 / 0.45);
 
-  /* Tablero: fijo en ambos temas; la última jugada en mostaza con marco */
-  --cq-board-light: oklch(93% 0.035 90);
-  --cq-board-dark: oklch(58% 0.07 205);
-  --cq-board-last: oklch(86% 0.15 95 / 0.85);
-  --cq-board-last-ring: oklch(50% 0.11 75);
-  --cq-board-select: oklch(24% 0.02 230);
+  /* Tablero «en-croissant» (el de la v2): damero gris azulado, fijo en ambos temas. La última jugada en verde suave
+     con un marco verde oscuro, para que se distinga también en un proyector o sin ver bien los colores. */
+  --cq-board-light: #e9edf2;
+  --cq-board-dark: #7c8ba1;
+  --cq-board-last: rgb(120 178 130 / 0.5);
+  --cq-board-last-ring: rgb(52 110 66 / 0.9);
+  --cq-board-select: #1e2a3a;
+  --cq-board-selected: rgb(120 178 130 / 0.58);
 
   --font-head: 'Bricolage Grotesque', system-ui, sans-serif;
   --font-body: 'Public Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;

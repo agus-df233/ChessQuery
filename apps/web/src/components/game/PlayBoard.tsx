@@ -1,27 +1,26 @@
 import { useMemo, useState } from 'react';
+import { ChessPiece } from '../chess/ChessPiece';
 
 const FILES = 'abcdefgh';
-const GLYPH: Record<string, string> = { K: '♔', Q: '♕', R: '♖', B: '♗', N: '♘', P: '♙', k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟' };
 const NAME: Record<string, string> = { k: 'rey', q: 'dama', r: 'torre', b: 'alfil', n: 'caballo', p: 'peón' };
 const FEMININE = new Set(['q', 'r']);
 
-/** Piezas por casilla ("e4" → "P") a partir del campo de posiciones del FEN. */
-const PROMOTIONS: [value: string, label: string, white: string, black: string][] = [
-  ['q', 'dama', '♕', '♛'], ['r', 'torre', '♖', '♜'], ['b', 'alfil', '♗', '♝'], ['n', 'caballo', '♘', '♞'],
-];
+/** Piezas a las que se puede coronar, con su letra FEN (minúscula) y su nombre. */
+const PROMOTIONS: [value: string, label: string][] = [['q', 'dama'], ['r', 'torre'], ['b', 'alfil'], ['n', 'caballo']];
 
 /** A qué pieza corona un peón: cuatro botones grandes (táctiles), el elegido con aria-pressed. */
 const PromotionPicker = ({ color, value, onChange }: { color: 'WHITE' | 'BLACK'; value: string; onChange: (v: string) => void }) => (
   <div className="cq-promotion" role="group" aria-label="Coronar a">
     <span className="cq-muted">Coronar a</span>
-    {PROMOTIONS.map(([v, label, white, black]) => (
+    {PROMOTIONS.map(([v, label]) => (
       <button key={v} type="button" aria-pressed={value === v} aria-label={label} title={label} onClick={() => onChange(v)}>
-        <span aria-hidden="true">{color === 'WHITE' ? white : black}</span>
+        <ChessPiece piece={color === 'WHITE' ? v.toUpperCase() : v} />
       </button>
     ))}
   </div>
 );
 
+/** Piezas por casilla ("e4" → "P") a partir del campo de posiciones del FEN. */
 export const piecesFromFen = (fen: string): Record<string, string> => {
   const pieces: Record<string, string> = {};
   fen.split(' ')[0].split('/').forEach((row, i) => {
@@ -36,6 +35,9 @@ export const piecesFromFen = (fen: string): Record<string, string> => {
 };
 
 const isWhitePiece = (p: string) => p === p.toUpperCase();
+
+/** Color de una casilla: a1 es oscura y h1 clara («blanca a la derecha»), igual que en un tablero real. */
+export const isDarkSquare = (square: string) => (FILES.indexOf(square[0]) + Number(square[1])) % 2 === 1;
 
 /** Un peón que llega a la última fila corona (por defecto a dama). */
 const needsPromotion = (piece: string | undefined, to: string) =>
@@ -89,16 +91,14 @@ export const PlayBoard = ({ fen, myColor, canMove, showPromotion = false, lastMo
             {files.map((file) => {
               const square = `${file}${rank}`;
               const piece = pieces[square];
-              const dark = (FILES.indexOf(file) + rank) % 2 === 0;
+              const dark = isDarkSquare(square);
               const highlight = lastMove && (lastMove.startsWith(square) || lastMove.slice(2, 4) === square);
               return (
                 <button type="button" key={square} aria-label={squareLabel(square, piece)}
                         aria-pressed={from === square} disabled={!canMove}
                         className={`cq-sq ${dark ? 'cq-sq-dark' : 'cq-sq-light'}${highlight ? ' cq-sq-last' : ''}${from === square ? ' cq-sq-selected' : ''}`}
                         onClick={() => click(square)}>
-                  <span aria-hidden="true" className={piece && isWhitePiece(piece) ? 'cq-piece-white' : 'cq-piece-black'}>
-                    {piece ? GLYPH[piece] : ''}
-                  </span>
+                  <ChessPiece piece={piece} />
                 </button>
               );
             })}

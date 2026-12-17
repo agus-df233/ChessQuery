@@ -4,6 +4,7 @@ import { Button } from '@chessquery/ui-lib';
 import { roomsApi } from '../../api/rooms';
 import type { DemoView, RoomView } from '../../api/roomTypes';
 import { Board, NO_MARKS, parseMarks, type Marks } from '../chess/Board';
+import { ChessPiece } from '../chess/ChessPiece';
 import { EXERCISES, fenOf, fenProblem, numbered, piecesOf, playLine, tryMove, turnOf } from '../../lib/chess';
 
 export { numbered } from '../../lib/chess';
@@ -24,7 +25,6 @@ const MODES: [Mode, string, string][] = [
 ];
 
 const PALETTE = ['K', 'Q', 'R', 'B', 'N', 'P', 'k', 'q', 'r', 'b', 'n', 'p'];
-const GLYPH: Record<string, string> = { K: '♔', Q: '♕', R: '♖', B: '♗', N: '♘', P: '♙', k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟' };
 const PIECE_NAME: Record<string, string> = { k: 'rey', q: 'dama', r: 'torre', b: 'alfil', n: 'caballo', p: 'peón' };
 const pieceLabel = (p: string) => `${PIECE_NAME[p.toLowerCase()]} ${p === p.toUpperCase() ? 'blanco' : 'negro'}`;
 
@@ -99,7 +99,7 @@ const EditTools = ({ state, set, tool, setTool }: {
       <div className="cq-pizarra-palette" role="group" aria-label="Pieza para poner">
         {PALETTE.map((p) => (
           <button key={p} type="button" aria-pressed={tool === p} aria-label={pieceLabel(p)} title={pieceLabel(p)} onClick={() => setTool(p)}>
-            <span aria-hidden="true" className={p === p.toUpperCase() ? 'cq-piece-white' : 'cq-piece-black'}>{GLYPH[p]}</span>
+            <ChessPiece piece={p} />
           </button>
         ))}
         <button type="button" aria-pressed={tool === 'x'} onClick={() => setTool('x')}>Quitar</button>

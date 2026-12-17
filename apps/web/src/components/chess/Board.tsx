@@ -1,9 +1,7 @@
 import { useMemo } from 'react';
 import { FILES, piecesOf } from '../../lib/chess';
-import { squareLabel } from '../game/PlayBoard';
-
-/** Glifos rellenos para los dos colores: las blancas se pintan de blanco con borde oscuro (el contorno ♙ se pierde en un proyector). */
-const GLYPH: Record<string, string> = { K: '♚', Q: '♛', R: '♜', B: '♝', N: '♞', P: '♟', k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟' };
+import { isDarkSquare, squareLabel } from '../game/PlayBoard';
+import { ChessPiece } from './ChessPiece';
 
 export interface Arrow { from: string; to: string }
 /** Flechas y casillas marcadas de la pizarra (se guardan como JSON en la sala). */
@@ -68,20 +66,14 @@ const squareClass = (square: string, dark: boolean, opts: { last?: BoardProps['l
     opts.last && (opts.last.from === square || opts.last.to === square) ? 'cq-sq-last' : '',
     opts.marked.has(square) ? 'cq-sq-marked' : '', opts.selected === square ? 'cq-sq-selected' : ''].filter(Boolean).join(' ');
 
-const Glyph = ({ piece }: { piece?: string }) => (
-  <span aria-hidden="true" className={piece && piece === piece.toUpperCase() ? 'cq-piece-white' : 'cq-piece-black'}>
-    {piece ? GLYPH[piece] : ''}
-  </span>
-);
-
 /** Una casilla: botón si se puede tocar, imagen con nombre si es solo para mirar. */
 const Cell = ({ square, piece, className, selected, onSquare }: {
   square: string; piece?: string; className: string; selected: boolean; onSquare?: (square: string) => void;
 }) => (onSquare ? (
   <button type="button" className={className} aria-label={squareLabel(square, piece)} aria-pressed={selected}
-          onClick={() => onSquare(square)}><Glyph piece={piece} /></button>
+          onClick={() => onSquare(square)}><ChessPiece piece={piece} /></button>
 ) : (
-  <div className={className} role="img" aria-label={squareLabel(square, piece)}><Glyph piece={piece} /></div>
+  <div className={className} role="img" aria-label={squareLabel(square, piece)}><ChessPiece piece={piece} /></div>
 ));
 
 /** Las marcas en palabras, para quien no ve las flechas. */
@@ -108,7 +100,7 @@ export const Board = ({ fen, orientation = 'white', last, marks = NO_MARKS, sele
           <div key={rank} className="cq-playboard-row">
             {files.map((file) => {
               const square = `${file}${rank}`;
-              const dark = (FILES.indexOf(file) + rank) % 2 === 0;
+              const dark = isDarkSquare(square);
               return <Cell key={square} square={square} piece={pieces[square]} selected={selected === square} onSquare={onSquare}
                            className={squareClass(square, dark, { last, marked, selected })} />;
             })}

@@ -2,14 +2,14 @@ import { useState } from 'react';
 import { Button } from '@chessquery/ui-lib';
 import type { RoomBoard } from '../../api/roomTypes';
 import { ChessClock } from '../game/ChessClock';
-import { piecesFromFen } from '../game/PlayBoard';
+import { isDarkSquare, piecesFromFen } from '../game/PlayBoard';
+import { ChessPiece } from '../chess/ChessPiece';
 import { resultFor } from '../game/labels';
 
 /** Máximo de tableros por pantalla (2×2): se leen bien en un proyector o una TV. */
 export const BOARDS_PER_PAGE = 4;
 
 const FILES = 'abcdefgh';
-const GLYPH: Record<string, string> = { K: '♔', Q: '♕', R: '♖', B: '♗', N: '♘', P: '♙', k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟' };
 const INITIAL_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 
 /** Páginas de tableros: [[1,2,3,4],[5,6,7,8],…]. */
@@ -35,11 +35,11 @@ const MiniBoard = ({ board }: { board: RoomBoard }) => {
       {[8, 7, 6, 5, 4, 3, 2, 1].map((rank) => [...FILES].map((file) => {
         const square = `${file}${rank}`;
         const piece = pieces[square];
-        const dark = (FILES.indexOf(file) + rank) % 2 === 0;
+        const dark = isDarkSquare(square);
         const highlight = last && (last.startsWith(square) || last.slice(2, 4) === square);
         return (
           <span key={square} className={`cq-mini-sq ${dark ? 'cq-sq-dark' : 'cq-sq-light'}${highlight ? ' cq-sq-last' : ''}`}>
-            {piece && <span className={piece === piece.toUpperCase() ? 'cq-piece-white' : 'cq-piece-black'}>{GLYPH[piece]}</span>}
+            <ChessPiece piece={piece} />
           </span>
         );
       }))}
@@ -49,7 +49,8 @@ const MiniBoard = ({ board }: { board: RoomBoard }) => {
 
 const Side = ({ name, ms, running, color }: { name?: string; ms?: number; running: boolean; color: string }) => (
   <div className="cq-mini-side">
-    <span>{color === 'blancas' ? '♔' : '♚'} {name ?? <em className="cq-muted">puesto libre</em>}</span>
+    <span className="cq-mini-name"><ChessPiece piece={color === 'blancas' ? 'K' : 'k'} className="cq-piece-inline" />{' '}
+      {name ?? <em className="cq-muted">puesto libre</em>}</span>
     {ms !== undefined && <ChessClock ms={ms} running={running} label={`${name ?? color}`} />}
   </div>
 );

@@ -5,6 +5,7 @@ import { Button, Card, Isotipo } from '@chessquery/ui-lib';
 import { googleSignin, isCognito, isTaller } from '../auth/provider';
 import { interestApi, type InterestKind } from '../api/interest';
 import { isApiError } from '../api/client';
+import { ChessPiece } from '../components/chess/ChessPiece';
 
 /**
  * Directo a Google, sin pasar por la pantalla del IdP: `domain_hint=google` en Entra External ID ("issuer
@@ -53,24 +54,23 @@ const DEMO = [
 /** Posición de ejemplo para el tablero de la portada (la del lienzo de diseño), con la última jugada Cf3-d4. */
 const HERO_FEN = '2r2rk1/pp2qppp/2n1bn2/3p4/3N4/4B1P1/PP2PPBP/2RQ1RK1';
 const HERO_LAST = new Set(['d4', 'f3']);
-const GLYPH: Record<string, string> = { k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟' };
 
 const heroSquares = () => HERO_FEN.split('/').flatMap((row, r) => {
-  const cells: { sq: string; piece?: string; white?: boolean }[] = [];
+  const cells: { sq: string; piece?: string }[] = [];
   for (const ch of row) {
     if (/\d/.test(ch)) { for (let i = 0; i < Number(ch); i += 1) cells.push({ sq: '' }); continue; }
-    cells.push({ sq: '', piece: GLYPH[ch.toLowerCase()], white: ch === ch.toUpperCase() });
+    cells.push({ sq: '', piece: ch });
   }
   return cells.map((c, f) => ({ ...c, sq: `${'abcdefgh'[f]}${8 - r}`, dark: (r + f) % 2 === 1 }));
 });
 
-/** Tablero decorativo de la portada: identidad «Club» (crema, verde azulado y la última jugada en mostaza). */
+/** Tablero decorativo de la portada: el mismo diseño que los tableros de la app (damero en-croissant y piezas celtic). */
 const HeroBoard = () => (
   <figure className="cq-hero-figure">
-    <div className="cq-hero-board" role="img" aria-label="Tablero con una partida en juego; la última jugada está marcada en mostaza">
+    <div className="cq-hero-board" role="img" aria-label="Tablero con una partida en juego; la última jugada está marcada en verde">
       {heroSquares().map((c) => (
         <span key={c.sq} className={`cq-hero-sq ${c.dark ? 'cq-sq-dark' : 'cq-sq-light'} ${HERO_LAST.has(c.sq) ? 'cq-sq-last' : ''}`}>
-          {c.piece && <span className={c.white ? 'cq-piece-white' : 'cq-piece-black'}>{c.piece}</span>}
+          <ChessPiece piece={c.piece} />
         </span>
       ))}
     </div>
