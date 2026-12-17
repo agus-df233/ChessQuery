@@ -14,12 +14,18 @@ export interface ConfirmOptions {
  * `if (await ask({...})) accion()`, renderizando `dialog` en el mismo componente.
  */
 export const useConfirm = () => {
-  const [pending, setPending] = useState<{ options: ConfirmOptions; resolve: (ok: boolean) => void } | null>(null);
-  const ask = useCallback((options: ConfirmOptions) => new Promise<boolean>((resolve) => setPending({ options, resolve })), []);
-  const finish = (ok: boolean) => { pending?.resolve(ok); setPending(null); };
+  // `open` aparte de las opciones: al responder se cierra pero conserva el texto mientras el diálogo sale animado
+  const [state, setState] = useState<{ options: ConfirmOptions; resolve: (ok: boolean) => void; open: boolean } | null>(null);
+  const ask = useCallback((options: ConfirmOptions) =>
+    new Promise<boolean>((resolve) => setState({ options, resolve, open: true })), []);
+  const finish = (ok: boolean) => {
+    if (!state?.open) return;
+    state.resolve(ok);
+    setState({ ...state, open: false });
+  };
   const dialog = (
-    <ConfirmDialog open={pending !== null} title={pending?.options.title ?? ''} message={pending?.options.message ?? ''}
-                   confirmLabel={pending?.options.confirmLabel} tone={pending?.options.tone}
+    <ConfirmDialog open={!!state?.open} title={state?.options.title ?? ''} message={state?.options.message ?? ''}
+                   confirmLabel={state?.options.confirmLabel} tone={state?.options.tone}
                    onConfirm={() => finish(true)} onClose={() => finish(false)} />
   );
   return { ask, dialog };

@@ -1,7 +1,7 @@
-import { ReactNode } from 'react';
+import { ReactNode, useEffect, useRef } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from 'react-oidc-context';
-import { Shell, type ShellNavItem, type ShellUser } from '@chessquery/ui-lib';
+import { Shell, prefersReducedMotion, type ShellNavItem, type ShellUser } from '@chessquery/ui-lib';
 import type { Me } from '../api/types';
 import { useMe } from '../api/hooks';
 import { signOut } from '../auth/provider';
@@ -66,6 +66,22 @@ const shellUser = (me: Me | undefined): ShellUser | undefined => {
 };
 
 /**
+ * Entrada de cada pantalla: un fundido con una subida de 4 px al cambiar de ruta (Web Animations API, sin desmontar la
+ * página ni volver a pedir datos). Con «reducir movimiento» no se anima.
+ */
+const usePageEnter = (pathname: string) => {
+  const ref = useRef<HTMLDivElement>(null);
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) { first.current = false; return; } // la primera carga ya tiene su propio esqueleto
+    if (prefersReducedMotion() || typeof ref.current?.animate !== 'function') return;
+    ref.current.animate([{ opacity: 0, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }],
+      { duration: 180, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' });
+  }, [pathname]);
+  return ref;
+};
+
+/**
  * Marco de navegación de la app autenticada. Una sola app con dos modos: jugador (/app) y organizador (/club). Quien
  * tiene club cambia de modo con el selector de arriba; quien no, ve «Crear mi club» (crearlo es lo que lo hace
  * organizador).
@@ -77,6 +93,7 @@ export const Layout = ({ children }: { children: ReactNode }) => {
   const me = useMe();
   const organizer = !!me.data?.organizer;
   const inOrganizerMode = organizerMode(pathname);
+  const page = usePageEnter(pathname);
 
   const { ask, dialog } = useConfirm();
   const logout = async () => {
@@ -93,7 +110,7 @@ export const Layout = ({ children }: { children: ReactNode }) => {
     <Shell subtitle={inOrganizerMode ? 'Organizador' : 'Jugador'} items={items} tabs={tabs} user={shellUser(me.data)}
            switcher={organizer ? <ModeSwitch organizerActive={inOrganizerMode} /> : undefined}
            onLogout={() => void logout()}>
-      {children}
+      <div ref={page} className="cq-page-enter">{children}</div>
       {dialog}
     </Shell>
   );

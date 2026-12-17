@@ -15,3 +15,4 @@ export * from './components/Shell';
 export * from './components/Toast';
 export { cn } from './utils/cn';
 export { useFocusTrap } from './utils/useFocusTrap';
+export { EXIT_MS, prefersReducedMotion, usePresence } from './utils/usePresence';

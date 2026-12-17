@@ -37,6 +37,14 @@
 
   --font-head: 'Bricolage Grotesque', system-ui, sans-serif;
   --font-body: 'Public Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* Movimiento: tres duraciones y dos curvas para toda la app. Rápido para respuestas al toque, base para entradas y
+     salidas, lento para cambios de paso. Con «reducir movimiento» todo queda en ~0 ms (regla al final). */
+  --motion-fast: 120ms;
+  --motion-base: 180ms;
+  --motion-slow: 260ms;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
   --font-data: 'DM Mono', ui-monospace, monospace;
   --r-sm: 10px;
   --r-md: 16px;
@@ -140,15 +148,7 @@ html, body, #root {
   border-radius: 3px;
 }
 
-/* A1-04: respetar la preferencia de menos movimiento del sistema. */
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.001ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.001ms !important;
-    scroll-behavior: auto !important;
-  }
-}
+/* A1-04 «reducir movimiento»: una sola regla, al final del archivo (para que gane sobre todas las de arriba). */
 
 h1, h2, h3, h4, h5 {
   margin: 0;
@@ -233,7 +233,10 @@ a:hover { color: var(--cq-accent); text-decoration: underline; }
   gap: 8px; width: min(380px, calc(100vw - 32px)); pointer-events: none; }
 .toast { pointer-events: auto; display: flex; align-items: flex-start; gap: 10px; padding: 12px 12px 12px 14px;
   border-radius: 12px; border: 1px solid var(--border); background: var(--surface); color: var(--text);
-  box-shadow: var(--cq-shadow); animation: pop-in 0.18s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  box-shadow: var(--cq-shadow); animation: toast-in var(--motion-slow) var(--ease-out) both; }
+.toast.is-leaving { animation: toast-out var(--motion-base) var(--ease-in) both; pointer-events: none; }
+@keyframes toast-in { from { opacity: 0; transform: translateY(12px) scale(0.98); } to { opacity: 1; transform: none; } }
+@keyframes toast-out { to { opacity: 0; transform: translateX(24px); } }
 .toast-success { border-color: var(--accent-outline); }
 .toast-error { border-color: var(--cq-err); }
 .toast-icon { flex-shrink: 0; width: 22px; height: 22px; border-radius: 50%; display: inline-flex; align-items: center;
@@ -286,7 +289,7 @@ a:hover { color: var(--cq-accent); text-decoration: underline; }
   border-radius: var(--r-md);
   box-shadow: var(--shadow-lg);
   overflow: hidden;
-  transition: border-color 0.16s ease, transform 0.16s ease;
+  transition: border-color var(--motion-base) var(--ease-out), transform var(--motion-base) var(--ease-out);
 }
 
 .card-hover:hover {
@@ -308,12 +311,20 @@ a:hover { color: var(--cq-accent); text-decoration: underline; }
   font-weight: 600;
   font-size: 14px;
   cursor: pointer;
-  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease, transform 0.14s ease;
+  transition: background var(--motion-fast) ease, border-color var(--motion-fast) ease, color var(--motion-fast) ease,
+    transform var(--motion-fast) var(--ease-out), box-shadow var(--motion-fast) ease;
   white-space: nowrap;
+  position: relative;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .btn:hover:not(:disabled) {
   transform: translateY(-1px);
+}
+
+/* Al presionar, el botón «se hunde» un poco: respuesta inmediata al toque */
+.btn:active:not(:disabled) {
+  transform: translateY(0) scale(0.97);
 }
 
 .btn:disabled {
@@ -360,7 +371,7 @@ a:hover { color: var(--cq-accent); text-decoration: underline; }
   color: var(--text);
   font-family: inherit;
   font-size: 13px;
-  transition: border-color 0.14s ease, box-shadow 0.14s ease;
+  transition: border-color var(--motion-fast) ease, box-shadow var(--motion-base) var(--ease-out);
 }
 
 .input:focus {
@@ -463,6 +474,7 @@ tbody tr:last-child td { border-bottom: none; }
   justify-content: center;
   padding: 24px;
   z-index: 100;
+  animation: fade-in var(--motion-base) ease both;
 }
 
 .modal {
@@ -498,6 +510,48 @@ tbody tr:last-child td { border-bottom: none; }
   display: inline-block;
   animation: spin 0.9s linear infinite;
 }
+
+/* ── Movimiento: estados de botón, salidas y mensajes ─────────────────────── */
+
+/* Cargando: anillo que gira centrado sobre la etiqueta, que se vuelve transparente (sigue siendo el nombre
+   accesible y conserva el ancho del botón) */
+.btn-label { display: inline-flex; align-items: center; gap: 6px; }
+.btn.is-loading .btn-label { opacity: 0; }
+.btn-spinner {
+  position: absolute; inset: 0; margin: auto; width: 1.1em; height: 1.1em; border-radius: 50%;
+  border: 2px solid currentColor; border-right-color: transparent; animation: spin 0.7s linear infinite;
+}
+/* Listo: un ✓ que aparece con un pequeño rebote */
+.btn-check { display: inline-block; font-weight: 800; animation: check-pop var(--motion-slow) var(--ease-out) both; }
+.btn.is-done { box-shadow: 0 0 0 3px var(--accent-dim); }
+/* Si tras guardar el botón queda deshabilitado (sin cambios pendientes), el ✓ se ve igual de nítido */
+.btn.is-done:disabled { opacity: 1; }
+@keyframes check-pop {
+  0% { opacity: 0; transform: scale(0.4); }
+  60% { opacity: 1; transform: scale(1.2); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+/* Diálogos: el fondo y la caja también salen (patrón usePresence) */
+.overlay.is-leaving { animation: overlay-out var(--motion-base) var(--ease-in) both; pointer-events: none; }
+.overlay.is-leaving .modal { animation: modal-out var(--motion-base) var(--ease-in) both; }
+@keyframes overlay-out { to { opacity: 0; } }
+@keyframes modal-out { to { opacity: 0; transform: translateY(6px) scale(0.98); } }
+
+/* Mensajes que aparecen debajo de un campo o de un botón */
+@keyframes slide-down {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+/* Campo con error: el borde tiembla dos veces, una sola vez */
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-4px); }
+  40%, 80% { transform: translateX(4px); }
+}
+/* Pasos de un asistente: entran desde el lado hacia el que se avanza */
+@keyframes slide-in-next { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
+@keyframes slide-in-back { from { opacity: 0; transform: translateX(-24px); } to { opacity: 1; transform: none; } }
 
 .skeleton {
   background: linear-gradient(90deg, var(--cq-surface-2) 0%, var(--cq-border) 50%, var(--cq-surface-2) 100%);
@@ -628,6 +682,8 @@ tbody tr:last-child td { border-bottom: none; }
     animation-duration: 0.001ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
+    animation-delay: 0s !important;
+    transition-delay: 0s !important;
     scroll-behavior: auto !important;
   }
 }
