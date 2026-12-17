@@ -51,8 +51,8 @@ export const PlayerDetail = () => {
       <h1>{displayName(p)}</h1>
       <div className="cq-actions">
         <Badge variant="info">{p.ageCategory.replace('SUB_', 'Sub ')}</Badge>
-        {p.club && <Badge>{p.club.name}</Badge>}
-        {p.country && <Badge>{p.country.name}</Badge>}
+        {p.club?.name && <Badge>{p.club.name}</Badge>}
+        {p.country?.name && <Badge>{p.country.name}</Badge>}
         {p.fideId && <Badge variant="gold">FIDE {p.fideId}</Badge>}
       </div>
       <div className="cq-actions">
