@@ -17,8 +17,8 @@ import java.time.Duration;
 import java.time.Instant;
 
 /**
- * Barrido de cada segundo: cierra por tiempo las partidas cuyo reloj llegó a cero aunque nadie esté conectado, y
- * vence los desafíos sin respuesta. Si otra instancia (o una jugada) cambió la partida al mismo tiempo, el bloqueo
+ * Barridos del reloj: cada 250 ms cierra por tiempo las partidas cuyo reloj llegó a cero aunque nadie esté conectado
+ * (en bala, un segundo de atraso se nota), y cada 5 s vence los desafíos sin respuesta. Si otra instancia (o una jugada) cambió la partida al mismo tiempo, el bloqueo
  * optimista ({@code version}) descarta este intento y se reintenta en el siguiente barrido.
  */
 @Slf4j
@@ -36,12 +36,23 @@ public class GameSweeper {
     @Value("${chessquery.games.challenge-ttl:10m}")
     private Duration challengeTtl;
 
-    @Scheduled(fixedDelay = 1000, initialDelay = 5000)
+    /** Los dos barridos juntos (lo usan las pruebas, que llaman a mano con el reloj simulado). */
     public void sweep() {
+        flagTimeouts();
+        expireChallenges();
+    }
+
+    @Scheduled(fixedDelayString = "${chessquery.games.flag-sweep-ms:250}", initialDelay = 5000)
+    public void flagTimeouts() {
         Instant now = clock.instant();
         games.findByStatus(GameStatus.ACTIVE).stream()
                 .filter(g -> g.remainingMs(g.whiteToMove(), now) <= 0)
                 .forEach(g -> safely(g.getId(), () -> flagTimeout(g.getId(), now)));
+    }
+
+    @Scheduled(fixedDelay = 5000, initialDelay = 5000)
+    public void expireChallenges() {
+        Instant now = clock.instant();
         games.findByStatusAndCreatedAtBefore(GameStatus.PENDING, now.minus(challengeTtl))
                 .forEach(g -> safely(g.getId(), () -> expire(g.getId())));
     }

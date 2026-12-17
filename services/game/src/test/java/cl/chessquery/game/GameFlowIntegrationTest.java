@@ -11,6 +11,8 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -198,6 +200,47 @@ class GameFlowIntegrationTest {
         long id2 = startGame("WHITE", 1, 0);
         clock.advance(Duration.ofSeconds(90));
         move(id2, ANA, "e2e4").andExpect(jsonPath("$.termination").value("TIMEOUT")).andExpect(jsonPath("$.result").value("BLACK_WINS"));
+    }
+
+    /**
+     * Cada ritmo que ofrece la web (PRESETS de timeControl.ts): la categoría es la correcta, cada jugada descuenta lo
+     * que tardó y suma el incremento, el reloj del rival no corre en mi turno y la bandera cae sola en el barrido.
+     */
+    @ParameterizedTest(name = "{0}+{1} es {2}")
+    @CsvSource({"1,0,BULLET", "3,2,BLITZ", "5,0,BLITZ", "10,0,RAPID", "10,5,RAPID", "15,10,RAPID", "30,0,CLASSICAL"})
+    void cadaModalidadDescuentaSumaElIncrementoYCaePorTiempo(int minutes, int increment, String category) throws Exception {
+        long base = minutes * 60_000L, inc = increment * 1000L;
+        long id = startGame("WHITE", minutes, increment); // Ana con blancas
+        mvc.perform(get("/api/public/games/" + id))
+           .andExpect(jsonPath("$.category").value(category))
+           .andExpect(jsonPath("$.white.clockMs").value(base))
+           .andExpect(jsonPath("$.black.clockMs").value(base));
+
+        clock.advance(Duration.ofMillis(2_500));
+        move(id, ANA, "e2e4").andExpect(status().isOk())
+           .andExpect(jsonPath("$.white.clockMs").value(base - 2_500 + inc))
+           .andExpect(jsonPath("$.black.clockMs").value(base))
+           .andExpect(jsonPath("$.sideToMove").value("BLACK"));
+
+        clock.advance(Duration.ofMillis(1_200));
+        move(id, LUIS, "e7e5").andExpect(status().isOk())
+           .andExpect(jsonPath("$.black.clockMs").value(base - 1_200 + inc))
+           .andExpect(jsonPath("$.white.clockMs").value(base - 2_500 + inc));
+
+        // Fuera de turno: 409 y el reloj no cambia
+        move(id, LUIS, "d7d5").andExpect(status().isConflict()).andExpect(jsonPath("$.error").value("NOT_YOUR_TURN"));
+
+        // Las blancas no vuelven a mover: a 1 ms del final sigue en juego; al llegar a cero, el barrido la cierra
+        clock.advance(Duration.ofMillis(base - 2_500 + inc - 1));
+        sweeper.sweep();
+        mvc.perform(get("/api/public/games/" + id)).andExpect(jsonPath("$.status").value("ACTIVE"))
+           .andExpect(jsonPath("$.white.clockMs").value(1));
+        clock.advance(Duration.ofMillis(1));
+        sweeper.sweep();
+        mvc.perform(get("/api/public/games/" + id))
+           .andExpect(jsonPath("$.status").value("FINISHED"))
+           .andExpect(jsonPath("$.termination").value("TIMEOUT"))
+           .andExpect(jsonPath("$.result").value("BLACK_WINS"));
     }
 
     @Test
