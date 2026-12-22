@@ -16,6 +16,7 @@ const PLAYER_MENU: MenuEntry[] = [
   ['partidas', 'Partidas', '/app/partidas', 'checkerboard'],
   ['torneos', 'Torneos', '/app/torneos', 'trophy'],
   ['salas', 'Salas', '/app/salas', 'chalkboard-teacher'],
+  ['analisis', 'Análisis', '/app/analisis', 'strategy'],
   ['jugadores', 'Jugadores', '/app/jugadores', 'magnifying-glass'],
   ['ranking', 'Ranking', '/app/ranking', 'ranking'],
   ['amigos', 'Amigos', '/app/amigos', 'users'],

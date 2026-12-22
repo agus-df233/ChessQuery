@@ -4,7 +4,8 @@ import { axe } from 'vitest-axe';
 import * as axeMatchers from 'vitest-axe/matchers';
 import { ChessPiece, PIECE_SET, pieceUrl } from './components/chess/ChessPiece';
 import { Board } from './components/chess/Board';
-import { PlayBoard, canPromoteFrom, isDarkSquare } from './components/game/PlayBoard';
+import { canPromoteFrom } from './components/chess/PromotionPicker';
+import { PlayBoard, isDarkSquare } from './components/game/PlayBoard';
 
 expect.extend(axeMatchers);
 

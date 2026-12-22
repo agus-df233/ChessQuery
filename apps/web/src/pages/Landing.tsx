@@ -1,7 +1,7 @@
 import { FormEvent, useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { useAuth } from 'react-oidc-context';
-import { Button, Card, Isotipo } from '@chessquery/ui-lib';
+import { Button, Card, Icon, Isotipo } from '@chessquery/ui-lib';
 import { googleSignin, isCognito, isTaller } from '../auth/provider';
 import { interestApi, type InterestKind } from '../api/interest';
 import { isApiError } from '../api/client';
@@ -202,6 +202,7 @@ export const Landing = () => {
               <a className="btn btn-primary btn-lg" href="#probar">Probar sin compromiso</a>
               <a className="btn btn-secondary btn-lg" href="#interes">Quiero usarlo en mi club</a>
             </div>
+            <p className="cq-hero-try"><Link to="/analisis">Mover piezas ahora, sin cuenta <Icon name="arrow-right" /></Link></p>
           </div>
           <HeroBoard />
         </section>
@@ -256,7 +257,7 @@ export const Landing = () => {
       </main>
       <footer className="cq-landing-footer">
         <span>ChessQuery · hecho en Chile · cuidamos los datos según la Ley 21.719</span>
-        <span><Link to="/ranking">Ranking</Link> · <Link to="/torneos">Torneos</Link></span>
+        <span><Link to="/ranking">Ranking</Link> · <Link to="/torneos">Torneos</Link> · <Link to="/analisis">Análisis</Link></span>
       </footer>
     </div>
   );

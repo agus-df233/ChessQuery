@@ -13,6 +13,7 @@ import { useLiveGame } from '../components/game/useLiveGame';
 import { ratingDelta, resultFor, timeControl } from '../components/game/labels';
 import { useConfirm } from '../components/useConfirm';
 import { withMyMove } from '../components/game/optimistic';
+import { analyzeState } from '../lib/analysisDraft';
 import { newest } from '../lib/versioned';
 import { sanEs } from '../lib/san';
 
@@ -103,7 +104,14 @@ const ResultCard = ({ g, myId }: { g: GameView; myId: number }) => {
     return (
       <Card header={`${resultFor(g.result, myId, g)} · ${g.terminationLabel}`}>
         {g.rated && <p style={{ margin: 0 }}>{line(g.white)} · {line(g.black)}</p>}
-        <p><a href={pgnUrl(g.id)} download>Descargar PGN</a></p>
+        <div className="cq-actions">
+          {replayable(g) && (
+            <Link className="btn btn-primary" to="/app/analisis" state={analyzeState({
+              moves: g.san, white: g.white.name, black: g.black.name, side: g.black.playerId === myId ? 'black' : 'white',
+            })}>Analizar</Link>
+          )}
+          <a href={pgnUrl(g.id)} download>Descargar PGN</a>
+        </div>
       </Card>
     );
   }

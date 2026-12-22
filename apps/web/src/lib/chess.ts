@@ -57,16 +57,31 @@ export const playUci = (fen: string, uci: string): { san: string; fen: string } 
   }
 };
 
-/** Juega una jugada (de casilla a casilla; corona a dama si hace falta). null si es ilegal. */
-export const tryMove = (fen: string, from: string, to: string): { san: string; fen: string } | null => {
+/** Juega una jugada de casilla a casilla; `promotion` es la pieza si corona (dama por omisión). null si es ilegal. */
+export const tryMove = (fen: string, from: string, to: string, promotion = 'q'): { san: string; fen: string } | null => {
   const chess = new Chess(fen);
   try {
-    const m = chess.move({ from, to, promotion: 'q' });
+    const m = chess.move({ from, to, promotion });
     return { san: m.san, fen: chess.fen() };
   } catch {
     return null;
   }
 };
+
+/** Juega una jugada en SAN (inglés). null si es ilegal en esa posición. */
+export const playSan = (fen: string, san: string): { san: string; fen: string } | null => {
+  const chess = new Chess(fen);
+  try {
+    const m = chess.move(san);
+    return { san: m.san, fen: chess.fen() };
+  } catch {
+    return null;
+  }
+};
+
+/** Casillas a las que puede ir la pieza de `square` (vacío si no le toca o no tiene jugadas). */
+export const targetsOf = (fen: string, square: string): string[] =>
+  [...new Set(new Chess(fen).moves({ square: square as Square, verbose: true }).map((m) => m.to))];
 
 /**
  * Jugadas escritas a mano (un PGN pegado o «1. e4 e5 2. Cf3 Cc6…», en español o en inglés) → SAN en inglés, validadas

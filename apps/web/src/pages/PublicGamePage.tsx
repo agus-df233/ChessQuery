@@ -5,16 +5,8 @@ import { publicTournamentsApi } from '../api/tournaments';
 import { QueryPending } from '../components/QueryState';
 import { PgnViewer } from '../components/game/PgnViewer';
 import { BackLink } from '../components/BackLink';
-
-/** Descarga el PGN que ya vino en la respuesta (sin otra llamada). */
-const downloadPgn = (pgn: string, name: string) => {
-  const url = URL.createObjectURL(new Blob([pgn], { type: 'application/x-chess-pgn' }));
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = name;
-  a.click();
-  URL.revokeObjectURL(url);
-};
+import { analyzeState } from '../lib/analysisDraft';
+import { downloadPgn } from '../lib/download';
 
 /**
  * /torneos/:id/partidas/:round/:board: una partida anotada y publicada de un torneo, para cualquiera (sin cuenta):
@@ -34,7 +26,10 @@ export const PublicGamePage = () => {
       <p className="cq-muted">Ronda {g.round} · mesa {g.board}{g.result ? ` · ${g.result}` : ''}</p>
       <Card>
         <PgnViewer moves={g.moves} label={title} />
-        <p><button type="button" className="cq-linkbutton" onClick={() => downloadPgn(g.pgn, `ronda${g.round}-mesa${g.board}.pgn`)}>Descargar PGN</button></p>
+        <div className="cq-actions" style={{ marginTop: 12 }}>
+          <Link className="btn btn-primary" to="/analisis" state={analyzeState({ moves: g.moves, white: g.white.name, black: g.black.name })}>Analizar</Link>
+          <button type="button" className="cq-linkbutton" onClick={() => downloadPgn(g.pgn, `ronda${g.round}-mesa${g.board}.pgn`)}>Descargar PGN</button>
+        </div>
       </Card>
     </main>
   );

@@ -1,24 +1,10 @@
 import { useMemo, useState } from 'react';
 import { ChessPiece } from '../chess/ChessPiece';
+import { PromotionPicker, canPromoteFrom } from '../chess/PromotionPicker';
 
 const FILES = 'abcdefgh';
 const NAME: Record<string, string> = { k: 'rey', q: 'dama', r: 'torre', b: 'alfil', n: 'caballo', p: 'peón' };
 const FEMININE = new Set(['q', 'r']);
-
-/** Piezas a las que se puede coronar, con su letra FEN (minúscula) y su nombre. */
-const PROMOTIONS: [value: string, label: string][] = [['q', 'dama'], ['r', 'torre'], ['b', 'alfil'], ['n', 'caballo']];
-
-/** A qué pieza corona un peón: cuatro botones grandes (táctiles), el elegido con aria-pressed. */
-const PromotionPicker = ({ color, value, onChange }: { color: 'WHITE' | 'BLACK'; value: string; onChange: (v: string) => void }) => (
-  <div className="cq-promotion" role="group" aria-label="Coronar a">
-    <span className="cq-muted">Coronar a</span>
-    {PROMOTIONS.map(([v, label]) => (
-      <button key={v} type="button" aria-pressed={value === v} aria-label={label} title={label} onClick={() => onChange(v)}>
-        <ChessPiece piece={color === 'WHITE' ? v.toUpperCase() : v} />
-      </button>
-    ))}
-  </div>
-);
 
 /** Piezas por casilla ("e4" → "P") a partir del campo de posiciones del FEN. */
 export const piecesFromFen = (fen: string): Record<string, string> => {
@@ -42,10 +28,6 @@ export const isDarkSquare = (square: string) => (FILES.indexOf(square[0]) + Numb
 /** Un peón que llega a la última fila corona (por defecto a dama). */
 const needsPromotion = (piece: string | undefined, to: string) =>
   (piece === 'P' && to.endsWith('8')) || (piece === 'p' && to.endsWith('1'));
-
-/** Un peón a una casilla de coronar (séptima de las blancas, segunda de las negras): solo entonces se elige pieza. */
-export const canPromoteFrom = (piece: string | undefined, square: string | null) =>
-  !!square && ((piece === 'P' && square.endsWith('7')) || (piece === 'p' && square.endsWith('2')));
 
 /** "e4, peón blanco", "d8, dama negra", "e5, vacía" (concordancia de género en español). */
 export const squareLabel = (square: string, piece?: string) => {

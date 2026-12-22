@@ -138,6 +138,8 @@ test('galería: todas las vistas en 375, 768 y 1280 px', async ({ browser }) => 
   Object.values(pages).forEach((p) => p.on('pageerror', (e) => errors.push(e.message)));
 
   const views: View[] = [
+    { name: 'analisis', path: '/analisis', who: 'publico' },
+    { name: 'analisis-armar', path: '/analisis', who: 'publico', before: (p) => p.getByRole('button', { name: 'Armar posición' }).click() },
     { name: 'publico-portada', path: '/', who: 'publico' },
     { name: 'publico-ranking', path: '/ranking', who: 'publico' },
     { name: 'publico-torneos', path: '/torneos', who: 'publico' },

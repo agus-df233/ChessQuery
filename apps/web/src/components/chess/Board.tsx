@@ -30,6 +30,8 @@ export interface BoardProps {
   last?: { from: string; to: string } | null;
   marks?: Marks;
   selected?: string | null;
+  /** Casillas a las que puede ir la pieza elegida (un punto en cada una). */
+  hints?: string[];
   /** Con `onSquare`, cada casilla es un botón; sin él, el tablero es solo para mirar. */
   onSquare?: (square: string) => void;
   label?: string;
@@ -61,10 +63,11 @@ const ArrowLayer = ({ arrows, white }: { arrows: Arrow[]; white: boolean }) => (
   </svg>
 );
 
-const squareClass = (square: string, dark: boolean, opts: { last?: BoardProps['last']; marked: Set<string>; selected?: string | null }) =>
+const squareClass = (square: string, dark: boolean, opts: { last?: BoardProps['last']; marked: Set<string>; selected?: string | null; hints?: string[] }) =>
   ['cq-sq', dark ? 'cq-sq-dark' : 'cq-sq-light',
     opts.last && (opts.last.from === square || opts.last.to === square) ? 'cq-sq-last' : '',
-    opts.marked.has(square) ? 'cq-sq-marked' : '', opts.selected === square ? 'cq-sq-selected' : ''].filter(Boolean).join(' ');
+    opts.marked.has(square) ? 'cq-sq-marked' : '', opts.selected === square ? 'cq-sq-selected' : '',
+    opts.hints?.includes(square) ? 'cq-sq-hint' : ''].filter(Boolean).join(' ');
 
 /** Una casilla: botón si se puede tocar, imagen con nombre si es solo para mirar. */
 const Cell = ({ square, piece, className, selected, onSquare }: {
@@ -86,7 +89,7 @@ const describeMarks = (marks: Marks) => [
  * Tablero para mirar o para tocar (pizarra, visor, revisión de planillas). Cada casilla tiene un nombre accesible
  * («e4, peón blanco»); las marcas también se describen en texto para quien no ve las flechas.
  */
-export const Board = ({ fen, orientation = 'white', last, marks = NO_MARKS, selected, onSquare, label = 'Tablero', size = 'md' }: BoardProps) => {
+export const Board = ({ fen, orientation = 'white', last, marks = NO_MARKS, selected, hints, onSquare, label = 'Tablero', size = 'md' }: BoardProps) => {
   const pieces = useMemo(() => piecesOf(fen), [fen]);
   const white = orientation === 'white';
   const ranks = white ? [8, 7, 6, 5, 4, 3, 2, 1] : [1, 2, 3, 4, 5, 6, 7, 8];
@@ -102,7 +105,7 @@ export const Board = ({ fen, orientation = 'white', last, marks = NO_MARKS, sele
               const square = `${file}${rank}`;
               const dark = isDarkSquare(square);
               return <Cell key={square} square={square} piece={pieces[square]} selected={selected === square} onSquare={onSquare}
-                           className={squareClass(square, dark, { last, marked, selected })} />;
+                           className={squareClass(square, dark, { last, marked, selected, hints })} />;
             })}
           </div>
         ))}

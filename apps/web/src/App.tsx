@@ -31,9 +31,11 @@ const OrganizerCredentials = lazy(() => import('./pages/OrganizerCredentials').t
 const RoomDemoScreen = lazy(() => import('./pages/RoomDemoScreen').then((m) => ({ default: m.RoomDemoScreen })));
 const ScoresheetPage = lazy(() => import('./pages/ScoresheetPage').then((m) => ({ default: m.ScoresheetPage })));
 const PublicGamePage = lazy(() => import('./pages/PublicGamePage').then((m) => ({ default: m.PublicGamePage })));
+const AnalysisPage = lazy(() => import('./pages/AnalysisPage').then((m) => ({ default: m.AnalysisPage })));
+const PublicAnalysisPage = lazy(() => import('./pages/AnalysisPage').then((m) => ({ default: m.PublicAnalysisPage })));
 const lazyPage = (page: React.ReactNode) => <Suspense fallback={<Skeleton height={320} />}>{page}</Suspense>;
 
-/** Rutas: `/`, `/ranking` y `/torneos` públicas; `/app/**` jugador; `/club/**` organizador (o su creación). */
+/** Rutas: `/`, `/ranking`, `/torneos` y `/analisis` públicas; `/app/**` jugador; `/club/**` organizador (o su creación). */
 export const App = () => (
   <Routes>
     <Route path="/" element={<Landing />} />
@@ -42,6 +44,7 @@ export const App = () => (
     <Route path="/torneos/:id" element={<PublicTournamentDetail />} />
     <Route path="/torneos/:id/pantalla" element={lazyPage(<TournamentScreen />)} />
     <Route path="/torneos/:id/partidas/:round/:board" element={lazyPage(<PublicGamePage />)} />
+    <Route path="/analisis" element={lazyPage(<PublicAnalysisPage />)} />
     <Route path="/app/*" element={<RequireAuth><Layout><Routes>
       <Route index element={<Dashboard />} />
       <Route path="perfil" element={<ProfileEdit />} />
@@ -51,6 +54,7 @@ export const App = () => (
       <Route path="amigos" element={<Friends />} />
       <Route path="partidas" element={<Games />} />
       <Route path="partidas/:id" element={<GamePage />} />
+      <Route path="analisis" element={lazyPage(<AnalysisPage />)} />
       <Route path="desafio/:token" element={<OpenChallengePage />} />
       <Route path="reclamar/:token" element={<ClaimInvite />} />
       <Route path="torneos" element={<Tournaments />} />

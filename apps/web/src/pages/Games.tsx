@@ -78,7 +78,10 @@ export const Games = () => {
   const m = mine.data;
   return (
     <div className="cq-page">
-      <h1>Mis partidas</h1>
+      <div className="cq-actions">
+        <h1 style={{ margin: 0 }}>Mis partidas</h1>
+        <Link to="/app/analisis">Abrir el tablero de análisis</Link>
+      </div>
       <StatusMessage error={respond.error} />
       <Section title="Te desafiaron" games={m.incoming} me={myId} action={(g) => (
         <div className="cq-actions">

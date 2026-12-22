@@ -4,11 +4,13 @@ import { Icon, Button } from '@chessquery/ui-lib';
 import { roomsApi } from '../../api/rooms';
 import type { DemoView, RoomView } from '../../api/roomTypes';
 import { Board, NO_MARKS, parseMarks, type Marks } from '../chess/Board';
-import { ChessPiece } from '../chess/ChessPiece';
-import { EXERCISES, fenOf, fenProblem, numbered, piecesOf, playLine, tryMove, turnOf } from '../../lib/chess';
+import { PromotionPicker, canPromoteFrom } from '../chess/PromotionPicker';
+import { PositionEditor } from '../analysis/PositionEditor';
+import { placePiece, toggleMark } from '../analysis/position';
+import { StatusMessage } from '../StatusMessage';
+import { EXERCISES, fenProblem, numbered, piecesOf, playLine, tryMove, turnOf } from '../../lib/chess';
 
 export { numbered } from '../../lib/chess';
-import { StatusMessage } from '../StatusMessage';
 
 /**
  * Pizarra del docente: un tablero libre para armar posiciones de ejercicios y analizar líneas. Todo lo que hace el
@@ -23,13 +25,6 @@ const MODES: [Mode, string, string][] = [
   ['editar', 'Armar posición', 'Elige una pieza y toca una casilla para ponerla; «Quitar» las saca.'],
   ['marcar', 'Flechas y casillas', 'Toca dos casillas para una flecha, o la misma dos veces para marcarla.'],
 ];
-
-const PALETTE = ['K', 'Q', 'R', 'B', 'N', 'P', 'k', 'q', 'r', 'b', 'n', 'p'];
-const PIECE_NAME: Record<string, string> = { k: 'rey', q: 'dama', r: 'torre', b: 'alfil', n: 'caballo', p: 'peón' };
-const pieceLabel = (p: string) => `${PIECE_NAME[p.toLowerCase()]} ${p === p.toUpperCase() ? 'blanco' : 'negro'}`;
-
-const toggle = <T,>(list: T[], item: T, same: (a: T, b: T) => boolean) =>
-  list.some((x) => same(x, item)) ? list.filter((x) => !same(x, item)) : [...list, item];
 
 /** La posición que se muestra: tras `cursor` jugadas de la línea (sin línea válida, el FEN tal cual). */
 const shownOf = (fen: string, moves: string[], cursor: number) => {
@@ -88,70 +83,28 @@ const LineNav = ({ state, set }: { state: DemoState; set: (patch: Partial<DemoSt
   );
 };
 
-const EditTools = ({ state, set, tool, setTool }: {
-  state: DemoState; set: (patch: Partial<DemoState>) => void; tool: string; setTool: (t: string) => void;
-}) => {
-  const [fenText, setFenText] = useState('');
-  const turn = turnOf(state.fen);
-  const position = (fen: string) => set({ fen, moves: [], cursor: 0, marks: NO_MARKS });
-  return (
-    <div className="cq-pizarra-tools">
-      <div className="cq-pizarra-palette" role="group" aria-label="Pieza para poner">
-        {PALETTE.map((p) => (
-          <button key={p} type="button" aria-pressed={tool === p} aria-label={pieceLabel(p)} title={pieceLabel(p)} onClick={() => setTool(p)}>
-            <ChessPiece piece={p} />
-          </button>
-        ))}
-        <button type="button" aria-pressed={tool === 'x'} onClick={() => setTool('x')}>Quitar</button>
-      </div>
-      <div className="cq-actions">
-        <Button size="sm" variant="secondary" onClick={() => position(fenOf(piecesOf(state.fen), turn === 'w' ? 'b' : 'w'))}>
-          Juegan {turn === 'w' ? 'blancas' : 'negras'} (cambiar)
-        </Button>
-        <Button size="sm" variant="secondary" onClick={() => position(EXERCISES[0].fen)}>Posición inicial</Button>
-        <Button size="sm" variant="secondary" onClick={() => position(fenOf({ e1: 'K', e8: 'k' }, 'w'))}>Solo los reyes</Button>
-      </div>
-      <label className="cq-field">Ejercicio
-        <select value="" onChange={(e) => e.target.value && position(e.target.value)}>
-          <option value="">Elegir un ejercicio…</option>
-          {EXERCISES.map((x) => <option key={x.name} value={x.fen}>{x.name}</option>)}
-        </select>
-      </label>
-      <form className="cq-actions" onSubmit={(e) => { e.preventDefault(); if (fenText.trim()) position(fenText.trim()); setFenText(''); }}>
-        <label className="cq-field">Pegar una posición (FEN)
-          <input value={fenText} onChange={(e) => setFenText(e.target.value)} spellCheck={false} placeholder="rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1" />
-        </label>
-        <Button size="sm" type="submit" variant="secondary">Usar</Button>
-      </form>
-    </div>
-  );
-};
-
 /** Lo que hace un toque en el tablero según el modo (devuelve el cambio de estado y la nueva selección). */
-const tap = (mode: Mode, state: DemoState, shown: string, selected: string | null, square: string, tool: string):
+const tap = (mode: Mode, state: DemoState, shown: string, selected: string | null, square: string, piece: { tool: string; promotion: string }):
   { patch?: Partial<DemoState>; selected: string | null } => {
-  if (mode === 'editar') {
-    const pieces = { ...piecesOf(state.fen) };
-    if (tool === 'x') delete pieces[square]; else pieces[square] = tool;
-    return { patch: { fen: fenOf(pieces, turnOf(state.fen)), moves: [], cursor: 0 }, selected: null };
-  }
+  if (mode === 'editar') return { patch: { fen: placePiece(state.fen, square, piece.tool), moves: [], cursor: 0 }, selected: null };
   if (!selected) return { selected: square };
-  if (mode === 'marcar') {
-    const marks = selected === square
-      ? { ...state.marks, squares: toggle(state.marks.squares, square, (a, b) => a === b) }
-      : { ...state.marks, arrows: toggle(state.marks.arrows, { from: selected, to: square }, (a, b) => a.from === b.from && a.to === b.to) };
-    return { patch: { marks }, selected: null };
-  }
-  const played = tryMove(shown, selected, square);
+  if (mode === 'marcar') return { patch: { marks: toggleMark(state.marks, selected, square) }, selected: null };
+  const played = tryMove(shown, selected, square, piece.promotion);
   if (!played) return { selected: square === selected ? null : square };
   return { patch: { moves: [...state.moves.slice(0, state.cursor), played.san], cursor: state.cursor + 1 }, selected: null };
 };
+
+/** A qué corona el peón elegido; aparece solo si está por coronar. */
+const Promotion = ({ fen, selected, value, onChange }: { fen: string; selected: string | null; value: string; onChange: (v: string) => void }) =>
+  (selected && canPromoteFrom(piecesOf(fen)[selected], selected)
+    ? <PromotionPicker color={turnOf(fen) === 'w' ? 'WHITE' : 'BLACK'} value={value} onChange={onChange} /> : null);
 
 /** Editor del docente (en /club/salas/:id). La sala recibe cada cambio cuando la pizarra está visible. */
 export const PizarraEditor = ({ room, onSaved }: { room: RoomView; onSaved: (r: RoomView) => void }) => {
   const [state, setState] = useState<DemoState>(() => initialState(room.demo));
   const [mode, setMode] = useState<Mode>('analizar');
   const [tool, setTool] = useState('Q');
+  const [promotion, setPromotion] = useState('q');
   const [selected, setSelected] = useState<string | null>(null);
   const [flip, setFlip] = useState(false);
   const save = useAutosave(room.id, state, onSaved);
@@ -159,7 +112,7 @@ export const PizarraEditor = ({ room, onSaved }: { room: RoomView; onSaved: (r: 
   const shown = useMemo(() => shownOf(state.fen, state.moves, state.cursor), [state.fen, state.moves, state.cursor]);
   const problem = fenProblem(state.fen);
   const onSquare = (square: string) => {
-    const result = tap(mode, state, shown.fen, selected, square, tool);
+    const result = tap(mode, state, shown.fen, selected, square, { tool, promotion });
     if (result.patch) set(result.patch);
     setSelected(result.selected);
   };
@@ -168,6 +121,7 @@ export const PizarraEditor = ({ room, onSaved }: { room: RoomView; onSaved: (r: 
       <div className="cq-pizarra-board">
         <Board fen={shown.fen} last={shown.last} marks={state.marks} selected={selected} onSquare={onSquare}
                orientation={flip ? 'black' : 'white'} label="Pizarra del docente" />
+        {mode === 'analizar' && <Promotion fen={shown.fen} selected={selected} value={promotion} onChange={setPromotion} />}
         <div className="cq-actions">
           <Button size="sm" variant="secondary" onClick={() => setFlip(!flip)}>Girar tablero</Button>
           <Button size="sm" variant="ghost" onClick={() => set({ marks: NO_MARKS })} disabled={!state.marks.arrows.length && !state.marks.squares.length}>Borrar marcas</Button>
@@ -182,7 +136,7 @@ export const PizarraEditor = ({ room, onSaved }: { room: RoomView; onSaved: (r: 
         </div>
         <p className="cq-muted">{MODES.find(([value]) => value === mode)![2]}</p>
         {problem && <p role="alert" className="cq-error-text">{problem} La sala sigue viendo la última posición válida.</p>}
-        {mode === 'editar' ? <EditTools state={state} set={set} tool={tool} setTool={setTool} /> : <LineNav state={state} set={set} />}
+        {mode === 'editar' ? <PositionEditor fen={state.fen} tool={tool} setTool={setTool} onPosition={(fen) => set({ fen, moves: [], cursor: 0, marks: NO_MARKS })} /> : <LineNav state={state} set={set} />}
         <label className="cq-field">Nota para la sala
           <textarea value={state.note} maxLength={280} rows={2} onChange={(e) => set({ note: e.target.value })}
                     placeholder="Ej.: juegan las blancas y dan mate en dos" />

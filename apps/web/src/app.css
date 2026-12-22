@@ -347,6 +347,22 @@ div.cq-sq { cursor: default; }
 .cq-pizarra-view-lg .cq-pizarra-note { font-size: 1.15em; }
 .cq-pizarra-view-lg .cq-muted { font-size: 0.8em; }
 
+/* Tablero de análisis: la lista de jugadas con sus variantes y los puntos de destino */
+.cq-public-page { max-width: 1040px; margin: 0 auto; padding: 16px; }
+.cq-hero-try { margin: 14px 0 0; font-weight: 600; }
+.cq-hero-try a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
+.cq-analysis-status { margin: 0; font-weight: 600; }
+.cq-tree { position: relative; max-height: 340px; overflow-y: auto; }
+.cq-tree p { margin: 0 0 4px; line-height: 1.7; }
+.cq-tree-variation { color: var(--cq-muted); border-inline-start: 2px solid var(--border-hi); padding-inline-start: 8px; }
+.cq-tree-comment { font-style: italic; overflow-wrap: anywhere; }
+.cq-share-qr { display: grid; justify-items: center; margin-top: 12px; }
+.cq-share-qr img { background: #fff; padding: 8px; border-radius: var(--r-sm); }
+.cq-turn-check { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; }
+.cq-sq-hint { position: relative; }
+.cq-sq-hint::after { content: ''; position: absolute; inset: 0; margin: auto; width: 26%; height: 26%; border-radius: 50%;
+  background: var(--cq-board-select); opacity: 0.75; pointer-events: none; }
+
 /* Visor de partidas */
 .cq-viewer { display: grid; gap: 12px; }
 .cq-viewer:focus-visible { outline: 3px solid var(--cq-accent); outline-offset: 4px; border-radius: 6px; }

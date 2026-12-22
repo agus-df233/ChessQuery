@@ -5,7 +5,7 @@ import { defineConfig, devices } from '@playwright/test';
  * IdP simulado en :8090, Federación falsa en :8099 y el receptor SNS del ETL. Nada apunta a servicios reales.
  */
 /** Recorridos que también se prueban en celulares emulados: lo que más se usa desde el teléfono. */
-const MOBILE_JOURNEYS = /(jugador|desafio-abierto|sala-apoderado|torneo-completo)\.spec\.ts/;
+const MOBILE_JOURNEYS = /(jugador|desafio-abierto|sala-apoderado|torneo-completo|analisis)\.spec\.ts/;
 
 export default defineConfig({
   testDir: './e2e',

@@ -1,5 +1,6 @@
 import type { User } from 'oidc-client-ts';
 import type { AuthContextProps } from 'react-oidc-context';
+import { forgetDraft } from '../lib/analysisDraft';
 
 /**
  * Diferencias entre los IdP que soporta la web (todo lo demás es OIDC estándar, en oidc.ts):
@@ -38,6 +39,7 @@ export const SIGNED_OUT_FLAG = 'cq-cerro-sesion';
 
 /** Cierra la sesión en la web y en el IdP. */
 export const signOut = async (auth: AuthContextProps) => {
+  forgetDraft();
   try { sessionStorage.setItem(SIGNED_OUT_FLAG, '1'); } catch { /* sin aviso al volver */ }
   if (!isCognito()) return auth.signoutRedirect();
   await auth.removeUser();
