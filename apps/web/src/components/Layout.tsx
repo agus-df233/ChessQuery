@@ -1,40 +1,40 @@
 import { ReactNode, useEffect, useRef } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from 'react-oidc-context';
-import { Shell, prefersReducedMotion, type ShellNavItem, type ShellUser } from '@chessquery/ui-lib';
+import { Icon, Shell, prefersReducedMotion, type IconName, type ShellNavItem, type ShellUser } from '@chessquery/ui-lib';
 import type { Me } from '../api/types';
 import { useMe } from '../api/hooks';
 import { signOut } from '../auth/provider';
 import { useConfirm } from './useConfirm';
 import { ErrorBoundary } from './ErrorBoundary';
 
-type MenuEntry = [id: string, label: string, href: string, icon: string];
+type MenuEntry = [id: string, label: string, href: string, icon: IconName];
 
-/** Íconos monocromos con piezas de ajedrez (un solo estilo en todo el menú). */
+/** Un ícono por sección, el mismo en el menú y en las pestañas. Las piezas quedan solo donde hay ajedrez. */
 const PLAYER_MENU: MenuEntry[] = [
-  ['inicio', 'Inicio', '/app', '♔'],
-  ['partidas', 'Partidas', '/app/partidas', '♞'],
-  ['torneos', 'Torneos', '/app/torneos', '♜'],
-  ['salas', 'Salas', '/app/salas', '♟'],
-  ['jugadores', 'Jugadores', '/app/jugadores', '♙'],
-  ['ranking', 'Ranking', '/app/ranking', '♕'],
-  ['amigos', 'Amigos', '/app/amigos', '♘'],
-  ['perfil', 'Mi perfil', '/app/perfil', '♗'],
+  ['inicio', 'Inicio', '/app', 'house'],
+  ['partidas', 'Partidas', '/app/partidas', 'checkerboard'],
+  ['torneos', 'Torneos', '/app/torneos', 'trophy'],
+  ['salas', 'Salas', '/app/salas', 'chalkboard-teacher'],
+  ['jugadores', 'Jugadores', '/app/jugadores', 'magnifying-glass'],
+  ['ranking', 'Ranking', '/app/ranking', 'ranking'],
+  ['amigos', 'Amigos', '/app/amigos', 'users'],
+  ['perfil', 'Mi perfil', '/app/perfil', 'user-circle'],
 ];
 
 /** Pestañas inferiores del jugador en el celular (dirección «Bolsillo»): lo más usado, a un toque. */
 const PLAYER_TABS: MenuEntry[] = [
-  ['inicio', 'Inicio', '/app', '♔'],
-  ['partidas', 'Partidas', '/app/partidas', '♞'],
-  ['torneos', 'Torneos', '/app/torneos', '♜'],
-  ['salas', 'Salas', '/app/salas', '♟'],
-  ['perfil', 'Perfil', '/app/perfil', '♗'],
+  ['inicio', 'Inicio', '/app', 'house'],
+  ['partidas', 'Partidas', '/app/partidas', 'checkerboard'],
+  ['torneos', 'Torneos', '/app/torneos', 'trophy'],
+  ['salas', 'Salas', '/app/salas', 'chalkboard-teacher'],
+  ['perfil', 'Perfil', '/app/perfil', 'user-circle'],
 ];
 
 const ORGANIZER_MENU: MenuEntry[] = [
-  ['club', 'Mi club', '/club', '♖'],
-  ['club-torneos', 'Torneos del club', '/club/torneos', '♜'],
-  ['club-salas', 'Salas de juego', '/club/salas', '♟'],
+  ['club', 'Mi club', '/club', 'shield-chevron'],
+  ['club-torneos', 'Torneos del club', '/club/torneos', 'trophy'],
+  ['club-salas', 'Salas de juego', '/club/salas', 'chalkboard-teacher'],
 ];
 
 /** El modo sale de la ruta: todo lo que vive bajo /club es del organizador. */
@@ -43,7 +43,7 @@ export const organizerMode = (pathname: string) => pathname === '/club' || pathn
 /** Menú según el modo; quien aún no tiene club ve «Crear mi club» al final del menú del jugador. */
 export const menuFor = (organizer: boolean, inOrganizerMode: boolean): MenuEntry[] => {
   if (organizer && inOrganizerMode) return ORGANIZER_MENU;
-  return organizer ? PLAYER_MENU : [...PLAYER_MENU, ['club', 'Crear mi club', '/club', '♖']];
+  return organizer ? PLAYER_MENU : [...PLAYER_MENU, ['club', 'Crear mi club', '/club', 'shield-chevron']];
 };
 
 /** Jugador | Organizador: enlaces reales (navegables con teclado), el activo con aria-current. */
@@ -103,7 +103,7 @@ export const Layout = ({ children }: { children: ReactNode }) => {
     }
   };
   const toItem = ([id, label, href, icon]: MenuEntry): ShellNavItem =>
-    ({ id, label, icon, href, active: isActive(pathname, href), onClick: () => navigate(href) });
+    ({ id, label, icon: <Icon name={icon} />, href, active: isActive(pathname, href), onClick: () => navigate(href) });
   const items = menuFor(organizer, inOrganizerMode).map(toItem);
   // El organizador trabaja en «Consola» (menú lateral); el jugador además tiene pestañas abajo en el celular
   const tabs = inOrganizerMode ? undefined : PLAYER_TABS.map(toItem);

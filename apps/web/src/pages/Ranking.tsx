@@ -22,12 +22,15 @@ export const Ranking = ({ publicView = false }: { publicView?: boolean }) => {
   });
   const typeInfo = RANKED_TYPES.find((t) => t.type === type) ?? RANKED_TYPES[0];
   const columns: TableColumn<RankingEntry>[] = [
-    { key: 'pos', header: '#', width: 48, render: (r) => r.position, mobile: { label: 'Puesto' } },
-    { key: 'name', header: 'Jugador', mobile: { full: true, order: -1, label: '' }, render: (r) => publicView
-        ? displayName(r)
-        : <Link to={`/app/jugadores/${r.playerId}`}>{displayName(r)}</Link> },
-    { key: 'club', header: 'Club', render: (r) => r.clubName ?? '—' },
-    { key: 'cat', header: 'Categoría', render: (r) => categoryLabel(r.ageCategory) },
+    { key: 'pos', header: '#', width: 48, render: (r) => r.position },
+    { key: 'name', header: 'Jugador', render: (r) => (
+      <>
+        {publicView ? displayName(r) : <Link to={`/app/jugadores/${r.playerId}`}>{displayName(r)}</Link>}
+        <span className="only-mobile">{[categoryLabel(r.ageCategory), r.clubName].filter(Boolean).join(' · ')}</span>
+      </>
+    ) },
+    { key: 'club', header: 'Club', mobile: { hide: true }, render: (r) => r.clubName ?? '—' },
+    { key: 'cat', header: 'Categoría', mobile: { hide: true }, render: (r) => categoryLabel(r.ageCategory) },
     { key: 'elo', header: typeInfo.short, align: 'right', render: (r) => r.rating ?? '—' },
   ];
   return (
@@ -48,7 +51,7 @@ export const Ranking = ({ publicView = false }: { publicView?: boolean }) => {
         <label>Región<input value={region} onChange={(e) => setRegion(e.target.value)} placeholder="Todas" /></label>
       </div>
       <QueryState query={ranking} what="el ranking">
-        {(rows) => <Card padded={false}><Table label="Ranking" stackOnMobile columns={columns} rows={rows} rowKey={(r) => r.playerId} emptyMessage={`Nadie con rating ${typeInfo.label.toLowerCase()} en ese filtro.`} /></Card>}
+        {(rows) => <Card padded={false}><Table label="Ranking" columns={columns} rows={rows} rowKey={(r) => r.playerId} emptyMessage={`Nadie con rating ${typeInfo.label.toLowerCase()} en ese filtro.`} /></Card>}
       </QueryState>
     </div>
   );

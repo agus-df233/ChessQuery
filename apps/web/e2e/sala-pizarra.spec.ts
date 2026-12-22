@@ -40,7 +40,7 @@ test('pizarra del docente: arma un ejercicio, analiza y la sala lo ve en vivo', 
   await expect(a.getByText('Pizarra del docente')).toHaveCount(0);
 
   // El proyector: otra ventana del docente, con su misma sesión; espera mientras la pizarra está oculta
-  const [proyector] = await Promise.all([p.waitForEvent('popup'), p.getByRole('button', { name: 'Abrir en el proyector ↗' }).click()]);
+  const [proyector] = await Promise.all([p.waitForEvent('popup'), p.getByRole('button', { name: 'Abrir en el proyector' }).click()]);
   await proyector.setViewportSize({ width: 1280, height: 720 });
   await expect(proyector).toHaveURL(/\/club\/salas\/\d+\/pizarra\?modo=proyector$/);
   await expect(proyector.getByText('El docente está preparando la pizarra…')).toBeVisible();
@@ -56,7 +56,7 @@ test('pizarra del docente: arma un ejercicio, analiza y la sala lo ve en vivo', 
   expect(overflow).toBeLessThanOrEqual(0);
 
   // Vuelve al inicio de la línea: todos ven de nuevo el rey en e4
-  await p.getByRole('button', { name: '⏮ Inicio' }).click();
+  await p.getByRole('button', { name: 'Inicio', exact: true }).click();
   await expect(a.getByRole('img', { name: 'e4, rey blanco' })).toBeVisible();
   await expectAccessible(p);
   await expectAccessible(a);

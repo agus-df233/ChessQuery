@@ -21,7 +21,7 @@ describe('parseRosterCsv', () => {
     const rows = parseRosterCsv('Pedro,Rojas,,\n,Solo,\nAna,Soto,mal-email,,\nLuis,Paz,,123,\nEva,Mora,,,abc', []);
     expect(rows.map((r) => r.status)).toEqual(['ok', 'error', 'error', 'error', 'error']);
     expect(rows[1].reason).toMatch(/nombre/i);
-    expect(rows[2].reason).toMatch(/Email/);
+    expect(rows[2].reason).toMatch(/Correo/);
     expect(rows[3].reason).toMatch(/RUT/);
     expect(rows[4].reason).toMatch(/ELO/);
   });

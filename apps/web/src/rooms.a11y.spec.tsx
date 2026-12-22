@@ -97,10 +97,10 @@ describe('salas de juego', () => {
     expect(screen.getAllByRole('article')).toHaveLength(4);
     expect(screen.getByRole('img', { name: 'Tablero 1: Alumno1 A. (blancas) contra Alumno2 B. (negras), en juego · jugada 1 · mueven negras' })).toBeInTheDocument();
     expect(screen.getByText('Tableros 1–4 de 6')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Siguientes →' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Siguientes' }));
     expect(screen.getAllByRole('article')).toHaveLength(2);
     expect(screen.getByRole('article', { name: 'Tablero 6' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Siguientes →' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Siguientes' })).toBeDisabled();
     expect(await axe(container)).toHaveNoViolations();
   });
 

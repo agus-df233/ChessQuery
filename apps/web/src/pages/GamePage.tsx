@@ -14,6 +14,7 @@ import { ratingDelta, resultFor, timeControl } from '../components/game/labels';
 import { useConfirm } from '../components/useConfirm';
 import { withMyMove } from '../components/game/optimistic';
 import { newest } from '../lib/versioned';
+import { sanEs } from '../lib/san';
 
 // El visor trae chess.js: se carga solo para reproducir una partida terminada
 const PgnViewer = lazy(() => import('../components/game/PgnViewer').then((m) => ({ default: m.PgnViewer })));
@@ -41,7 +42,7 @@ const PlayerBar = ({ side, running, active }: { side: GameSide; running: boolean
 const MoveList = ({ san }: { san: string[] }) => (
   <ol className="cq-moves" aria-label="Jugadas">
     {Array.from({ length: Math.ceil(san.length / 2) }, (_, i) => (
-      <li key={i}>{san[2 * i]} {san[2 * i + 1] ?? ''}</li>
+      <li key={i}>{sanEs(san[2 * i])} {sanEs(san[2 * i + 1] ?? '')}</li>
     ))}
   </ol>
 );

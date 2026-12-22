@@ -7,6 +7,7 @@ import { QueryPending } from '../components/QueryState';
 import { StatusMessage } from '../components/StatusMessage';
 import { WaitingForRival, useWaitForRival } from '../components/game/OpenChallenge';
 import { timeControlLabel } from '../lib/timeControl';
+import { BackLink } from '../components/BackLink';
 
 const COLOR_FOR_ME = { WHITE: 'con negras', BLACK: 'con blancas', RANDOM: 'con color al azar' } as const;
 
@@ -54,7 +55,7 @@ export const OpenChallengePage = () => {
   if (!view.data) return <QueryPending query={view} what="el desafío" notFound="Ese desafío no existe" />;
   return (
     <div className="cq-page">
-      <p><Link to="/app/partidas">← Mis partidas</Link></p>
+      <BackLink to="/app/partidas">Mis partidas</BackLink>
       <h1>Desafío de {view.data.challengerName}</h1>
       <Card>
         <ChallengeBody c={view.data} actions={actions} />

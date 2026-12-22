@@ -1,7 +1,7 @@
 import { ChangeEvent, FormEvent, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Badge, Button, Card, Table, type TableColumn, FileInput, Modal, useToast } from '@chessquery/ui-lib';
+import { Icon, Badge, Button, Card, Table, type TableColumn, FileInput, Modal, useToast } from '@chessquery/ui-lib';
 import { useMe } from '../api/hooks';
 import { claimUrl, organizationsApi } from '../api/users';
 import { tournamentsApi } from '../api/tournaments';
@@ -71,7 +71,7 @@ const AddPlayerCard = ({ onAdded }: { onAdded: () => void }) => {
           <Field label="Nombre"><input required value={player.firstName} onChange={(e) => set({ firstName: e.target.value })} /></Field>
           <Field label="Apellido"><input required value={player.lastName} onChange={(e) => set({ lastName: e.target.value })} /></Field>
           <Field label="RUT"><input value={player.rut ?? ''} onChange={(e) => set({ rut: e.target.value || undefined })} /></Field>
-          <Field label="Email"><input type="email" value={player.email ?? ''} onChange={(e) => set({ email: e.target.value || undefined })} /></Field>
+          <Field label="Correo"><input type="email" value={player.email ?? ''} onChange={(e) => set({ email: e.target.value || undefined })} /></Field>
           <Field label="ELO nacional"><input type="number" min={0} value={player.eloNational ?? ''} onChange={(e) => set({ eloNational: Number(e.target.value) || undefined })} /></Field>
         </div>
         <div className="cq-actions" style={{ marginTop: 12 }}>
@@ -131,9 +131,9 @@ const CsvImportCard = ({ roster, onImported }: { roster: Profile[]; onImported: 
   };
   const importRows = () => run.mutate((preview ?? []).filter((r) => r.status === 'ok' && r.input).map((r) => r.input!));
   return (
-    <Card header="Carga masiva (CSV: nombre, apellido, email, rut, elo)">
+    <Card header="Cargar jugadores desde un archivo">
       <p className="cq-muted" style={{ marginTop: 0 }}>
-        Desde Excel: Archivo → Guardar como → CSV. <a href={templateHref} download="plantilla-roster.csv">Descargar plantilla</a>
+        Un CSV con nombre, apellido, correo, RUT y ELO. En Excel: Archivo, Guardar como, CSV. <a href={templateHref} download="plantilla-roster.csv">Descargar plantilla</a>
       </p>
       <FileInput label="Archivo CSV del roster" buttonText="Elegir archivo CSV" accept=".csv,text/csv" onChange={(e) => void onFile(e)} />
       {preview && (
@@ -223,7 +223,7 @@ const RosterTable = ({ active, onChanged }: { active: Profile[]; onChanged: () =
       <div className="cq-tags">
         {p.tags.map((t) => <Badge key={t}>{t}</Badge>)}
         <button type="button" className="cq-input" style={{ minHeight: 28, padding: '2px 8px' }}
-          aria-label={`Editar etiquetas de ${p.firstName} ${p.lastName}`} onClick={() => editTags(p)}>✎</button>
+          aria-label={`Editar etiquetas de ${p.firstName} ${p.lastName}`} onClick={() => editTags(p)}><Icon name="pencil-simple" /></button>
       </div>
     )},
     { key: 'acc', header: 'Cuenta', render: (p) => p.provisional ? <Badge variant="warning">Provisorio</Badge> : <Badge variant="success">Con cuenta</Badge> },
@@ -265,7 +265,7 @@ export const ClubPanel = () => {
     <div className="cq-page">
       <h1>{o.name}</h1>
       <div className="cq-actions">
-        <Badge variant={o.plan === 'PRO' ? 'gold' : 'neutral'}>Plan {o.plan}</Badge>
+        <Badge variant={o.plan === 'PRO' ? 'gold' : 'neutral'}>{o.plan === 'PRO' ? 'Plan Pro' : 'Plan gratis'}</Badge>
         <span className="cq-muted">Roster {o.rosterCount}/{o.maxRosterPlayers} · Torneos activos máx. {o.maxActiveTournaments}</span>
         <Link to="/club/torneos"><Button size="sm">Torneos del club</Button></Link>
         <Link to="/club/salas"><Button size="sm" variant="secondary">Salas de juego</Button></Link>

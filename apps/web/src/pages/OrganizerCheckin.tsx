@@ -9,6 +9,7 @@ import { StatusMessage } from '../components/StatusMessage';
 import { registrationsKey, useRegistrationAction } from '../components/tournament/RegistrationsCard';
 import { Field } from '../components/Field';
 import { useDoneFlash } from '../lib/useDoneFlash';
+import { BackLink } from '../components/BackLink';
 
 // El lector de QR (zxing) pesa más que el resto de la app junta: solo se baja al abrir la acreditación
 const QrScanner = lazy(() => import('../components/tournament/QrScanner').then((m) => ({ default: m.QrScanner })));
@@ -42,17 +43,17 @@ export const OrganizerCheckin = () => {
   const submit = (e: FormEvent) => { e.preventDefault(); onCode(code); setCode(''); };
   return (
     <div className="cq-page">
-      <p><Link to={`/club/torneos/${id}`}>← {tournament.data.tournament.name}</Link></p>
+      <BackLink to={`/club/torneos/${id}`}>{tournament.data.tournament.name}</BackLink>
       <h1>Acreditación</h1>
       <p role="status" aria-live="polite"><strong>{done} de {confirmed.length}</strong> jugadores acreditados.
         {last && <> Último: <strong>{resultMessage(last)}</strong>.</>}</p>
       <Card header="Leer el QR del jugador">
         <Suspense fallback={<Skeleton height={200} />}><QrScanner onCode={onCode} /></Suspense>
-        <form className="cq-actions" onSubmit={submit} style={{ marginTop: 8 }}>
+        <form className="cq-inline-form" onSubmit={submit}>
           <Field label="Código de acreditación">
             <input value={code} onChange={(e) => setCode(e.target.value)} autoComplete="off" />
           </Field>
-          <Button type="submit" size="sm" disabled={!code.trim()} loading={scan.isPending} done={scanned}>Acreditar</Button>
+          <Button type="submit" disabled={!code.trim()} loading={scan.isPending} done={scanned}>Acreditar</Button>
         </form>
         <StatusMessage error={scan.error} />
       </Card>
@@ -60,10 +61,11 @@ export const OrganizerCheckin = () => {
         <Field label="Buscar jugador"><input value={filter} onChange={(e) => setFilter(e.target.value)} /></Field>
         <ul className="cq-list">
           {shown.map((r) => (
-            <li key={r.playerId} className="cq-tournament-item">
-              <span>{r.name} {r.checkedInAt ? <Badge variant="success">Acreditado</Badge> : <Badge>Sin acreditar</Badge>}</span>
-              <Button size="sm" variant={r.checkedInAt ? 'secondary' : 'primary'} onClick={() => toggle.mutate(r)}>
-                {r.checkedInAt ? `Deshacer acreditación de ${r.name}` : `Acreditar a ${r.name}`}
+            <li key={r.playerId} className="cq-row">
+              <span>{r.name} {r.checkedInAt && <Badge variant="success">Acreditado</Badge>}</span>
+              <Button size="sm" variant={r.checkedInAt ? 'secondary' : 'primary'} onClick={() => toggle.mutate(r)}
+                      aria-label={r.checkedInAt ? `Deshacer acreditación de ${r.name}` : `Acreditar a ${r.name}`}>
+                {r.checkedInAt ? 'Deshacer' : 'Acreditar'}
               </Button>
             </li>
           ))}

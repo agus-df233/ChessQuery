@@ -15,10 +15,16 @@ export const RESULT_OPTIONS: [GameResult, string][] = [
   ['DOUBLE_FORFEIT', '0-0 (ninguno se presentó)'],
 ];
 
+const RANK: Record<TournamentStatus, number> = { IN_PROGRESS: 0, OPEN: 1, FINISHED: 2 };
+
+/** Lo que interesa primero: en juego, luego abiertos (el más próximo arriba) y al final los terminados (el más reciente arriba). */
+export const byRelevance = (a: TournamentView, b: TournamentView) =>
+  RANK[a.status] - RANK[b.status] || a.startDate.localeCompare(b.startDate) * (a.status === 'FINISHED' ? -1 : 1);
+
 export const formatDate = (iso: string) => new Date(`${iso}T12:00:00`).toLocaleDateString('es-CL', { day: 'numeric', month: 'short', year: 'numeric' });
 
 export const summary = (t: TournamentView) =>
-  [formatDate(t.startDate), t.city, FORMAT_LABEL[t.format], `${t.roundsPlanned} rondas`, t.timeControl, `${t.playerCount} jugadores`]
+  [formatDate(t.startDate), t.city, FORMAT_LABEL[t.format], `${t.roundsPlanned} rondas`, t.timeControl, t.playerCount === 1 ? '1 jugador' : `${t.playerCount} jugadores`]
     .filter(Boolean).join(' · ');
 
 /** Reglas de inscripción en una línea ("Cupo 16 · cierra el 31 oct, 18:00 · con aprobación · rating 1500–2100"). */

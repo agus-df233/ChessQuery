@@ -13,21 +13,21 @@ export const Card = ({ header, footer, padded = true, hover, className, children
     {header && (
       <div
         style={{
-          padding: '12px 18px',
+          padding: '12px 16px',
           borderBottom: '1px solid var(--border)',
           fontFamily: 'var(--font-head)',
           fontWeight: 600,
-          fontSize: 14,
+          fontSize: 16,
         }}
       >
         {header}
       </div>
     )}
-    <div style={{ padding: padded ? '16px 18px' : 0 }}>{children}</div>
+    <div className={padded ? 'card-body' : undefined}>{children}</div>
     {footer && (
       <div
         style={{
-          padding: '10px 18px',
+          padding: '12px 16px',
           borderTop: '1px solid var(--border)',
           fontSize: 12,
           color: 'var(--text-muted)',

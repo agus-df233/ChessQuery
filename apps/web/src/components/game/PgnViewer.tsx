@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Chess } from 'chess.js';
-import { Button } from '@chessquery/ui-lib';
+import { Button, Icon } from '@chessquery/ui-lib';
 import { Board } from '../chess/Board';
 import { INITIAL_FEN, numbered, playLine } from '../../lib/chess';
 
@@ -52,13 +52,13 @@ const useAutoplay = (count: number, ply: number, setPly: (p: number | ((p: numbe
 /** Inicio, atrás, reproducir o pausar, adelante y final. */
 const Controls = ({ ply, count, go, auto }: { ply: number; count: number; go: (p: number) => void; auto: { playing: boolean; toggle: () => void } }) => (
   <div className="cq-actions" role="group" aria-label="Recorrer la partida">
-    <Button size="sm" variant="secondary" onClick={() => go(0)} disabled={ply === 0} aria-label="Al inicio">⏮</Button>
-    <Button size="sm" variant="secondary" onClick={() => go(ply - 1)} disabled={ply === 0} aria-label="Jugada anterior">◀</Button>
+    <Button size="sm" variant="secondary" onClick={() => go(0)} disabled={ply === 0} aria-label="Al inicio"><Icon name="skip-back" /></Button>
+    <Button size="sm" variant="secondary" onClick={() => go(ply - 1)} disabled={ply === 0} aria-label="Jugada anterior"><Icon name="caret-left" /></Button>
     <Button size="sm" variant={auto.playing ? 'primary' : 'secondary'} onClick={auto.toggle} disabled={!count}>
       {auto.playing ? 'Pausar' : 'Reproducir'}
     </Button>
-    <Button size="sm" variant="secondary" onClick={() => go(ply + 1)} disabled={ply >= count} aria-label="Jugada siguiente">▶</Button>
-    <Button size="sm" variant="secondary" onClick={() => go(count)} disabled={ply >= count} aria-label="Al final">⏭</Button>
+    <Button size="sm" variant="secondary" onClick={() => go(ply + 1)} disabled={ply >= count} aria-label="Jugada siguiente"><Icon name="caret-right" /></Button>
+    <Button size="sm" variant="secondary" onClick={() => go(count)} disabled={ply >= count} aria-label="Al final"><Icon name="skip-forward" /></Button>
   </div>
 );
 

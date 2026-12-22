@@ -51,7 +51,7 @@ const readFields = (cells: string[], order: Field[]): RawFields =>
  */
 const COLUMN_RULES: ((f: RawFields) => string | null)[] = [
   (f) => (!f.firstName || !f.lastName ? 'Faltan nombre o apellido' : null),
-  (f) => (f.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.email) ? `Email inválido: ${f.email}` : null),
+  (f) => (f.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.email) ? `Correo inválido: ${f.email}` : null),
   (f) => (f.rut && !/^\d{7,8}-[\dK]$/.test(normalizeRut(f.rut)) ? `RUT inválido: ${normalizeRut(f.rut)}` : null),
   (f) => {
     const elo = Number(f.eloNational);

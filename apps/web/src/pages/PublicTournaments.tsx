@@ -1,13 +1,15 @@
+import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { Badge, Card, EmptyState } from '@chessquery/ui-lib';
+import { Badge, Button, Card, EmptyState } from '@chessquery/ui-lib';
 import { publicTournamentsApi } from '../api/tournaments';
 import { QueryState } from '../components/QueryState';
 import { QrCode } from '../components/QrCode';
 import { FollowPlayer } from '../components/tournament/FollowPlayer';
 import type { FederationTournament, TournamentDetail, TournamentView } from '../api/tournamentTypes';
-import { STATUS_BADGE, STATUS_LABEL, formatDate, summary } from '../components/tournament/labels';
+import { STATUS_BADGE, STATUS_LABEL, byRelevance, formatDate, summary } from '../components/tournament/labels';
 import { TournamentDetailView, useTournament } from '../components/tournament/TournamentDetailView';
+import { BackLink, BrandLink } from '../components/BackLink';
 
 /** Tarjeta de un torneo de club con enlace a su detalle ({@code base} = /torneos o /app/torneos). */
 export const TournamentItem = ({ t, base, children }: { t: TournamentView; base: string; children?: React.ReactNode }) => (
@@ -21,11 +23,36 @@ export const TournamentItem = ({ t, base, children }: { t: TournamentView; base:
   </li>
 );
 
+/** Cuántos torneos se muestran de entrada y cuántos agrega «Mostrar más»; con más que eso aparece el buscador. */
+const LIST_STEP = 20;
+
+/** Sin distinguir mayúsculas ni tildes: «nunoa» encuentra «Ñuñoa». */
+const plain = (text: string) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const matches = (t: TournamentView, query: string) => plain(`${t.name} ${t.city ?? ''}`).includes(plain(query.trim()));
+
 export const TournamentList = ({ items, base, empty, action }: {
   items: TournamentView[]; base: string; empty: string; action?: (t: TournamentView) => React.ReactNode;
 }) => {
+  const [shown, setShown] = useState(LIST_STEP);
+  const [query, setQuery] = useState('');
   if (items.length === 0) return <EmptyState title={empty} />;
-  return <ul className="cq-list cq-stagger">{items.map((t) => <TournamentItem key={t.id} t={t} base={base}>{action?.(t)}</TournamentItem>)}</ul>;
+  const found = items.filter((t) => matches(t, query));
+  return (
+    <>
+      {items.length > LIST_STEP && (
+        <div className="cq-form cq-list-search">
+          <label>Buscar torneo<input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Nombre o ciudad" /></label>
+        </div>
+      )}
+      {found.length === 0 && <p className="cq-muted" role="status">Ningún torneo coincide con «{query.trim()}».</p>}
+      <ul className="cq-list cq-tournaments cq-stagger">
+        {found.slice(0, shown).map((t) => <TournamentItem key={t.id} t={t} base={base}>{action?.(t)}</TournamentItem>)}
+      </ul>
+      {found.length > shown && (
+        <Button variant="secondary" onClick={() => setShown(shown + LIST_STEP)}>Mostrar más ({found.length - shown} restantes)</Button>
+      )}
+    </>
+  );
 };
 
 const fedLine = (f: FederationTournament) =>
@@ -60,11 +87,14 @@ export const PublicTournaments = () => {
   const list = useQuery({ queryKey: ['public-tournaments'], queryFn: () => publicTournamentsApi.list() });
   return (
     <main className="cq-page cq-public">
-      <p><Link to="/">♔ ChessQuery</Link></p>
+      <header className="cq-public-header">
+        <BrandLink />
+        <Link to="/">Entrar</Link>
+      </header>
       <h1>Torneos</h1>
       <Card header="Torneos de los clubes">
         <QueryState query={list} what="los torneos" height={80}>
-          {(items) => <TournamentList items={items} base="/torneos" empty="Aún no hay torneos publicados" />}
+          {(items) => <TournamentList items={[...items].sort(byRelevance)} base="/torneos" empty="Aún no hay torneos publicados" />}
         </QueryState>
       </Card>
       <FederationCalendar />
@@ -72,7 +102,6 @@ export const PublicTournaments = () => {
   );
 };
 
-/** /torneos/:id: pantalla pública para la sala (QR): tabla, rondas e inscritos, se refresca sola. */
 /** Abierto: invitación a inscribirse (enlace y QR). En juego o terminado: seguir a un jugador. */
 const PublicActions = ({ d }: { d: TournamentDetail }) => {
   const { rounds, standings } = useTournament(d.tournament.id);
@@ -90,11 +119,12 @@ const PublicActions = ({ d }: { d: TournamentDetail }) => {
   return <FollowPlayer tournamentId={d.tournament.id} players={d.players} rounds={rounds.data ?? []} standings={standings.data ?? []} />;
 };
 
+/** /torneos/:id: pantalla pública para la sala (QR): tabla, rondas e inscritos, se refresca sola. */
 export const PublicTournamentDetail = () => {
   const { id } = useParams();
   return (
     <main className="cq-public">
-      <p style={{ padding: '0 16px' }}><Link to="/torneos">← Torneos</Link></p>
+      <BackLink to="/torneos">Torneos</BackLink>
       <TournamentDetailView id={Number(id)} actions={(d) => <PublicActions d={d} />} />
     </main>
   );

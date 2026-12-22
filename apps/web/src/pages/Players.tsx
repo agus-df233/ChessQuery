@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Badge, Button, Card, EmptyState, Table, type TableColumn } from '@chessquery/ui-lib';
 import { usersApi } from '../api/users';
 import type { SearchResult } from '../api/types';
-import { displayName } from '../lib/ratings';
+import { displayName, categoryLabel } from '../lib/ratings';
 import { QueryPending, QueryState } from '../components/QueryState';
 import { RatingsGrid } from '../components/RatingsGrid';
 import { RatingChart } from '../components/RatingChart';
@@ -51,7 +51,7 @@ export const PlayerDetail = () => {
     <div className="cq-page">
       <h1>{displayName(p)}</h1>
       <div className="cq-actions">
-        <Badge variant="info">{p.ageCategory.replace('SUB_', 'Sub ')}</Badge>
+        <Badge variant="info">{categoryLabel(p.ageCategory)}</Badge>
         {p.club?.name && <Badge>{p.club.name}</Badge>}
         {p.country?.name && <Badge>{p.country.name}</Badge>}
         {p.fideId && <Badge variant="gold">FIDE {p.fideId}</Badge>}

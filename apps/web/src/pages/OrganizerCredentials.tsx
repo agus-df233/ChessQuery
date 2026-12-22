@@ -1,10 +1,11 @@
-import { Link, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { Button } from '@chessquery/ui-lib';
 import { publicTournamentsApi, tournamentsApi } from '../api/tournaments';
 import { QueryPending } from '../components/QueryState';
 import { QrCode } from '../components/QrCode';
 import { registrationsKey } from '../components/tournament/RegistrationsCard';
+import { BackLink } from '../components/BackLink';
 
 /**
  * /club/torneos/:id/credenciales: una credencial por jugador confirmado con su QR de acreditación, para imprimir y
@@ -21,7 +22,7 @@ export const OrganizerCredentials = () => {
   return (
     <div className="cq-page">
       <div className="cq-actions cq-no-print">
-        <Link to={`/club/torneos/${id}`}>← {tournament.data.tournament.name}</Link>
+        <BackLink to={`/club/torneos/${id}`}>{tournament.data.tournament.name}</BackLink>
         <Button size="sm" onClick={() => window.print()}>Imprimir</Button>
       </div>
       <h1>Credenciales · {tournament.data.tournament.name}</h1>

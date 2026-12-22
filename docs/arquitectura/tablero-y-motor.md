@@ -28,6 +28,8 @@ ChessQuery se va a comercializar, así que en la web no se usan dibujos ni bibli
 | Paleta en-croissant | dos colores y realces; no es una obra protegible | sin restricción | ✅ |
 | `chess.js` (reglas en el navegador) | Jeff Hlywa | BSD-2-Clause | ✅ |
 | `chessgame` (reglas en el servidor) | wolfraam | MIT | ✅ |
+| Fuentes Bricolage Grotesque, Public Sans y DM Mono | sus autores (ver `apps/web/public/fonts/OFL-*.txt`) | SIL OFL 1.1 | ✅ |
+| Íconos Phosphor | Phosphor Icons, ver `packages/ui-lib/LICENSE-phosphor-icons.txt` | MIT | ✅ |
 | Piezas staunty (las de la v2) | sadsnake1 | CC BY-NC-SA 4.0, **no comercial** | ❌. Se podría usar solo con un permiso comercial escrito del autor |
 | Piezas cburnett y merida | Colin M.L. Burnett / Armando H. Marroquín | GPLv2+ | ❌ |
 | `chessground`, `chessops` (tablero y reglas de la v2) | lichess | GPL-3.0-or-later | ❌ |

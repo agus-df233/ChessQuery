@@ -41,5 +41,5 @@ test('sin WebSocket la partida sigue por long polling', async ({ browser }) => {
   await play(l, 'e7', 'e5');
   await play(a, 'g1', 'f3');
   await expect(l.getByText('Tu turno')).toBeVisible();
-  await expect(l.getByRole('list', { name: 'Jugadas' })).toContainText('Nf3');
+  await expect(l.getByRole('list', { name: 'Jugadas' })).toContainText('Cf3');
 });

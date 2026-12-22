@@ -20,10 +20,12 @@ export const FollowPlayer = ({ tournamentId, players, rounds, standings }: {
   if (!me) {
     return (
       <Card header="Seguir a un jugador">
-        <label>Busca a tu hijo, a un amigo o a cualquier jugador
-          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Nombre" />
-        </label>
-        <ul className="cq-list">
+        <div className="cq-form">
+          <label>Busca a tu hijo, a un amigo o a cualquier jugador
+            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Nombre" />
+          </label>
+        </div>
+        <ul className="cq-list" style={{ marginTop: matches.length ? 12 : 0 }}>
           {matches.map((p) => (
             <li key={p.player.playerId}><Button size="sm" variant="secondary" onClick={() => choose(p.player.playerId)}>Seguir a {p.player.name}</Button></li>
           ))}

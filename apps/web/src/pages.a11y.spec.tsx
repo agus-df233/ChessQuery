@@ -153,7 +153,7 @@ describe('páginas: render y accesibilidad', () => {
   it('Club muestra el panel del organizador con su roster', async () => {
     const { container, findByText } = renderPage(<Club />, '/club');
     await findByText('Pedro Rojas');
-    await findByText(/Plan FREE/);
+    await findByText(/Plan gratis/);
     expect(screen.getByRole('link', { name: 'Descargar plantilla' })).toHaveAttribute('download', 'plantilla-roster.csv');
     expect(await axe(container)).toHaveNoViolations();
   });

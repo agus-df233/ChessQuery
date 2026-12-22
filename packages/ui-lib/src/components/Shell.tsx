@@ -1,5 +1,6 @@
 import { ReactNode, useCallback, useEffect, useState } from 'react';
 import { cn } from '../utils/cn';
+import { Icon } from './Icon';
 
 export interface ShellNavItem {
   id: string;
@@ -71,7 +72,7 @@ const TemaToggle = () => {
     <button type="button" className="btn btn-ghost" aria-pressed={oscuro}
             onClick={() => { const nuevo: Tema = oscuro ? 'light' : 'dark'; aplicarTema(nuevo); setTema(nuevo); }}
             style={{ width: '100%', justifyContent: 'center', fontSize: 14 }}>
-      {oscuro ? '☀ Tema claro' : '☾ Tema oscuro'}
+      <Icon name={oscuro ? 'sun' : 'moon'} /> {oscuro ? 'Tema claro' : 'Tema oscuro'}
     </button>
   );
 };
@@ -107,21 +108,18 @@ const NavButton = ({ item, onNavigate }: { item: ShellNavItem; onNavigate: () =>
     aria-current={item.active ? 'page' : undefined}
     style={{
       display: 'flex', alignItems: 'center', gap: 10, width: '100%', minHeight: 44, padding: '8px 10px', borderRadius: 'var(--r-sm)',
-      border: 'none', cursor: 'pointer', marginBottom: 2, transition: 'all 0.13s', textAlign: 'left',
+      border: 'none', cursor: 'pointer', marginBottom: 2, transition: 'background-color var(--motion-fast) ease, color var(--motion-fast) ease', textAlign: 'left',
       background: item.active ? 'var(--accent-dim)' : 'transparent',
       color: item.active ? 'var(--cq-accent-text)' : 'var(--text)',
     }}
   >
-    <span style={{ fontSize: 17, width: 22, textAlign: 'center', flexShrink: 0 }}>{item.icon ?? '•'}</span>
+    {item.icon && <span aria-hidden="true" style={{ display: 'inline-flex', fontSize: 20, flexShrink: 0 }}>{item.icon}</span>}
     <div style={{ overflow: 'hidden', flex: 1 }}>
       <div style={{ fontFamily: 'var(--font-body)', fontWeight: 600, fontSize: 15, lineHeight: 1.2 }}>{item.label}</div>
       {item.desc && (
         <div style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 1 }}>{item.desc}</div>
       )}
     </div>
-    {item.active && (
-      <div style={{ marginLeft: 'auto', width: 4, height: 4, borderRadius: '50%', background: 'var(--accent)', flexShrink: 0 }} />
-    )}
   </button>
 );
 
@@ -146,7 +144,7 @@ const UserFooter = ({ user, onLogout }: { user: ShellUser; onLogout?: () => void
     {onLogout && (
       <button type="button" className="btn btn-ghost" onClick={onLogout}
               style={{ width: '100%', justifyContent: 'center', fontSize: 14 }}>
-        ← Cerrar sesión
+        <Icon name="sign-out" /> Cerrar sesión
       </button>
     )}
   </div>
@@ -163,7 +161,7 @@ export const Shell = ({ brand, subtitle, items, user, onLogout, switcher, tabs, 
       {/* Topbar móvil con hamburguesa (oculta en desktop vía CSS) */}
       <header className="app-topbar">
         <button type="button" className="hamburger" aria-label="Abrir menú" aria-expanded={open} onClick={() => setOpen(true)}>
-          ☰
+          <Icon name="list" size={22} />
         </button>
         <BrandMark brand={brand} />
         {switcher && <div className="app-topbar-switcher">{switcher}</div>}
@@ -188,7 +186,7 @@ export const Shell = ({ brand, subtitle, items, user, onLogout, switcher, tabs, 
           {tabs.map((tab) => (
             <button key={tab.id} type="button" className="app-tab" aria-current={tab.active ? 'page' : undefined}
                     onClick={() => { tab.onClick?.(); close(); }}>
-              <span aria-hidden="true" className="app-tab-icon">{tab.icon ?? '•'}</span>
+              <span aria-hidden="true" className="app-tab-icon">{tab.icon}</span>
               <span>{tab.label}</span>
             </button>
           ))}

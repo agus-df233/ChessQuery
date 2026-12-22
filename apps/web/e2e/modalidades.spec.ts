@@ -66,8 +66,8 @@ for (const [minutes, increment, label] of MODALIDADES) {
     expect(peor, `jugada → rival: ${tiempos.join(', ')} ms`).toBeLessThan(MAX_RIVAL_MS);
 
     // Las jugadas quedaron iguales en ambos lados (la lista en vivo usa el SAN del servidor)
-    await expect(ana.page.getByRole('list', { name: 'Jugadas' })).toContainText('Bb4+');
-    await expect(luis.page.getByRole('list', { name: 'Jugadas' })).toContainText('Bb4+');
+    await expect(ana.page.getByRole('list', { name: 'Jugadas' })).toContainText('Ab4+');
+    await expect(luis.page.getByRole('list', { name: 'Jugadas' })).toContainText('Ab4+');
 
     // Corre un solo reloj (el de las blancas, que tienen el turno) y avanza en la pantalla del rival
     await expect(runningClock(luis.page)).toHaveCount(1);

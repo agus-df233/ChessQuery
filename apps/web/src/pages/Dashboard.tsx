@@ -5,7 +5,7 @@ import { Button, Card } from '@chessquery/ui-lib';
 import { useMe } from '../api/hooks';
 import { usersApi } from '../api/users';
 import type { Profile, RatingType } from '../api/types';
-import { RATING_GROUPS, displayName } from '../lib/ratings';
+import { RATING_GROUPS, displayName, categoryLabel } from '../lib/ratings';
 import { RatingsGrid } from '../components/RatingsGrid';
 import { RatingChart } from '../components/RatingChart';
 import { QueryPending, QueryState } from '../components/QueryState';
@@ -21,7 +21,7 @@ const MyCard = ({ profile: p, organizer }: { profile: Profile; organizer: boolea
   <Card header="Mi ficha">
     <p style={{ margin: 0, fontWeight: 600 }}>{displayName(p)}</p>
     <p className="cq-muted">{[p.club?.name, p.region, p.country?.name].filter(Boolean).join(' · ') || 'Completa tu perfil'}</p>
-    <p className="cq-muted">Categoría {p.ageCategory.replace('SUB_', 'Sub ')}</p>
+    <p className="cq-muted">Categoría {categoryLabel(p.ageCategory)}</p>
     <div className="cq-actions">
       <Link to="/app/perfil"><Button variant="secondary" size="sm">Editar perfil</Button></Link>
       {!organizer && <Link to="/club"><Button size="sm">Crear mi club</Button></Link>}

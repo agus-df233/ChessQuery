@@ -109,7 +109,7 @@ describe('planilla de una mesa', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Publicar partida' }));
     await waitFor(() => expect(tournamentsApi.publishGame).toHaveBeenCalledWith(5, 1, 2, ['e4', 'e5', 'Bc4', 'Nc6']));
     expect(await screen.findByText('Partida publicada')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Ver en la vista pública ↗' })).toHaveAttribute('href', '/torneos/5/partidas/1/2');
+    expect(screen.getByRole('link', { name: 'Ver en la vista pública' })).toHaveAttribute('href', '/torneos/5/partidas/1/2');
   });
 
   it('escribir otra jugada la traduce del español', async () => {

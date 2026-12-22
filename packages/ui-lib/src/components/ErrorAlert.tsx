@@ -1,4 +1,5 @@
 import { ReactNode } from 'react';
+import { Icon } from './Icon';
 
 export interface ErrorAlertProps {
   title?: string;
@@ -11,7 +12,7 @@ export const ErrorAlert = ({ title = 'Ocurrió un error', message, onRetry }: Er
     style={{
       border: '1.5px solid var(--cq-err)',
       background: 'var(--cq-err-soft)',
-      borderRadius: 10,
+      borderRadius: 'var(--r-sm)',
       padding: '14px 16px',
       color: 'var(--text)',
       display: 'flex',
@@ -24,19 +25,19 @@ export const ErrorAlert = ({ title = 'Ocurrió un error', message, onRetry }: Er
       style={{
         fontFamily: 'var(--font-head)',
         fontWeight: 600,
-        fontSize: 13,
+        fontSize: 15,
         color: 'var(--red)',
         display: 'flex',
         alignItems: 'center',
         gap: 6,
       }}
     >
-      <span>⚠</span> {title}
+      <Icon name="warning" size={18} /> {title}
     </div>
-    {message && <div style={{ fontSize: 13, color: 'var(--text-muted)' }}>{message}</div>}
+    {message && <div style={{ fontSize: 14, color: 'var(--text-muted)' }}>{message}</div>}
     {onRetry && (
       <button type="button" className="btn btn-ghost" onClick={onRetry} style={{ alignSelf: 'flex-start', marginTop: 4 }}>
-        ↻ Reintentar
+        <Icon name="arrow-clockwise" /> Reintentar
       </button>
     )}
   </div>

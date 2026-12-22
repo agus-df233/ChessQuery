@@ -7,7 +7,7 @@ export const RoomQr = ({ code }: { code: string }) => (
     <div>
       <div className="cq-muted">Código para entrar</div>
       <div className="cq-room-code-value" aria-label={`Código de la sala: ${code.split('').join(' ')}`}>{code}</div>
-      <div className="cq-muted">ChessQuery → Salas → ingresa el código, o escanea el QR</div>
+      <div className="cq-muted">En ChessQuery, abre Salas e ingresa el código, o escanea el QR</div>
     </div>
     <QrCode value={joinUrl(code)} label={`QR para entrar a la sala con el código ${code}`} />
   </div>

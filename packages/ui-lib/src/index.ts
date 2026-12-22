@@ -2,6 +2,7 @@ import './theme/theme.css';
 
 export * from './theme/palette';
 export * from './components/Button';
+export * from './components/Icon';
 export * from './components/FileInput';
 export * from './components/Card';
 export * from './components/Badge';

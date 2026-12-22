@@ -69,7 +69,7 @@ export const OpenChallengeCard = () => {
   return (
     <Card header="Desafío abierto">
       {current ? <WaitingForRival challenge={current} onCancel={() => cancel.mutate(current.token)} /> : (
-        <div className="cq-actions">
+        <div className="cq-form">
           <label>Ritmo del desafío abierto
             <select value={preset} onChange={(e) => setPreset(Number(e.target.value))}>
               {PRESETS.map(([m, i], idx) => <option key={`${m}+${i}`} value={idx}>{timeControlLabel(m, i)}</option>)}
@@ -81,7 +81,7 @@ export const OpenChallengeCard = () => {
             </select>
           </label>
           <label className="cq-check"><input type="checkbox" checked={rated} onChange={(e) => setRated(e.target.checked)} /> Por rating</label>
-          <Button size="sm" loading={create.isPending} onClick={() => create.mutate()}>Crear enlace</Button>
+          <div className="cq-actions"><Button loading={create.isPending} onClick={() => create.mutate()}>Crear enlace</Button></div>
         </div>
       )}
       <StatusMessage error={create.error ?? cancel.error} />

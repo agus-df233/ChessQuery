@@ -4,6 +4,7 @@ import { Card } from '@chessquery/ui-lib';
 import { publicTournamentsApi } from '../api/tournaments';
 import { QueryPending } from '../components/QueryState';
 import { PgnViewer } from '../components/game/PgnViewer';
+import { BackLink } from '../components/BackLink';
 
 /** Descarga el PGN que ya vino en la respuesta (sin otra llamada). */
 const downloadPgn = (pgn: string, name: string) => {
@@ -28,7 +29,7 @@ export const PublicGamePage = () => {
   const title = `${g.white.name} vs ${g.black.name}`;
   return (
     <main className="cq-page" style={{ maxWidth: 1040, margin: '0 auto', padding: 16 }}>
-      <p><Link to={`/torneos/${id}`}>← Volver al torneo</Link></p>
+      <BackLink to={`/torneos/${id}`}>Volver al torneo</BackLink>
       <h1 style={{ margin: 0 }}>{title}</h1>
       <p className="cq-muted">Ronda {g.round} · mesa {g.board}{g.result ? ` · ${g.result}` : ''}</p>
       <Card>

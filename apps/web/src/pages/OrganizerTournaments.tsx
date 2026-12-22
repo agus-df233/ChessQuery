@@ -1,7 +1,7 @@
 import { FormEvent, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Button, Card } from '@chessquery/ui-lib';
+import { Icon, Button, Card } from '@chessquery/ui-lib';
 import { tournamentsApi } from '../api/tournaments';
 import { organizationsApi } from '../api/users';
 import type { GameResult, RoundView, TournamentDetail, TournamentRequest } from '../api/tournamentTypes';
@@ -15,6 +15,7 @@ import { RegistrationRules } from '../components/tournament/RegistrationRules';
 import { RegistrationsCard } from '../components/tournament/RegistrationsCard';
 import { Field } from '../components/Field';
 import { useDoneFlash } from '../lib/useDoneFlash';
+import { BackLink } from '../components/BackLink';
 
 const today = () => new Date().toISOString().slice(0, 10);
 const EMPTY: TournamentRequest = { name: '', city: '', startDate: today(), format: 'SWISS', rounds: 5, baseMinutes: 60, incrementSeconds: 30, rated: true };
@@ -73,7 +74,7 @@ export const OrganizerTournaments = () => {
   const mine = useQuery({ queryKey: ['my-tournaments'], queryFn: tournamentsApi.mine });
   return (
     <div className="cq-page">
-      <p><Link to="/club">← Mi club</Link></p>
+      <BackLink to="/club">Mi club</BackLink>
       <h1>Torneos del club</h1>
       <Card header="Nuevo torneo"><TournamentForm onCreated={(id) => navigate(`/club/torneos/${id}`)} /></Card>
       <Card header="Mis torneos">
@@ -170,11 +171,11 @@ const OrganizerActions = ({ d }: { d: TournamentDetail }) => {
   return (
     <Card header="Dirección del torneo">
       {t.status === 'OPEN' && <RegisterFromRoster d={d} />}
-      <div className="cq-actions" style={{ marginTop: 12 }}>
+      <div className="cq-actions" style={{ marginTop: t.status === 'OPEN' ? 12 : 0 }}>
         <RoundButtons t={t} />
         {t.status !== 'OPEN' && <Button variant="secondary" onClick={() => void downloadTrf(t.id)}>Exportar TRF</Button>}
-        <Link to={`/torneos/${t.id}/pantalla`} target="_blank">Pantalla para la sala (monitor) ↗</Link>
-        <Link to={`/torneos/${t.id}`} target="_blank">Vista pública ↗</Link>
+        <Link to={`/torneos/${t.id}/pantalla`} target="_blank">Pantalla para la sala (monitor) <Icon name="arrow-square-out" /></Link>
+        <Link to={`/torneos/${t.id}`} target="_blank">Vista pública <Icon name="arrow-square-out" /></Link>
       </div>
     </Card>
   );
@@ -205,7 +206,7 @@ export const OrganizerTournament = () => {
   const id = Number(useParams().id);
   return (
     <>
-      <p style={{ padding: '0 16px' }}><Link to="/club/torneos">← Torneos del club</Link></p>
+      <BackLink to="/club/torneos">Torneos del club</BackLink>
       <TournamentDetailView id={id} actions={(d) => <OrganizerPanel d={d} />}
         renderResult={(round) => (b) => <ResultSelect id={id} round={round.number} board={b} />}
         extra={(round) => (b) => (

@@ -111,4 +111,28 @@ pasan a ser obligatorios (`expect`, ya no `expect.soft`).
 
 Las páginas de `/club/**` se descargan al abrirlas: el bundle inicial baja de 160,7 a 153,0 KB (la meta era 150).
 
-**Pendiente:** servir las fuentes desde la propia app; hoy se siguen pidiendo a Google.
+## Pulido unslop · fase 2 (22-12-2026): recorrido general
+
+Se capturaron 21 vistas a 390 y 1280 px antes y después. `detect.js` de unslop-anything bajó de 29 a 13 avisos; los que quedan
+son datos unidos con «·», el saludo «Hola, Ana» (voz de marca) y movimientos ya probados con «reducir movimiento».
+
+| # | Hallazgo | Sev. | Arreglo |
+|---|---|---|---|
+| U7 | Las fuentes se pedían a Google dos veces: la app dependía de internet y enviaba la IP de quien la usa | A | Fuentes propias (OFL) en `public/fonts`; sin solicitudes externas en la portada ni en las vistas públicas |
+| U8 | En el celular cada fila de una tabla ocupaba una tarjeta de 3 o 4 líneas | A | Una fila por jugador o mesa; los datos secundarios van bajo el nombre |
+| U9 | El menú usaba ocho piezas Unicode que no decían qué era cada sección | B | Íconos Phosphor (MIT) en `ui-lib/components/Icon.tsx` |
+| U10 | Etiquetas de 10 px en mayúsculas espaciadas | B | Mínimo 12 px, sin mayúsculas forzadas |
+| U11 | Portada con tres tarjetas iguales, cuatro botones principales y una etiqueta sobre el tablero | B | Filas con capturas reales (datos ficticios), un botón principal por bloque y la leyenda bajo el tablero |
+| U12 | `/torneos` listaba todo, con los terminados más antiguos primero | B | En juego, abiertos y terminados; de a 20, con buscador si la lista es larga |
+| U13 | Textos internos a la vista: «ADULTO», «Plan FREE», «Email», `Nf3` en la partida en vivo | C | «Adulto», «Plan gratis», «Correo», notación en español |
+| U14 | Acreditar repetía el nombre en cada botón y ocupaba dos líneas por persona | C | Una fila por persona; el nombre completo sigue en la etiqueta accesible |
+
+| Alto en 390 px | Antes | Después |
+|---|---|---|
+| Torneo del organizador (8 jugadores) | 4.679 | 2.943 |
+| Ranking (100 jugadores) | 14.231 | 6.622 |
+| Mis torneos (base local con muchos torneos) | 8.642 | 3.420 |
+
+**Pendiente:**
+- El bundle inicial quedó en 156,3 KB por los íconos en línea (límite 161, meta 150).
+- `GET /api/public/tournaments` dice ordenar por estado y solo ordena por fecha, y hace dos consultas por torneo; la web ordena por su cuenta.

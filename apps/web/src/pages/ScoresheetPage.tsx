@@ -1,7 +1,7 @@
 import { FormEvent, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Badge, Button, Card, ErrorAlert, Skeleton } from '@chessquery/ui-lib';
+import { Icon, Badge, Button, Card, ErrorAlert, Skeleton } from '@chessquery/ui-lib';
 import { isApiError } from '../api/client';
 import { tournamentsApi } from '../api/tournaments';
 import type { DraftView, MoveView } from '../api/tournamentTypes';
@@ -10,6 +10,7 @@ import { PgnViewer } from '../components/game/PgnViewer';
 import { StatusMessage } from '../components/StatusMessage';
 import { INITIAL_FEN, playLine, readMoves, sanEn, sanEs } from '../lib/chess';
 import { shrinkImage } from '../lib/image';
+import { BackLink } from '../components/BackLink';
 
 /**
  * /club/torneos/:id/rondas/:round/mesas/:board: la partida de una mesa (ADR-0003). El organizador fotografía la
@@ -139,7 +140,7 @@ const Published = ({ draft, onDelete, busy }: { draft: DraftView; onDelete: () =
   <Card header="Partida publicada">
     <PgnViewer moves={draft.validMoves} label={`${draft.white.name} vs ${draft.black.name}`} />
     <div className="cq-actions">
-      <Link to={`/torneos/${draft.tournamentId}/partidas/${draft.round}/${draft.board}`}>Ver en la vista pública ↗</Link>
+      <Link to={`/torneos/${draft.tournamentId}/partidas/${draft.round}/${draft.board}`}>Ver en la vista pública <Icon name="arrow-square-out" /></Link>
       <Button size="sm" variant="danger" onClick={onDelete} disabled={busy}>Borrar y volver a cargar</Button>
     </div>
   </Card>
@@ -193,7 +194,7 @@ export const ScoresheetPage = () => {
   const draft = game.data;
   return (
     <div className="cq-page">
-      <p><Link to={`/club/torneos/${id}`}>← Volver al torneo</Link></p>
+      <BackLink to={`/club/torneos/${id}`}>Volver al torneo</BackLink>
       <div className="cq-actions">
         <h1 style={{ margin: 0 }}>Ronda {round} · mesa {board}</h1>
         {draft && <Badge>{draft.status === 'PUBLISHED' ? 'Publicada' : 'Borrador'}</Badge>}

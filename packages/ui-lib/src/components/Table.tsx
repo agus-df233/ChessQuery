@@ -1,4 +1,5 @@
 import { ReactNode } from 'react';
+import { Icon } from './Icon';
 
 export interface TableColumn<T> {
   key: string;
@@ -7,8 +8,9 @@ export interface TableColumn<T> {
   align?: 'left' | 'center' | 'right';
   render: (row: T, index: number) => ReactNode;
   /**
-   * Cómo se ve la celda en el celular cuando la tabla se apila (`stackOnMobile`): `full` ocupa todo el ancho de la
-   * tarjeta, `order` la reubica (p. ej. el resultado al final), `hide` la oculta y `label` reemplaza al encabezado.
+   * Cómo se ve la celda en el celular. `hide` la oculta siempre (el dato va entonces en otra celda, con
+   * `.only-mobile`). Lo demás es para tablas apiladas (`stackOnMobile`): `full` ocupa todo el ancho de la
+   * tarjeta, `order` la reubica (p. ej. el resultado al final) y `label` reemplaza al encabezado.
    */
   mobile?: { full?: boolean; order?: number; hide?: boolean; label?: string };
 }
@@ -74,11 +76,11 @@ const Pager = ({ page, totalPages, onPageChange }: PagerProps) => {
   return (
     <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 8, padding: '12px 16px', borderTop: '1px solid var(--border)' }}>
       <button type="button" className="btn btn-ghost" disabled={page <= 0} onClick={() => onPageChange(page - 1)}>
-        ← Anterior
+        <Icon name="arrow-left" /> Anterior
       </button>
       <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>Página {page + 1} de {totalPages}</span>
       <button type="button" className="btn btn-ghost" disabled={page >= totalPages - 1} onClick={() => onPageChange(page + 1)}>
-        Siguiente →
+        Siguiente <Icon name="arrow-right" />
       </button>
     </div>
   );
@@ -106,7 +108,7 @@ export function Table<T>({
           <thead role={role('rowgroup')}>
             <tr role={role('row')}>
               {columns.map((c) => (
-                <th key={c.key} role={role('columnheader')} style={{ width: c.width, textAlign: c.align ?? 'left' }}>
+                <th key={c.key} role={role('columnheader')} className={cellClass(c)} style={{ width: c.width, textAlign: c.align ?? 'left' }}>
                   {c.header}
                 </th>
               ))}

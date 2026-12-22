@@ -1,4 +1,7 @@
 import { Chess, DEFAULT_POSITION, validateFen, type Square } from 'chess.js';
+import { sanEs } from './san';
+
+export { sanEs };
 
 /**
  * Ajedrez en el navegador (chess.js, BSD-2) para la pizarra del docente, el visor de partidas y la revisión de
@@ -8,12 +11,8 @@ import { Chess, DEFAULT_POSITION, validateFen, type Square } from 'chess.js';
 export const INITIAL_FEN = DEFAULT_POSITION;
 export const FILES = 'abcdefgh';
 
-/** Letra de cada pieza en inglés (SAN) → español: Rey, Dama, Torre, Alfil, Caballo. La «O» del enroque no cambia. */
-const ES: Record<string, string> = { K: 'R', Q: 'D', R: 'T', B: 'A', N: 'C' };
+/** Letra de cada pieza en español → inglés (SAN). */
 const EN: Record<string, string> = { R: 'K', D: 'Q', T: 'R', A: 'B', C: 'N' };
-
-/** "Nf3" → "Cf3", "exd8=Q+" → "exd8=D+", "O-O" → "O-O". */
-export const sanEs = (san: string) => san.replace(/[KQRBN]/g, (c) => ES[c]);
 
 /** "Cf3" → "Nf3", "Txe8" → "Rxe8" (también acepta la notación inglesa tal cual: la «R» se lee como torre). */
 export const sanEn = (san: string) => san.replace(/[RDTAC]/g, (c) => EN[c]);

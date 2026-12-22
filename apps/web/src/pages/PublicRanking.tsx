@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { BrandLink } from '../components/BackLink';
 import { Ranking } from './Ranking';
 
 /**
@@ -8,7 +9,7 @@ import { Ranking } from './Ranking';
 export const PublicRanking = () => (
   <main className="cq-public-main">
     <header className="cq-public-header">
-      <Link to="/">♔ ChessQuery</Link>
+      <BrandLink />
       <Link to="/">Entrar</Link>
     </header>
     <Ranking publicView />

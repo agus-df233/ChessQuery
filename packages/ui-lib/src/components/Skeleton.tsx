@@ -13,7 +13,7 @@ export const Skeleton = ({ width, height = 14, rounded, className, style, ...res
     style={{
       width: typeof width === 'number' ? `${width}px` : width ?? '100%',
       height: typeof height === 'number' ? `${height}px` : height,
-      borderRadius: rounded ? 999 : 6,
+      borderRadius: rounded ? 999 : 'var(--r-sm)',
       ...style,
     }}
     {...rest}

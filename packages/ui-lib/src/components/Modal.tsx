@@ -1,4 +1,5 @@
 import { ReactNode, useEffect, useId, useRef } from 'react';
+import { Icon } from './Icon';
 import { useFocusTrap } from '../utils/useFocusTrap';
 import { usePresence } from '../utils/usePresence';
 
@@ -42,7 +43,7 @@ const ModalHeader = ({ id: titleId, title, onClose }: { id: string; title: React
       style={{ padding: '4px 8px' }}
       aria-label="Cerrar"
     >
-      ✕
+      <Icon name="x" />
     </button>
   </div>
 );

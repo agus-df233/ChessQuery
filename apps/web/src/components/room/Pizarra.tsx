@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
-import { Button } from '@chessquery/ui-lib';
+import { Icon, Button } from '@chessquery/ui-lib';
 import { roomsApi } from '../../api/rooms';
 import type { DemoView, RoomView } from '../../api/roomTypes';
 import { Board, NO_MARKS, parseMarks, type Marks } from '../chess/Board';
@@ -68,10 +68,10 @@ const LineNav = ({ state, set }: { state: DemoState; set: (patch: Partial<DemoSt
   return (
     <div className="cq-pizarra-line">
       <div className="cq-actions" role="group" aria-label="Recorrer la línea">
-        <Button size="sm" variant="secondary" onClick={() => go(0)} disabled={state.cursor === 0}>⏮ Inicio</Button>
-        <Button size="sm" variant="secondary" onClick={() => go(state.cursor - 1)} disabled={state.cursor === 0}>◀ Atrás</Button>
-        <Button size="sm" variant="secondary" onClick={() => go(state.cursor + 1)} disabled={state.cursor >= state.moves.length}>Adelante ▶</Button>
-        <Button size="sm" variant="secondary" onClick={() => go(state.moves.length)} disabled={state.cursor >= state.moves.length}>Final ⏭</Button>
+        <Button size="sm" variant="secondary" onClick={() => go(0)} disabled={state.cursor === 0}><Icon name="skip-back" /> Inicio</Button>
+        <Button size="sm" variant="secondary" onClick={() => go(state.cursor - 1)} disabled={state.cursor === 0}><Icon name="caret-left" /> Atrás</Button>
+        <Button size="sm" variant="secondary" onClick={() => go(state.cursor + 1)} disabled={state.cursor >= state.moves.length}>Adelante <Icon name="caret-right" /></Button>
+        <Button size="sm" variant="secondary" onClick={() => go(state.moves.length)} disabled={state.cursor >= state.moves.length}>Final <Icon name="skip-forward" /></Button>
         <Button size="sm" variant="ghost" onClick={() => set({ moves: [], cursor: 0 })} disabled={!state.moves.length}>Borrar línea</Button>
       </div>
       {labels.length > 0 && (

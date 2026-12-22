@@ -110,7 +110,7 @@ describe('pizarra del docente', () => {
     vi.useRealTimers();
     await waitFor(() => expect(onSaved).toHaveBeenCalled());
     // Ir al inicio de la línea
-    fireEvent.click(screen.getByRole('button', { name: '⏮ Inicio' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Inicio' }));
     expect(screen.getByRole('button', { name: 'e4, rey blanco' })).toBeInTheDocument();
     expect(await axe(container)).toHaveNoViolations();
   });

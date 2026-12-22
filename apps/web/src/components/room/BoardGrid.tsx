@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Button } from '@chessquery/ui-lib';
+import { Icon, Button } from '@chessquery/ui-lib';
 import type { RoomBoard } from '../../api/roomTypes';
 import { ChessClock } from '../game/ChessClock';
 import { isDarkSquare, piecesFromFen } from '../game/PlayBoard';
@@ -87,9 +87,9 @@ export const BoardGrid = ({ boards, actions }: { boards: RoomBoard[]; actions?: 
       </div>
       {pages > 1 && (
         <nav className="cq-actions" aria-label="Páginas de tableros" style={{ justifyContent: 'center', marginTop: 12 }}>
-          <Button size="sm" variant="secondary" disabled={current === 0} onClick={() => setPage(current - 1)}>← Anteriores</Button>
+          <Button size="sm" variant="secondary" disabled={current === 0} onClick={() => setPage(current - 1)}><Icon name="arrow-left" /> Anteriores</Button>
           <span aria-live="polite">Tableros {current * BOARDS_PER_PAGE + 1}–{Math.min(boards.length, (current + 1) * BOARDS_PER_PAGE)} de {boards.length}</span>
-          <Button size="sm" variant="secondary" disabled={current === pages - 1} onClick={() => setPage(current + 1)}>Siguientes →</Button>
+          <Button size="sm" variant="secondary" disabled={current === pages - 1} onClick={() => setPage(current + 1)}>Siguientes <Icon name="arrow-right" /></Button>
         </nav>
       )}
     </section>

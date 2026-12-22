@@ -1,7 +1,7 @@
 import { Suspense, lazy, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Badge, Button, Card, Skeleton } from '@chessquery/ui-lib';
+import { Icon, Badge, Button, Card, Skeleton } from '@chessquery/ui-lib';
 import { roomsApi } from '../api/rooms';
 import type { RoomBoard, RoomView } from '../api/roomTypes';
 import { QueryPending, QueryState, isGone } from '../components/QueryState';
@@ -14,6 +14,7 @@ import { roomKey, useLiveRoom } from '../components/room/useLiveRoom';
 import { CATEGORY_LABEL } from '../lib/timeControl';
 import { newest } from '../lib/versioned';
 import { useConfirm } from '../components/useConfirm';
+import { BackLink } from '../components/BackLink';
 
 // La pizarra trae chess.js: se carga recién al abrir una sala
 const PizarraEditor = lazy(() => import('../components/room/Pizarra').then((m) => ({ default: m.PizarraEditor })));
@@ -29,7 +30,7 @@ export const OrganizerRooms = () => {
   });
   return (
     <div className="cq-page">
-      <p><Link to="/club">← Mi club</Link></p>
+      <BackLink to="/club">Mi club</BackLink>
       <h1>Salas de juego</h1>
       <p className="cq-muted">
         Para una clase o una práctica: despliegas tableros, tus alumnos entran con un código y tú los asignas. Ves todos los
@@ -78,11 +79,11 @@ const SeatPicker = ({ room, board, onAssign }: { room: RoomView; board: RoomBoar
 /** La pizarra del docente y el botón para abrirla en el proyector. */
 const DemoCard = ({ room, onSaved }: { room: RoomView; onSaved: (r: RoomView) => void }) => (
   <Card header="Pizarra del docente">
-    <div className="cq-actions">
+    <div className="cq-actions" style={{ marginBottom: 12 }}>
       <p className="cq-muted" style={{ margin: 0 }}>Arma una posición o analiza una línea: la sala la ve en vivo cuando la muestras.</p>
       {/* window.open sin noopener: la ventana nueva hereda la sesión (sessionStorage) y no pide entrar de nuevo */}
       <Button size="sm" variant="secondary" onClick={() => window.open(`/club/salas/${room.id}/pizarra?modo=proyector`, `pizarra-${room.id}`)}>
-        Abrir en el proyector ↗
+        Abrir en el proyector <Icon name="arrow-square-out" />
       </Button>
     </div>
     <Suspense fallback={<Skeleton height={320} />}>
@@ -176,7 +177,7 @@ export const OrganizerRoom = () => {
 
   return (
     <div className="cq-page">
-      <p><Link to="/club/salas">← Salas de juego</Link></p>
+      <BackLink to="/club/salas">Salas de juego</BackLink>
       <div className="cq-actions">
         <h1 style={{ margin: 0 }}>{r.name}</h1>
         <Badge>{CATEGORY_LABEL[r.category]} {r.initialSeconds / 60}+{r.incrementSeconds}</Badge>

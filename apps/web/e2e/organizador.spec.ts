@@ -100,6 +100,10 @@ test('organizador: club, roster, torneo suizo completo, TRF y vista pública', a
   await captureBoth(sala, 'torneo-publico');
   await expectAccessible(sala);
   await sala.goto('/torneos');
+  // El buscador aparece cuando la lista es larga (la base local acumula torneos de otras corridas)
+  await expect(sala.getByRole('listitem').first()).toBeVisible();
+  const buscar = sala.getByLabel('Buscar torneo');
+  if (await buscar.isVisible()) await buscar.fill(`Abierto E2E ${RUN}`);
   await expect(sala.getByText(`Abierto E2E ${RUN}`)).toBeVisible();
   await expect(sala.getByText('ABIERTO FICTICIO E2E').or(sala.getByText('Sin torneos federados próximos.'))).toBeVisible();
   await captureBoth(sala, 'torneos-publico');

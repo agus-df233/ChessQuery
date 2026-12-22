@@ -7,19 +7,19 @@ export interface EmptyStateProps {
   action?: ReactNode;
 }
 
-export const EmptyState = ({ icon = '♟', title, description, action }: EmptyStateProps) => (
+export const EmptyState = ({ icon, title, description, action }: EmptyStateProps) => (
   <div
     style={{
       textAlign: 'center',
-      padding: '48px 24px',
+      padding: '24px 16px',
       color: 'var(--text-muted)',
       display: 'flex',
       flexDirection: 'column',
       alignItems: 'center',
-      gap: 10,
+      gap: 8,
     }}
   >
-    <div style={{ fontSize: 42, opacity: 0.6 }}>{icon}</div>
+    {icon && <div style={{ fontSize: 32 }}>{icon}</div>}
     <div
       style={{
         fontFamily: 'var(--font-head)',
@@ -30,7 +30,7 @@ export const EmptyState = ({ icon = '♟', title, description, action }: EmptySt
     >
       {title}
     </div>
-    {description && <div style={{ fontSize: 13, maxWidth: 360 }}>{description}</div>}
+    {description && <div style={{ fontSize: 14, maxWidth: '44ch' }}>{description}</div>}
     {action && <div style={{ marginTop: 8 }}>{action}</div>}
   </div>
 );

@@ -12,6 +12,7 @@ import { CATEGORY_LABEL } from '../lib/timeControl';
 import { RoomList } from '../components/room/RoomList';
 import { QueryPending, QueryState, isGone } from '../components/QueryState';
 import { Field } from '../components/Field';
+import { BackLink } from '../components/BackLink';
 
 // La pizarra trae chess.js: se carga solo si el docente la está mostrando
 const PizarraView = lazy(() => import('../components/room/Pizarra').then((m) => ({ default: m.PizarraView })));
@@ -106,7 +107,7 @@ export const RoomPage = () => {
   if (r.organizer) return <Navigate to={`/club/salas/${id}`} replace />;
   return (
     <div className="cq-page">
-      <p><Link to="/app/salas">← Salas</Link></p>
+      <BackLink to="/app/salas">Salas</BackLink>
       <div className="cq-actions">
         <h1 style={{ margin: 0 }}>{r.name}</h1>
         <Badge>{CATEGORY_LABEL[r.category]} {r.initialSeconds / 60}+{r.incrementSeconds}</Badge>
