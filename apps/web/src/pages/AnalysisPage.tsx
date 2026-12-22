@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useState, type ReactNode } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { Button, Icon } from '@chessquery/ui-lib';
 import { Board } from '../components/chess/Board';
 import { BrandLink } from '../components/BackLink';
@@ -8,6 +8,8 @@ import { AnalysisBoard, StepNav } from '../components/analysis/AnalysisBoard';
 import { MoveTree } from '../components/analysis/MoveTree';
 import { OpenPgnDialog } from '../components/analysis/OpenPgnDialog';
 import { PositionEditor } from '../components/analysis/PositionEditor';
+import { SaveBar } from '../components/analysis/SaveBar';
+import { SavedAnalyses } from '../components/analysis/SavedAnalyses';
 import { ShareDialog } from '../components/analysis/ShareDialog';
 import { placePiece } from '../components/analysis/position';
 import { useAnalysis, type AnalysisDesk } from '../components/analysis/useAnalysis';
@@ -100,7 +102,7 @@ const SetupBoard = ({ desk, onDone }: { desk: AnalysisDesk; onDone: () => void }
   );
 };
 
-const PlayArea = ({ desk, marking }: { desk: AnalysisDesk; marking: boolean }) => (
+const PlayArea = ({ desk, marking, actions }: { desk: AnalysisDesk; marking: boolean; actions: ReactNode }) => (
   <div className="cq-pizarra">
     <div className="cq-pizarra-board">
       <AnalysisBoard desk={desk} marking={marking} />
@@ -114,12 +116,13 @@ const PlayArea = ({ desk, marking }: { desk: AnalysisDesk; marking: boolean }) =
       <p role="status" className="cq-analysis-status">{statusOf(desk.line)}</p>
       {marking && <p className="cq-muted">Toca dos casillas para una flecha, o la misma dos veces para marcarla. Se borran al cambiar de jugada.</p>}
       <LinePanel desk={desk} />
+      {actions}
       <FileActions desk={desk} />
     </div>
   </div>
 );
 
-const Workbench = ({ desk }: { desk: AnalysisDesk }) => {
+const Workbench = ({ desk, actions }: { desk: AnalysisDesk; actions: ReactNode }) => {
   const [mode, setMode] = useState<Mode>('jugar');
   return (
     <>
@@ -129,7 +132,7 @@ const Workbench = ({ desk }: { desk: AnalysisDesk }) => {
         ))}
       </div>
       {desk.notice && <p role={desk.notice.error ? 'alert' : 'status'} className={desk.notice.error ? 'cq-error-text' : 'cq-muted'}>{desk.notice.text}</p>}
-      {mode === 'armar' ? <SetupBoard desk={desk} onDone={() => setMode('jugar')} /> : <PlayArea desk={desk} marking={mode === 'marcar'} />}
+      {mode === 'armar' ? <SetupBoard desk={desk} onDone={() => setMode('jugar')} /> : <PlayArea desk={desk} marking={mode === 'marcar'} actions={actions} />}
     </>
   );
 };
@@ -165,7 +168,8 @@ const AnalysisScreen = () => {
   );
 };
 
-const AnalysisDeskPage = () => {
+/** `account`: dentro de la app se guarda en la cuenta; sin sesión se ofrece entrar, y el borrador espera en el equipo. */
+const AnalysisDeskPage = ({ account }: { account: boolean }) => {
   const desk = useAnalysis();
   const title = titleOf(desk);
   return (
@@ -174,13 +178,15 @@ const AnalysisDeskPage = () => {
         <h1 style={{ margin: 0 }}>{title ?? 'Tablero de análisis'}</h1>
         <p className="cq-muted" style={{ margin: 0 }}>{title ? 'Prueba otras jugadas: la partida original queda intacta.' : 'Juega por los dos lados y prueba variantes.'}</p>
       </div>
-      <Workbench desk={desk} />
+      <Workbench desk={desk} actions={account ? <SaveBar desk={desk} title={title} />
+        : <p style={{ margin: 0 }}><Link to="/app/analisis">Guardar en mi cuenta</Link></p>} />
+      {account && <SavedAnalyses desk={desk} />}
     </div>
   );
 };
 
 /** /app/analisis: el tablero dentro de la app. */
-export const AnalysisPage = () => <AnalysisDeskPage />;
+export const AnalysisPage = () => <AnalysisDeskPage account />;
 
 /** /analisis: el tablero sin cuenta, o la pantalla para el proyector con `?modo=`. */
 export const PublicAnalysisPage = () => {
@@ -189,7 +195,7 @@ export const PublicAnalysisPage = () => {
   return (
     <main className="cq-page cq-public-page">
       <BrandLink />
-      <AnalysisDeskPage />
+      <AnalysisDeskPage account={false} />
     </main>
   );
 };

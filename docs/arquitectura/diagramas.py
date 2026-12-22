@@ -194,8 +194,8 @@ def _vpc(s: Svg) -> None:
 
 def _eventos_y_etl(s: Svg) -> None:
     s.icon(1150, 200, "aws-sns", "SNS · chess-events", ["sobre ChessEvent", "filtro por eventType"], color=AWS["integracion"])
-    s.icon(1360, 200, "aws-sqs", "SQS · 4 colas con DLQ", ["users-elo · users-rating", "tournament-federation",
-                                                           "tournament-players"], color=AWS["integracion"])
+    s.icon(1360, 200, "aws-sqs", "SQS · 5 colas con DLQ", ["users-elo · users-rating", "tournament-federation",
+                                                           "tournament-players · game-players"], color=AWS["integracion"])
     s.path([(1030, 300), (1060, 300), (1060, 215), (1126, 215)], "publican", lx=1060, ly=262)
     s.path([(1174, 222), (1336, 222)], "filtro", lx=1255, ly=222)
     s.path([(1360, 312), (1360, 335), (1032, 335)], "consumen (idempotentes)", lx=1310, ly=335)

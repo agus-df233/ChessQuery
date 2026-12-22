@@ -33,6 +33,7 @@ const ScoresheetPage = lazy(() => import('./pages/ScoresheetPage').then((m) => (
 const PublicGamePage = lazy(() => import('./pages/PublicGamePage').then((m) => ({ default: m.PublicGamePage })));
 const AnalysisPage = lazy(() => import('./pages/AnalysisPage').then((m) => ({ default: m.AnalysisPage })));
 const PublicAnalysisPage = lazy(() => import('./pages/AnalysisPage').then((m) => ({ default: m.PublicAnalysisPage })));
+const SharedAnalysisPage = lazy(() => import('./pages/SharedAnalysisPage').then((m) => ({ default: m.SharedAnalysisPage })));
 const lazyPage = (page: React.ReactNode) => <Suspense fallback={<Skeleton height={320} />}>{page}</Suspense>;
 
 /** Rutas: `/`, `/ranking`, `/torneos` y `/analisis` públicas; `/app/**` jugador; `/club/**` organizador (o su creación). */
@@ -45,6 +46,7 @@ export const App = () => (
     <Route path="/torneos/:id/pantalla" element={lazyPage(<TournamentScreen />)} />
     <Route path="/torneos/:id/partidas/:round/:board" element={lazyPage(<PublicGamePage />)} />
     <Route path="/analisis" element={lazyPage(<PublicAnalysisPage />)} />
+    <Route path="/analisis/c/:token" element={lazyPage(<SharedAnalysisPage />)} />
     <Route path="/app/*" element={<RequireAuth><Layout><Routes>
       <Route index element={<Dashboard />} />
       <Route path="perfil" element={<ProfileEdit />} />

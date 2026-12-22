@@ -5,6 +5,7 @@ import cl.chessquery.common.api.ApiException;
 import cl.chessquery.common.rating.TimeControlCategory;
 import cl.chessquery.game.GameQueries;
 import cl.chessquery.game.GameService;
+import cl.chessquery.game.ShareTokens;
 import cl.chessquery.game.api.GameDtos.ColorChoice;
 import cl.chessquery.game.api.GameDtos.GameView;
 import cl.chessquery.game.domain.Game;
@@ -17,11 +18,9 @@ import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.security.SecureRandom;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
-import java.util.Base64;
 import java.util.List;
 
 /**
@@ -33,7 +32,6 @@ import java.util.List;
 @RequiredArgsConstructor
 public class OpenChallengeService {
 
-    private static final SecureRandom RANDOM = new SecureRandom();
     static final int MAX_OPEN_PER_PLAYER = 3;
 
     private final OpenChallengeRepository challenges;
@@ -52,7 +50,7 @@ public class OpenChallengeService {
             throw ApiException.conflict("TOO_MANY_OPEN_CHALLENGES", "Ya tienes " + MAX_OPEN_PER_PLAYER + " desafíos abiertos");
         }
         OpenChallenge c = new OpenChallenge();
-        c.setToken(newToken());
+        c.setToken(ShareTokens.next());
         c.setChallengerId(me.playerId());
         c.setChallengerName(users.player(me.playerId()).publicName());
         c.setMinutes(req.minutes());
@@ -132,11 +130,5 @@ public class OpenChallengeService {
         return new OpenChallengeView(c.getToken(), c.getChallengerId(), c.getChallengerName(), c.getMinutes(),
                 c.getIncrementSeconds(), TimeControlCategory.of(c.getMinutes() * 60, c.getIncrementSeconds()),
                 c.getColor(), c.isRated(), status, c.getGameId(), expiresAt(c), c.getChallengerId() == me.playerId());
-    }
-
-    private static String newToken() {
-        byte[] bytes = new byte[16];
-        RANDOM.nextBytes(bytes);
-        return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
     }
 }

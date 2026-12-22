@@ -9,7 +9,7 @@
 /* Especificidad baja a propósito (:where): los estados (foco, error, válido) de más abajo deben poder ganarle.
    Controles de formulario: mismo estilo dentro y fuera de .cq-form (resultados de mesa, filtros, asignación de tableros) y
    alto táctil de 40 px. En el celular, fuente de 16 px: con menos, iOS hace zoom al enfocar. */
-.cq-form input, .cq-form select, .cq-form textarea, .cq-input, .main textarea,
+.cq-form input, .cq-form select, .cq-form textarea, .cq-input, .cq-pizarra-side :is(input, select, textarea), .main textarea,
 .main select, .cq-public select,
 .main input:where(:not([type='checkbox']):not([type='radio']):not([type='file'])),
 .cq-public input:where(:not([type='checkbox']):not([type='radio'])) {
@@ -18,7 +18,7 @@
 }
 .main select:focus-visible, .cq-public select:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 @media (max-width: 640px) {
-  .cq-form input, .cq-form select, .cq-form textarea, .cq-input, .main select, .main input, .cq-public select, .cq-public input { font-size: 16px; }
+  .cq-form input, .cq-form select, .cq-form textarea, .cq-input, .cq-pizarra-side :is(input, select, textarea), .main select, .main input, .cq-public select, .cq-public input { font-size: 16px; }
   .table-stack select { width: 100%; }
 }
 /* Coronación: cuatro piezas como botones */
@@ -356,6 +356,7 @@ div.cq-sq { cursor: default; }
 .cq-tree p { margin: 0 0 4px; line-height: 1.7; }
 .cq-tree-variation { color: var(--cq-muted); border-inline-start: 2px solid var(--border-hi); padding-inline-start: 8px; }
 .cq-tree-comment { font-style: italic; overflow-wrap: anywhere; }
+.cq-saved-title { padding-inline: 0; font-weight: 600; text-align: start; overflow-wrap: anywhere; }
 .cq-share-qr { display: grid; justify-items: center; margin-top: 12px; }
 .cq-share-qr img { background: #fff; padding: 8px; border-radius: var(--r-sm); }
 .cq-turn-check { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; }

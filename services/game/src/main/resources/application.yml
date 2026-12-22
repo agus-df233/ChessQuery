@@ -33,6 +33,9 @@ spring:
 chessquery:
   events:
     topic-arn: ${CHESS_EVENTS_TOPIC_ARN:arn:aws:sns:us-east-1:000000000000:chess-events}
+    queues:
+      # player.deleted y player.merged: los análisis se borran con la cuenta o siguen al perfil que queda
+      players: ${GAME_PLAYERS_QUEUE:game-players}
   auth:
     # users resuelve sub → playerId y entrega nombres y ratings (/internal, con X-Internal-Token)
     users-url: ${USERS_URL:http://localhost:8081}

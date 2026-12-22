@@ -20,3 +20,5 @@ export const onDraftChange = (listener: (value: string | null) => void) => {
 /** Partida que se abre en el tablero de análisis: viaja en el estado del enlace, nunca en la URL (trae nombres). */
 export interface GameToAnalyze { moves: string[]; white: string; black: string; side?: 'white' | 'black' }
 export const analyzeState = (game: GameToAnalyze) => ({ analizar: game });
+/** Un análisis compartido por enlace, ya descargado. */
+export const sharedState = (pgn: string) => ({ compartido: pgn });

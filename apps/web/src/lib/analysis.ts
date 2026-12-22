@@ -10,7 +10,11 @@ export interface MoveNode { san: string; comment?: string; children: MoveNode[] 
 /** Datos de la partida (Blancas, Negras, Resultado…); se quedan en el dispositivo y no viajan en los enlaces. */
 export type Headers = Record<string, string>;
 /** `path`: dónde está parado quien analiza, como índices de hijo desde la posición inicial ([] = antes de jugar). */
-export interface Analysis { fen: string; headers: Headers; comment?: string; children: MoveNode[]; path: number[] }
+export interface Analysis {
+  fen: string; headers: Headers; comment?: string; children: MoveNode[]; path: number[];
+  /** El guardado de la cuenta del que viene: los cambios vuelven a él. Una partida nueva no lo hereda. */
+  saved?: { id: number; title: string };
+}
 
 type Parent = { children: MoveNode[]; comment?: string };
 

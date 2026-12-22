@@ -1,31 +1,44 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
 import * as axeMatchers from 'vitest-axe/matchers';
 
 vi.mock('./lib/download', () => ({ downloadPgn: vi.fn() }));
+vi.mock('./api/hooks', () => ({ useMe: () => ({ data: { organizer: true } }) }));
+vi.mock('./api/rooms', () => ({ roomsApi: { mine: vi.fn(), demo: vi.fn() } }));
+vi.mock('./api/analyses', async (original) => ({
+  ...await original<typeof import('./api/analyses')>(),
+  analysesApi: { mine: vi.fn(), get: vi.fn(), create: vi.fn(), update: vi.fn(), remove: vi.fn(), share: vi.fn(), unshare: vi.fn(), exportAll: vi.fn(), shared: vi.fn() },
+}));
 
 import { readDesk } from './components/analysis/useAnalysis';
 import { analyzeState, forgetDraft, readStoredDraft } from './lib/analysisDraft';
 import { downloadPgn } from './lib/download';
 import { AnalysisPage, PublicAnalysisPage } from './pages/AnalysisPage';
+import { SharedAnalysisPage } from './pages/SharedAnalysisPage';
+import { analysesApi, type AnalysisView } from './api/analyses';
+import { roomsApi } from './api/rooms';
+import type { RoomView } from './api/roomTypes';
 
 expect.extend(axeMatchers);
 
 /** Tablero de análisis: jugar, variantes, deshacer, armar, marcar, abrir y compartir, borrador y proyector, con axe. */
 type Entry = string | { pathname: string; hash?: string; search?: string; state?: unknown };
 const open = (entry: Entry = '/analisis') => render(
-  <MemoryRouter initialEntries={[entry]}><Routes>
+  <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><MemoryRouter initialEntries={[entry]}><Routes>
     <Route path="/analisis" element={<PublicAnalysisPage />} /><Route path="/app/analisis" element={<AnalysisPage />} />
-  </Routes></MemoryRouter>,
+    <Route path="/analisis/c/:token" element={<SharedAnalysisPage />} />
+  </Routes></MemoryRouter></QueryClientProvider>,
 );
+const api = vi.mocked(analysesApi);
 const square = (name: string) => screen.getByRole('button', { name });
 const move = (from: string, to: string) => { fireEvent.click(square(from)); fireEvent.click(square(to)); };
 const click = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
 
-beforeEach(() => localStorage.clear());
-afterEach(() => vi.restoreAllMocks());
+beforeEach(() => { localStorage.clear(); api.mine.mockResolvedValue([]); });
+afterEach(() => { vi.restoreAllMocks(); vi.clearAllMocks(); });
 
 describe('tablero de análisis', () => {
   it('se juega por los dos lados, muestra a dónde puede ir la pieza y no deja jugadas ilegales', async () => {
@@ -218,5 +231,99 @@ describe('pantalla para el proyector', () => {
     click('Jugada anterior');
     expect(screen.getByText('1. e4')).toBeInTheDocument();
     expect(await axe(container)).toHaveNoViolations();
+  });
+});
+
+describe('análisis guardados en la cuenta', () => {
+  const saved: AnalysisView = { id: 7, title: 'Italiana', pgn: '1. e4 e5 2. Nf3 *', shareToken: null, updatedAt: '2026-12-22T12:00:00Z' };
+
+  it('guarda con un nombre, luego actualiza el mismo y una partida nueva no lo pisa', async () => {
+    api.create.mockResolvedValue(saved);
+    api.update.mockResolvedValue(saved);
+    const { container } = open('/app/analisis');
+    move('e2, peón blanco', 'e4, vacía');
+    click('Guardar');
+    fireEvent.change(screen.getByLabelText('Nombre'), { target: { value: ' Italiana ' } });
+    click('Guardar en mi cuenta');
+    await screen.findByText('Guardado: Italiana');
+    expect(api.create.mock.calls[0][0]).toMatchObject({ title: 'Italiana', pgn: expect.stringContaining('1. e4') });
+    move('e7, peón negro', 'e5, vacía');
+    click('Guardar cambios');
+    await waitFor(() => expect(api.update).toHaveBeenCalledWith(7, expect.objectContaining({ pgn: expect.stringContaining('1. e4 e5') })));
+    click('Empezar de nuevo');
+    expect(screen.queryByRole('button', { name: 'Guardar cambios' })).toBeNull();
+    click('Deshacer');
+    expect(square('Guardar cambios')).toBeInTheDocument();
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it('si no se pudo guardar lo dice y el nombre queda escrito', async () => {
+    api.create.mockRejectedValue({ status: 409, error: 'TOO_MANY_ANALYSES', message: 'Ya tienes 100 análisis guardados: borra alguno para guardar otro' });
+    open('/app/analisis');
+    click('Guardar');
+    click('Guardar en mi cuenta');
+    expect(await screen.findByRole('alert')).toHaveTextContent('Ya tienes 100 análisis');
+    expect(screen.getByLabelText<HTMLInputElement>('Nombre').value).toMatch(/^Análisis del/);
+  });
+
+  it('abre, comparte, deja de compartir, borra y descarga los guardados', async () => {
+    api.mine.mockResolvedValue([saved]);
+    api.get.mockResolvedValue(saved);
+    api.share.mockResolvedValue({ ...saved, shareToken: 'tok-123' });
+    api.unshare.mockResolvedValue(saved);
+    api.remove.mockResolvedValue(undefined);
+    api.exportAll.mockResolvedValue('1. e4 *');
+    const { container } = open('/app/analisis');
+    fireEvent.click(await screen.findByRole('button', { name: 'Italiana' }));
+    await screen.findByText(/Abriste «Italiana»/);
+    expect(square('2. Cf3')).toBeInTheDocument();
+
+    click('Compartir Italiana');
+    click('Crear enlace');
+    await waitFor(() => expect(screen.getByLabelText<HTMLInputElement>('Enlace').value).toMatch(/\/analisis\/c\/tok-123$/));
+    expect(await axe(container)).toHaveNoViolations();
+    click('Dejar de compartir');
+    await waitFor(() => expect(api.unshare).toHaveBeenCalledWith(7));
+
+    click('Descargar todos en PGN');
+    await waitFor(() => expect(downloadPgn).toHaveBeenCalledWith('1. e4 *', 'mis-analisis.pgn'));
+    click('Borrar Italiana');
+    fireEvent.click(within(await screen.findByRole('dialog', { name: '¿Borrar este análisis?' })).getByRole('button', { name: 'Borrar' }));
+    await waitFor(() => expect(api.remove).toHaveBeenCalledWith(7));
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Guardar cambios' })).toBeNull());
+  });
+
+  it('el docente envía la línea a la pizarra de una sala abierta', async () => {
+    const room = (id: number, name: string, status: string) => ({ id, name, status });
+    vi.mocked(roomsApi.mine).mockResolvedValue({ organized: [room(1, 'Taller', 'OPEN'), room(2, 'Antigua', 'CLOSED')], joined: [] } as never);
+    vi.mocked(roomsApi.demo).mockResolvedValue({ name: 'Taller' } as RoomView);
+    open('/app/analisis');
+    move('e2, peón blanco', 'e4, vacía');
+    fireEvent.change(screen.getByLabelText('Comentario de esta jugada'), { target: { value: 'al centro' } });
+    click('Flechas y casillas');
+    fireEvent.click(square('d4, vacía')); fireEvent.click(square('d4, vacía'));
+    click('Enviar a mi sala');
+    fireEvent.click(await screen.findByRole('button', { name: 'Enviar a Taller' }));
+    await screen.findByText('Taller ya lo ve en la pizarra.');
+    expect(screen.queryByText('Antigua')).toBeNull();
+    expect(roomsApi.demo).toHaveBeenCalledWith(1, expect.objectContaining({ moves: ['e4'], cursor: 1, note: 'al centro', visible: true, marks: '{"arrows":[],"squares":["d4"]}' }));
+  });
+
+  it('sin salas abiertas dice cómo abrir una', async () => {
+    vi.mocked(roomsApi.mine).mockResolvedValue({ organized: [], joined: [] });
+    open('/app/analisis');
+    click('Enviar a mi sala');
+    expect(await screen.findByRole('link', { name: 'Abrir una sala' })).toHaveAttribute('href', '/club/salas');
+  });
+
+  it('un enlace compartido se abre como copia propia; si se revocó, lo dice', async () => {
+    api.shared.mockResolvedValue({ pgn: '1. d4 {ojo} *' });
+    const { unmount } = open('/analisis/c/tok-123');
+    expect(await screen.findByRole('button', { name: '1. d4' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Guardar en mi cuenta' })).toHaveAttribute('href', '/app/analisis');
+    unmount();
+    api.shared.mockRejectedValue({ status: 404, error: 'ANALYSIS_NOT_FOUND', message: 'Ese análisis no existe' });
+    open('/analisis/c/viejo');
+    expect(await screen.findByText('Ese análisis ya no se comparte')).toBeInTheDocument();
   });
 });

@@ -4,7 +4,8 @@
     "users-elo": ["elo.updated"],
     "users-rating": ["rating.updated"],
     "tournament-federation": ["federation.tournament.published"],
-    "tournament-players": ["player.merged"]
+    "tournament-players": ["player.merged"],
+    "game-players": ["player.deleted", "player.merged"]
   },
   "lambdas": {
     "federation-lookup": ["federation.lookup.requested"],

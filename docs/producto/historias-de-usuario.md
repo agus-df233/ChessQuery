@@ -202,6 +202,21 @@ o en un entorno de demo aislado, nunca mezcla datos con cuentas reales.
 **HU-59 · criterios:** pide solo nombre del club, comuna y correo; casilla de consentimiento explícita; el correo no se
 comparte con terceros; el fundador ve la lista y la exporta.
 
+## E11 · Tablero de análisis
+
+Pedido del 22-12-2026: probar jugadas sin crear un desafío, en el taller y en el uso diario. HU-68 a HU-86 siguen reservadas.
+
+| ID | Historia | Estado | Prioridad | Evidencia |
+|---|---|---|---|---|
+| HU-87 | Como visitante quiero mover piezas y probar variantes sin crear una cuenta ni un desafío | ✅ | M | `/analisis`, `analisis.spec.ts` (escritorio, iPhone y Pixel), `analisis.a11y.spec.tsx` |
+| HU-88 | Como jugador quiero analizar una partida terminada con un toque, y abrir o descargar un PGN con variantes | ✅ | M | `GamePage`, `PublicGamePage`, `lib/pgnTree.ts`, `analisis.spec.ts` |
+| HU-89 | Como profe quiero proyectar un análisis, compartirlo con un QR y enviarlo a la pizarra de mi sala | ✅ | M | `/analisis?modo=proyector`, `ShareDialog`, `SendToRoom`, `analisis.spec.ts` |
+| HU-90 | Como jugador quiero guardar mis análisis, compartirlos y dejar de compartirlos cuando quiera | ✅ | S | `/api/games/analyses` (V6), `AnalysisIntegrationTest`, `analisis.spec.ts` |
+
+**Criterios comunes:** jugar distinto crea una variante y nunca borra la línea que estaba; una partida en curso no se
+puede analizar; el enlace no muestra nombres; borrar la cuenta borra los análisis guardados. **Fuera por ahora:** motor de
+evaluación (requiere un ADR y una licencia permisiva, ver `docs/arquitectura/tablero-y-motor.md`).
+
 ---
 
 ## Corte del MVP fundacional

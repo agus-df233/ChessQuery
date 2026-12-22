@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
-import { captureBoth, expectAccessible } from './support/helpers';
-import { type Actor, actor, json, ok } from './support/api';
+import { RUN, captureBoth, expectAccessible } from './support/helpers';
+import { type Actor, actor, apiFor, json, ok } from './support/api';
 
 /**
  * Tablero de análisis: un visitante mueve piezas desde la portada sin cuenta, prueba una variante sin perder la línea,
@@ -88,4 +88,59 @@ test('una partida terminada se analiza con un toque; una en curso, nunca', async
   await expect(played(leo.page, '3… g6')).toBeVisible();
   await expect(played(leo.page, '4. Dxf7#')).toBeVisible();
   await expectAccessible(leo.page);
+});
+
+test('guardado en la cuenta: se comparte y se revoca, llega a la sala, es privado y se borra con la cuenta', async ({ browser }) => {
+  const eva = await actor(browser, 'Evelyn');
+  const otro = await actor(browser, 'Omar');
+  const p = eva.page;
+  await ok(await eva.api.post('/api/organizations', { data: { name: `Taller Análisis ${RUN}` } }));
+  const room = await json(eva.api.post('/api/rooms', { data: { name: `Sala ${RUN}`, boards: 1, minutes: 5, incrementSeconds: 0 } }));
+  await p.goto('/app/analisis');
+  await move(p, 'e2, peón blanco', 'e4, vacía');
+  await p.getByLabel('Comentario de esta jugada').fill('Al centro');
+  await p.getByRole('button', { name: 'Guardar', exact: true }).click();
+  await p.getByLabel('Nombre').fill(`Apertura ${RUN}`);
+  await p.getByRole('button', { name: 'Guardar en mi cuenta' }).click();
+  await expect(p.getByText(`Guardado: Apertura ${RUN}`)).toBeVisible();
+  const [saved] = await json(eva.api.get('/api/games/analyses'));
+
+  // Nadie más lo ve ni lo cambia
+  expect((await otro.api.get(`/api/games/analyses/${saved.id}`)).status()).toBe(404);
+  expect((await otro.api.delete(`/api/games/analyses/${saved.id}`)).status()).toBe(404);
+  expect((await (await apiFor()).get(`/api/games/analyses/${saved.id}`)).status()).toBe(401);
+
+  // El enlace abre una copia sin cuenta; al revocarlo deja de servir
+  await p.getByRole('button', { name: `Compartir Apertura ${RUN}` }).click();
+  await p.getByRole('button', { name: 'Crear enlace' }).click();
+  const link = await p.getByLabel('Enlace').inputValue();
+  const guest = await (await browser.newContext()).newPage();
+  await guest.goto(link);
+  await expect(played(guest, '1. e4')).toBeVisible();
+  await expect(guest.getByText('Al centro').first()).toBeVisible();
+  await expect(guest.getByText(`Apertura ${RUN}`)).toHaveCount(0);
+  await p.getByRole('button', { name: 'Dejar de compartir' }).click();
+  await expect(p.getByLabel('Enlace')).toHaveCount(0);
+  await guest.goto(link);
+  await expect(guest.getByText('Ese análisis ya no se comparte')).toBeVisible();
+
+  // A la pizarra de su sala
+  await p.getByRole('button', { name: 'Enviar a mi sala' }).click();
+  await p.getByRole('button', { name: `Enviar a Sala ${RUN}` }).click();
+  await expect(p.getByText(`Sala ${RUN} ya lo ve en la pizarra.`)).toBeVisible();
+  const { demo } = await json(eva.api.get(`/api/rooms/${room.id}`));
+  expect(demo).toMatchObject({ moves: ['e4'], cursor: 1, note: 'Al centro', visible: true });
+  await p.getByRole('button', { name: 'Cerrar', exact: true }).click();
+  await expectAccessible(p);
+  await captureBoth(p, 'analisis-guardados');
+
+  // Borrar la cuenta borra sus análisis: users avisa por SNS y game los elimina
+  const sofi = await actor(browser, 'Sofi');
+  const mine = await json(sofi.api.post('/api/games/analyses', { data: { title: 'Mío', pgn: '1. d4 *' } }));
+  const { shareToken } = await json(sofi.api.post(`/api/games/analyses/${mine.id}/share`));
+  const anonymous = await apiFor();
+  const shared = () => anonymous.get(`/api/public/games/analyses/${shareToken}`).then((r) => r.status());
+  expect(await shared()).toBe(200);
+  await ok(await sofi.api.delete('/api/users/me'));
+  await expect.poll(shared, { timeout: 30_000 }).toBe(404);
 });

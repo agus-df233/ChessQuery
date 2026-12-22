@@ -16,16 +16,21 @@ const SIDES: Side[] = ['white', 'black', 'turn'];
 const emptyDesk = (): Desk => ({ analysis: newAnalysis(), marks: NO_MARKS, side: 'white' });
 
 const writeDesk = ({ analysis, marks, side }: Desk) =>
-  JSON.stringify({ pgn: writePgn(analysis), en: analysis.path.join('.'), marks: JSON.stringify(marks), side });
+  JSON.stringify({ pgn: writePgn(analysis), en: analysis.path.join('.'), marks: JSON.stringify(marks), side, saved: analysis.saved });
+
+const readSaved = (raw: unknown): Analysis['saved'] => {
+  const { id, title } = (raw ?? {}) as Partial<NonNullable<Analysis['saved']>>;
+  return Number.isSafeInteger(id) && typeof title === 'string' ? { id: id!, title } : undefined;
+};
 
 /** El borrador guardado, validado entero (alguien pudo alterarlo); si no se entiende, un tablero nuevo. */
 export const readDesk = (raw: string | null): Desk => {
   if (!raw) return emptyDesk();
   try {
-    const saved = JSON.parse(raw) as Partial<Record<'pgn' | 'en' | 'marks' | 'side', string>>;
+    const saved = JSON.parse(raw) as Partial<Record<'pgn' | 'en' | 'marks' | 'side', string>> & { saved?: unknown };
     const { analysis } = parsePgn(String(saved.pgn ?? ''));
     const side = SIDES.find((s) => s === saved.side) ?? 'white';
-    return { analysis: withPath(analysis, String(saved.en ?? '')), marks: parseMarks(saved.marks), side };
+    return { analysis: { ...withPath(analysis, String(saved.en ?? '')), saved: readSaved(saved.saved) }, marks: parseMarks(saved.marks), side };
   } catch {
     return emptyDesk();
   }
@@ -33,7 +38,10 @@ export const readDesk = (raw: string | null): Desk => {
 
 /** Lo que trae la navegación: una partida (estado del enlace) o un análisis compartido (fragmento de la URL). */
 const readIncoming = (state: unknown, hash: string): { desk: Partial<Desk> & { analysis: Analysis } } | { error: string } | null => {
-  const game = (state as { analizar?: GameToAnalyze } | null)?.analizar;
+  const { analizar: game, compartido } = (state ?? {}) as { analizar?: GameToAnalyze; compartido?: string };
+  if (compartido) {
+    try { return { desk: { analysis: parsePgn(compartido).analysis } }; } catch { return { error: 'No pudimos leer ese análisis.' }; }
+  }
   if (game) {
     try {
       playLine(INITIAL_FEN, game.moves);
@@ -77,6 +85,7 @@ export const useAnalysis = (follow = false) => {
     /** Ir a otra jugada no se deshace: no cambia nada. */
     go: useCallback((next: Analysis) => patch({ analysis: next, marks: NO_MARKS }), [patch]),
     comment: useCallback((text: string) => patch({ analysis: setComment(analysis, text) }), [patch, analysis]),
+    markSaved: useCallback((saved: Analysis['saved']) => patch({ analysis: { ...analysis, saved } }), [patch, analysis]),
     setMarks: useCallback((marks: Marks) => patch({ marks }), [patch]),
     setSide: useCallback((side: Side) => patch({ side }), [patch]),
     orientation: orientationOf(desk.side, line.chess.fen()),

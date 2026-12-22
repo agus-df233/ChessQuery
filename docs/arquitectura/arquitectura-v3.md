@@ -140,6 +140,7 @@ Fuente de verdad: `docs/events.md`. La topología (qué cola o Lambda recibe qu�
 | cola `users-rating` | `rating.updated` | ETL → users (FIDE, Federación, Lichess y Chess.com) |
 | cola `tournament-federation` | `federation.tournament.published` | ETL → tournament (calendario federativo) |
 | cola `tournament-players` | `player.merged` | users → tournament (un perfil reclamado o unido) |
+| cola `game-players` | `player.deleted`, `player.merged` | users → game (los análisis se borran con la cuenta o pasan al perfil que queda) |
 | Lambda `federation-lookup` | `federation.lookup.requested` | users → ETL (el jugador vinculó su ficha) |
 | Lambda `external-ratings` | `external.ratings.sync.requested` | users → ETL (al vincular Lichess o Chess.com, al sincronizar y una vez al día) |
 

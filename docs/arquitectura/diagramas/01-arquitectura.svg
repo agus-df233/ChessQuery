@@ -97,10 +97,10 @@
 <text x="1150" y="272" font-family="Helvetica, Arial, sans-serif" font-size="10" fill="#3c4043" text-anchor="middle">sobre ChessEvent</text>
 <text x="1150" y="285" font-family="Helvetica, Arial, sans-serif" font-size="10" fill="#3c4043" text-anchor="middle">filtro por eventType</text>
 <use href="#ic-aws-sqs" xlink:href="#ic-aws-sqs" transform="translate(1338.0 200) scale(0.4583333333333333)"/>
-<text x="1360" y="258" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#E7157B" text-anchor="middle">SQS · 4 colas con DLQ</text>
+<text x="1360" y="258" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#E7157B" text-anchor="middle">SQS · 5 colas con DLQ</text>
 <text x="1360" y="272" font-family="Helvetica, Arial, sans-serif" font-size="10" fill="#3c4043" text-anchor="middle">users-elo · users-rating</text>
 <text x="1360" y="285" font-family="Helvetica, Arial, sans-serif" font-size="10" fill="#3c4043" text-anchor="middle">tournament-federation</text>
-<text x="1360" y="298" font-family="Helvetica, Arial, sans-serif" font-size="10" fill="#3c4043" text-anchor="middle">tournament-players</text>
+<text x="1360" y="298" font-family="Helvetica, Arial, sans-serif" font-size="10" fill="#3c4043" text-anchor="middle">tournament-players · game-players</text>
 <polyline points="1030,300 1060,300 1060,215 1126,215" fill="none" stroke="#455a64" stroke-width="1.5" marker-end="url(#flecha)"/>
 <rect x="1032.4" y="252" width="55.2" height="15" rx="3" fill="white" fill-opacity="0.95"/>
 <text x="1060" y="263.5" font-family="Helvetica, Arial, sans-serif" font-size="10.5" fill="#455a64" text-anchor="middle">publican</text>

@@ -136,3 +136,17 @@ son datos unidos con «·», el saludo «Hola, Ana» (voz de marca) y movimiento
 **Pendiente:**
 - El bundle inicial quedó en 156,3 KB por los íconos en línea (límite 161, meta 150).
 - `GET /api/public/tournaments` dice ordenar por estado y solo ordena por fecha, y hace dos consultas por torneo; la web ordena por su cuenta.
+
+## Tablero de análisis (22-12-2026)
+
+- Recorridos E2E en escritorio, iPhone y Pixel: portada → primera jugada, variante, PGN, enlace, proyector y partida terminada →
+  análisis. Guardar, revocar el enlace, enviar a la sala y borrar la cuenta, de punta a punta con SNS y SQS.
+- axe AA sin faltas en el tablero, el armado de posiciones, los diálogos, la lista de guardados y el proyector.
+- Un comentario de PGN con HTML se muestra como texto; un enlace o borrador alterado no rompe la página.
+- La pizarra del docente usa las mismas herramientas y ahora también deja elegir a qué pieza se corona.
+
+**Límites conocidos:**
+- El borrador vive en el navegador: con dos pestañas abiertas queda el de la última que se usó. Se borra al cerrar sesión.
+- El enlace rápido no lleva comentarios; el de un análisis guardado sí (la pantalla lo avisa).
+- Las partidas ya jugadas todavía no reaccionan a `player.deleted` ni a `player.merged` en `game`.
+- **Antes de desplegar esta versión de `game` hay que aplicar Terraform:** agrega la cola `game-players`.

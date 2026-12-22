@@ -254,6 +254,7 @@ module "game" {
   environment = merge(local.service_env, {
     LIVE_MODE                = "apigateway"
     LIVE_MANAGEMENT_ENDPOINT = module.realtime.management_endpoint
+    GAME_PLAYERS_QUEUE       = local.queues["game-players"]
   })
   secrets = merge(local.service_secrets, { ORIGIN_VERIFY = aws_ssm_parameter.origin_secret.arn })
 }

@@ -16,7 +16,7 @@ Chess.com juntos: para quien recién empieza y para quien organiza.**
   <img src="https://img.shields.io/badge/Terraform-IaC-444?style=flat-square&logo=terraform&logoColor=white" alt="Terraform">
   <br>
   <img src="https://img.shields.io/badge/estado-desplegado_en_AWS-2e7d32?style=flat-square" alt="Estado: desplegado en AWS">
-  <img src="https://img.shields.io/badge/pruebas-313-444?style=flat-square" alt="313 pruebas automatizadas">
+  <img src="https://img.shields.io/badge/pruebas-541-444?style=flat-square" alt="541 pruebas automatizadas">
   <img src="https://img.shields.io/badge/cobertura-≥90%25-444?style=flat-square" alt="Cobertura de al menos 90 %">
   <img src="https://img.shields.io/badge/accesibilidad-WCAG_AA-444?style=flat-square" alt="Accesibilidad WCAG AA">
 </p>
@@ -65,6 +65,8 @@ juegas, compites, organizas y sigues tu progreso. La sala, los apoderados y los 
 - **Desafía a un amigo** desde su perfil, o a cualquiera con un **desafío abierto** por enlace o QR.
 - **Un perfil con todos tus ratings:** vinculas tu ficha de la Federación, Lichess y Chess.com, y una Lambda los trae
   y los mantiene al día.
+- **Tablero de análisis**, también sin cuenta: variantes, comentarios, PGN, enlace con QR y proyector; las partidas
+  terminadas se analizan con un toque.
 - **Ranking nacional**, búsqueda de jugadores, amigos, historial y PGN de tus partidas.
 
 ### ♜ Como organizador
@@ -97,11 +99,11 @@ juegas, compites, organizas y sigues tu progreso. La sala, los apoderados y los 
   - **login con Google por Amazon Cognito**.
 - ✅ **Las cuatro historias de la demo** (jugador, organizador, sala en vivo y clase) verificadas en el navegador de
   punta a punta.
-- ✅ **313 pruebas automatizadas:**
-  - Java: 147, con cobertura ≥ 90 % por módulo;
+- ✅ **541 pruebas automatizadas:**
+  - Java: 195, con cobertura ≥ 90 % por módulo;
   - ETL: 60;
-  - web con axe: 85;
-  - E2E con Playwright: 21, incluida una suite de **pruebas de abuso** (JWT, IDOR, XSS, inyección de fórmulas,
+  - web con axe: 224;
+  - E2E con Playwright: 62, incluida una suite de **pruebas de abuso** (JWT, IDOR, XSS, inyección de fórmulas,
     WebSocket).
 - ✅ **Privacidad por diseño (Ley 21.719):** a terceros nunca RUT, correo, fecha de nacimiento ni género, y los
   menores con el apellido abreviado.
@@ -224,8 +226,9 @@ El ALB y el proxy de Vite enrutan por prefijo.
 | `tournament` :8082 | `/api/tournaments/**` | mis torneos, crear o editar, inscripción (cupo, aprobación, espera), acreditación, rondas, resultados, cerrar, TRF |
 | | `/api/public/tournaments/**` | sin login: listado, detalle, sala en vivo (`/live?afterVersion=n`), tabla y calendario federado |
 | `game` :8083 | `/api/games/**` | partidas, desafíos y desafío abierto (`/open`), jugar, abandonar, tablas; `?afterVersion=n` de respaldo |
+| | `/api/games/analyses/**` | análisis guardados: crear, editar, borrar, compartir por enlace y descargar en PGN |
 | | `/api/rooms/**` | salas de clase: crear, entrar con código, asignar tableros, iniciar, cerrar |
-| | `/api/public/games/**` | sin login: ver una partida y descargar su PGN |
+| | `/api/public/games/**` | sin login: ver una partida, descargar su PGN y abrir un análisis compartido (`/analyses/{token}`) |
 | `users` | `/internal/**` | solo servicio→servicio con `X-Internal-Token` (nunca expuesto por API Gateway) |
 
 Errores: `{ status, error, message, timestamp }`. Contrato OpenAPI por servicio y Swagger en local:

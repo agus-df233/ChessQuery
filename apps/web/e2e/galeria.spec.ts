@@ -149,6 +149,7 @@ test('galería: todas las vistas en 375, 768 y 1280 px', async ({ browser }) => 
     { name: 'publico-pantalla-sala', path: `/torneos/${s.live.id}/pantalla`, who: 'publico' },
     { name: 'publico-partida-anotada', path: `/torneos/${s.live.id}/partidas/1/1`, who: 'publico' },
     { name: 'nueva-bienvenida', path: '/app', who: 'nueva' },
+    { name: 'jugador-analisis', path: '/app/analisis', who: 'jugador' },
     { name: 'jugador-inicio', path: '/app', who: 'jugador' },
     { name: 'jugador-menu-movil', path: '/app', who: 'jugador',
       before: async (p) => { const b = p.getByRole('button', { name: 'Abrir menú' }); if (await b.isVisible()) await b.click(); } },
