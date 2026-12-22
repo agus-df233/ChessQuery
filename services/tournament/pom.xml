@@ -69,7 +69,7 @@
       <!-- Lectura de planillas con un modelo de visión (ADR-0003): solo se usa si hay ANTHROPIC_API_KEY -->
       <groupId>com.anthropic</groupId>
       <artifactId>anthropic-java</artifactId>
-      <version>3.3.0</version>
+      <version>3.25.0</version>
     </dependency>
     <dependency>
       <groupId>org.springframework.boot</groupId>
