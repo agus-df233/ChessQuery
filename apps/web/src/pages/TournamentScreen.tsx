@@ -1,7 +1,7 @@
 import { type RefObject, Suspense, lazy, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { ErrorAlert, Skeleton } from '@chessquery/ui-lib';
 import type { GameResult, LiveView, RoundView } from '../api/tournamentTypes';
+import { QueryPending } from '../components/QueryState';
 import { QrCode } from '../components/QrCode';
 import { useLiveTournament } from '../components/tournament/useLiveTournament';
 import {
@@ -231,8 +231,7 @@ export const TournamentScreen = () => {
   const panel = panels[rotation.index];
   const key = panel ? `${panel.kind}-${panel.page}` : '';
   useEffect(() => setPanelKey(key), [key]);
-  if (live.isLoading) return <Skeleton height={400} />;
-  if (!live.data) return <ErrorAlert message="No encontramos ese torneo" />;
+  if (!live.data) return <QueryPending query={live} what="el torneo" notFound="No encontramos ese torneo" height={400} />;
   const followUrl = `${window.location.origin}/torneos/${id}`;
   return (
     <main ref={main} className={`cq-screen${idle ? ' cq-screen-idle' : ''}`} data-modo={mode}>

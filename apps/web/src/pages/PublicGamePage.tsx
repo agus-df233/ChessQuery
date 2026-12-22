@@ -1,7 +1,8 @@
 import { Link, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { Card, ErrorAlert, Skeleton } from '@chessquery/ui-lib';
+import { Card } from '@chessquery/ui-lib';
 import { publicTournamentsApi } from '../api/tournaments';
+import { QueryPending } from '../components/QueryState';
 import { PgnViewer } from '../components/game/PgnViewer';
 
 /** Descarga el PGN que ya vino en la respuesta (sin otra llamada). */
@@ -22,8 +23,7 @@ export const PublicGamePage = () => {
   const p = useParams();
   const [id, round, board] = [Number(p.id), Number(p.round), Number(p.board)];
   const game = useQuery({ queryKey: ['tournament-game-public', id, round, board], queryFn: () => publicTournamentsApi.game(id, round, board) });
-  if (game.isLoading) return <Skeleton height={320} />;
-  if (game.error || !game.data) return <ErrorAlert message="Esa partida no está publicada" />;
+  if (!game.data) return <QueryPending query={game} what="la partida" notFound="Esa partida no está publicada" height={320} />;
   const g = game.data;
   const title = `${g.white.name} vs ${g.black.name}`;
   return (

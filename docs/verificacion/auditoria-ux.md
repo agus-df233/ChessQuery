@@ -97,3 +97,18 @@ pasan a ser obligatorios (`expect`, ya no `expect.soft`).
 - el ensayo general con celulares reales en la red del lugar;
 - una corrida real del OCR con planillas del taller, para medir el porcentaje de jugadas leídas sin corregir
   (ADR-0003).
+
+## Pulido unslop · fase 1 (22-12-2026): errores honestos
+
+| # | Hallazgo | Sev. | Arreglo |
+|---|---|---|---|
+| U1 | Un fallo de carga se veía como lista vacía (amigos, calendario, inscripciones, tabla y rondas) | A | `QueryState`: cargando, error con «Reintentar», vacío o contenido |
+| U2 | Partidas y torneos quedaban en el esqueleto para siempre si fallaba la carga | A | Igual que U1 |
+| U3 | Si fallaba mi perfil, «Mi club» ofrecía crear un club; si fallaba mi inscripción, ofrecía inscribirse | A | Solo se ofrece cuando la API lo confirma |
+| U4 | Un enlace inexistente redirigía en silencio | A | Página 404 con salida según haya sesión (HU-53) |
+| U5 | Un error al dibujar dejaba la pantalla en blanco | A | `ErrorBoundary` en la raíz y dentro del menú (HU-54) |
+| U6 | Sin red no se avisaba nada | B | Franja «Sin conexión» y recarga al volver (HU-55) |
+
+Las páginas de `/club/**` se descargan al abrirlas: el bundle inicial baja de 160,7 a 153,0 KB (la meta era 150).
+
+**Pendiente:** servir las fuentes desde la propia app; hoy se siguen pidiendo a Google.

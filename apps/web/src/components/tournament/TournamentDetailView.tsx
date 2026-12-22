@@ -1,10 +1,11 @@
 import { ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
-import { ErrorAlert, Skeleton } from '@chessquery/ui-lib';
+import { Card } from '@chessquery/ui-lib';
 import { publicTournamentsApi } from '../../api/tournaments';
 import type { RoundView, TournamentDetail } from '../../api/tournamentTypes';
 import { PlayersCard, RoundCard, StandingsCard, TournamentHeader } from './TournamentViews';
+import { LoadError, QueryPending } from '../QueryState';
 import { useLiveTournament } from './useLiveTournament';
 
 /**
@@ -45,15 +46,16 @@ export const TournamentDetailView = ({ id, actions, renderResult, extra }: {
   // Por omisión (vista pública y del jugador): el enlace a la partida publicada de la mesa
   const publicLink = (r: RoundView) => (b: RoundView['boards'][number]) =>
     (published.has(`${r.number}-${b.board}`) ? <Link to={`/torneos/${id}/partidas/${r.number}/${b.board}`}>Ver partida</Link> : null);
-  if (detail.isLoading) return <Skeleton height={240} />;
-  if (detail.error || !detail.data) return <ErrorAlert message="No encontramos ese torneo" onRetry={() => void detail.refetch()} />;
+  if (!detail.data) return <QueryPending query={detail} what="el torneo" notFound="No encontramos ese torneo" height={240} />;
   const d = detail.data;
   const ordered = [...(rounds.data ?? [])].reverse();
   return (
     <div className="cq-page">
       <TournamentHeader t={d.tournament} />
       {actions?.(d)}
-      {d.tournament.status !== 'OPEN' && <StandingsCard rows={standings.data ?? []} />}
+      {d.tournament.status !== 'OPEN' && (standings.data ? <StandingsCard rows={standings.data} />
+        : <Card header="Clasificación"><QueryPending query={standings} what="la clasificación" height={120} /></Card>)}
+      <LoadError query={rounds} what="las rondas" />
       {ordered.map((r, i) => (
         <RoundCard key={r.number} round={r} extra={(extra ?? publicLink)(r)}
                    renderResult={i === 0 && d.tournament.status === 'IN_PROGRESS' ? renderResult?.(r) : undefined} />

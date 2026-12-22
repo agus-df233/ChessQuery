@@ -1,7 +1,7 @@
 import { FormEvent, Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Badge, Button, Card, ErrorAlert, Skeleton } from '@chessquery/ui-lib';
+import { Badge, Button, Card, EmptyState, Skeleton } from '@chessquery/ui-lib';
 import { roomsApi } from '../api/rooms';
 import type { RoomView } from '../api/roomTypes';
 import { useMe } from '../api/hooks';
@@ -9,7 +9,8 @@ import { StatusMessage } from '../components/StatusMessage';
 import { BoardGrid } from '../components/room/BoardGrid';
 import { roomKey, useLiveRoom } from '../components/room/useLiveRoom';
 import { CATEGORY_LABEL } from '../lib/timeControl';
-import { RoomList } from './OrganizerRooms';
+import { RoomList } from '../components/room/RoomList';
+import { QueryPending, QueryState, isGone } from '../components/QueryState';
 import { Field } from '../components/Field';
 
 // La pizarra trae chess.js: se carga solo si el docente la está mostrando
@@ -41,7 +42,9 @@ export const Rooms = () => {
         </form>
       </Card>
       <Card header="Salas en las que estuve">
-        <RoomList items={mine.data?.joined} base="/app/salas" empty="Todavía no entras a ninguna sala" />
+        <QueryState query={mine} what="tus salas" height={80}>
+          {(m) => <RoomList items={m.joined} base="/app/salas" empty="Todavía no entras a ninguna sala" />}
+        </QueryState>
       </Card>
     </div>
   );
@@ -75,6 +78,12 @@ const MySeat = ({ room, myId }: { room: RoomView; myId: number }) => {
   return <p>Te toca el tablero {board.boardNo} con {color}: la partida empieza cuando el organizador la inicie.</p>;
 };
 
+/** La sala no existe o me sacaron de ella: la salida es entrar de nuevo con el código. */
+const NotInRoom = () => (
+  <EmptyState title="No estás en esa sala" description="Pídele el código al organizador para entrar."
+              action={<Link className="btn btn-primary" to="/app/salas">Entrar con un código</Link>} />
+);
+
 /**
  * /app/salas/:id: la antesala del jugador. Si el organizador le asigna un tablero y la partida empieza, lo lleva a su
  * partida; mientras tanto (o si no tiene tablero) mira la cuadrícula como espectador.
@@ -91,8 +100,9 @@ export const RoomPage = () => {
   const r = room.data;
   useGoToMyGame(r);
 
-  if (room.isLoading || !me.data) return <Skeleton height={320} />;
-  if (room.error || !r) return <ErrorAlert message="No estás en esa sala: entra con su código" onRetry={() => navigate('/app/salas')} />;
+  if (isGone(room.error)) return <NotInRoom />;
+  if (!r) return <QueryPending query={room} what="la sala" height={320} />;
+  if (!me.data) return <QueryPending query={me} what="tu perfil" height={320} />;
   if (r.organizer) return <Navigate to={`/club/salas/${id}`} replace />;
   return (
     <div className="cq-page">

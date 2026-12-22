@@ -45,9 +45,9 @@ una plataforma que un club, un colegio o un jugador pueda **probar sin compromis
 | E6 · Torneo: jugador y público | 5 | 0 | 0 |
 | E7 · Taller en colegios y liceos | 6 | 0 | 0 |
 | E8 · Avisos, cuenta y privacidad | 0 | 1 | 3 |
-| E9 · Estados del sistema | 2 | 0 | 4 |
+| E9 · Estados del sistema | 5 | 0 | 1 |
 | E10 · Fundación: marca, prueba y validación | 2 | 4 | 4 |
-| **Total** | **44** | **8** | **15** |
+| **Total** | **47** | **8** | **12** |
 
 ---
 
@@ -173,9 +173,9 @@ computador de la sala, sin costo para el establecimiento.
 |---|---|---|---|---|
 | HU-51 | Como usuario quiero que cada vista se use con teclado, lector de pantalla, alto contraste y movimiento reducido | ✅ | M | `teclado.spec.ts`, `preferencias.spec.ts`, axe |
 | HU-52 | Como usuario quiero que las tablas se lean como tarjetas en el celular, sin scroll horizontal | ✅ | M | `galeria.spec.ts`, `vistas.spec.ts` |
-| HU-53 | Como usuario quiero una página clara si el enlace no existe (404) | ⬜ | M | v9.1 |
-| HU-54 | Como usuario quiero un mensaje claro y un «reintentar» si el servidor falla | ⬜ | M | v9.2 |
-| HU-55 | Como usuario quiero saber que estoy sin conexión y que la app se recupere sola | ⬜ | S | v9.3 |
+| HU-53 | Como usuario quiero una página clara si el enlace no existe (404) | ✅ | M | v9.1, `NotFound.tsx`, `resilience.spec.tsx`, `fallos.spec.ts` |
+| HU-54 | Como usuario quiero un mensaje claro y un «reintentar» si el servidor falla | ✅ | M | v9.2, `QueryState.tsx`, `ErrorBoundary.tsx`, `resilience.spec.tsx`, `fallos.spec.ts` |
+| HU-55 | Como usuario quiero saber que estoy sin conexión y que la app se recupere sola | ✅ | S | v9.3, `OfflineNotice.tsx`, `resilience.spec.tsx`, `fallos.spec.ts` |
 | HU-56 | Como jugador que entra a `/club` sin club quiero que me ofrezca crearlo en vez de un error | ⬜ | S | v9.4 |
 
 ## E10 · Fundación: marca, prueba y validación

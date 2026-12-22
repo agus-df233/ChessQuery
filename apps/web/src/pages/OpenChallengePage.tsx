@@ -1,8 +1,9 @@
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { Button, Card, ErrorAlert, Skeleton } from '@chessquery/ui-lib';
+import { Button, Card } from '@chessquery/ui-lib';
 import { openChallengesApi } from '../api/games';
 import type { OpenChallengeView } from '../api/gameTypes';
+import { QueryPending } from '../components/QueryState';
 import { StatusMessage } from '../components/StatusMessage';
 import { WaitingForRival, useWaitForRival } from '../components/game/OpenChallenge';
 import { timeControlLabel } from '../lib/timeControl';
@@ -48,11 +49,9 @@ const ChallengeBody = ({ c, actions }: { c: OpenChallengeView; actions: ReturnTy
 /** /app/desafio/:token: lo que abre el enlace o el QR de un desafío abierto. Aceptar lleva directo a la partida. */
 export const OpenChallengePage = () => {
   const token = useParams().token ?? '';
-  const navigate = useNavigate();
   const view = useWaitForRival(token);
   const actions = useChallengeActions(token);
-  if (view.isLoading) return <Skeleton height={200} />;
-  if (!view.data) return <ErrorAlert message="Ese desafío no existe" onRetry={() => navigate('/app/partidas')} />;
+  if (!view.data) return <QueryPending query={view} what="el desafío" notFound="Ese desafío no existe" />;
   return (
     <div className="cq-page">
       <p><Link to="/app/partidas">← Mis partidas</Link></p>

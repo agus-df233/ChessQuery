@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Badge, Button, Card, useToast } from '@chessquery/ui-lib';
 import { tournamentsApi } from '../../api/tournaments';
 import type { RegistrationStatus, RegistrationView, TournamentView } from '../../api/tournamentTypes';
+import { QueryState } from '../QueryState';
 import { StatusMessage } from '../StatusMessage';
 import { tournamentKeys } from './TournamentDetailView';
 import { useConfirm } from '../useConfirm';
@@ -108,7 +109,6 @@ const Row = ({ t, r }: { t: TournamentView; r: RegistrationView }) => (
 /** Inscripciones del torneo por estado, con aprobar, rechazar, retirar y el acceso a la acreditación. */
 export const RegistrationsCard = ({ t }: { t: TournamentView }) => {
   const list = useQuery({ queryKey: registrationsKey(t.id), queryFn: () => tournamentsApi.registrations(t.id) });
-  const all = list.data ?? [];
   const seats = t.maxPlayers ? `${t.playerCount + t.pendingCount}/${t.maxPlayers} cupos` : `${t.playerCount} confirmados`;
   return (
     <Card header={`Inscripciones · ${seats}`}>
@@ -118,8 +118,8 @@ export const RegistrationsCard = ({ t }: { t: TournamentView }) => {
           <Link to={`/club/torneos/${t.id}/credenciales`}><Button size="sm" variant="secondary">Credenciales para imprimir</Button></Link>
         </div>
       )}
-      {all.length === 0 && <p className="cq-muted">Todavía no hay inscripciones.</p>}
-      {SECTIONS.map(({ status, title }) => {
+      <QueryState query={list} what="las inscripciones" height={120} empty={<p className="cq-muted">Todavía no hay inscripciones.</p>}>
+        {(all) => SECTIONS.map(({ status, title }) => {
         const rows = all.filter((r) => r.status === status);
         if (rows.length === 0) return null;
         return (
@@ -128,7 +128,8 @@ export const RegistrationsCard = ({ t }: { t: TournamentView }) => {
             <ul className="cq-list">{rows.map((r) => <Row key={r.playerId} t={t} r={r} />)}</ul>
           </section>
         );
-      })}
+        })}
+      </QueryState>
     </Card>
   );
 };

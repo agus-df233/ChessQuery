@@ -365,3 +365,9 @@ div.cq-sq { cursor: default; }
 .cq-screen-game .cq-viewer .btn { font-size: 14px; }
 
 /* Piezas del tablero genérico: blancas rellenas de blanco con borde oscuro, negras rellenas de negro */
+
+/* Sin conexión: franja fija arriba, por encima de la barra del celular */
+.cq-offline { position: sticky; top: 0; z-index: 900; padding: 8px 16px; background: var(--cq-warn-soft); color: var(--cq-warn);
+  border-bottom: 1px solid var(--cq-warn); font-size: 14px; font-weight: 600; text-align: center; }
+.cq-not-found { max-width: 60ch; }
+.cq-not-found code { overflow-wrap: anywhere; }

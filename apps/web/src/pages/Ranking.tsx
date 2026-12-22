@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { Card, ErrorAlert, Skeleton, Table, type TableColumn } from '@chessquery/ui-lib';
+import { Card, Table, type TableColumn } from '@chessquery/ui-lib';
+import { QueryState } from '../components/QueryState';
 import { publicApi, usersApi } from '../api/users';
 import type { RankedType, RankingEntry } from '../api/types';
 import { AGE_CATEGORIES, RANKED_TYPES, categoryLabel, displayName } from '../lib/ratings';
@@ -46,9 +47,9 @@ export const Ranking = ({ publicView = false }: { publicView?: boolean }) => {
         </label>
         <label>Región<input value={region} onChange={(e) => setRegion(e.target.value)} placeholder="Todas" /></label>
       </div>
-      {ranking.isLoading && <Skeleton height={200} />}
-      {ranking.error && <ErrorAlert message="No se pudo cargar el ranking" onRetry={() => void ranking.refetch()} />}
-      {ranking.data && <Card padded={false}><Table label="Ranking" stackOnMobile columns={columns} rows={ranking.data} rowKey={(r) => r.playerId} emptyMessage={`Nadie con rating ${typeInfo.label.toLowerCase()} en ese filtro.`} /></Card>}
+      <QueryState query={ranking} what="el ranking">
+        {(rows) => <Card padded={false}><Table label="Ranking" stackOnMobile columns={columns} rows={rows} rowKey={(r) => r.playerId} emptyMessage={`Nadie con rating ${typeInfo.label.toLowerCase()} en ese filtro.`} /></Card>}
+      </QueryState>
     </div>
   );
 };

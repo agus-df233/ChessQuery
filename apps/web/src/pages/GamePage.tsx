@@ -1,10 +1,11 @@
 import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { Badge, Button, Card, ErrorAlert, Skeleton } from '@chessquery/ui-lib';
+import { Badge, Button, Card } from '@chessquery/ui-lib';
 import { useMe } from '../api/hooks';
 import { gamesApi, pgnUrl } from '../api/games';
 import type { GameSide, GameView } from '../api/gameTypes';
+import { QueryPending, isGone } from '../components/QueryState';
 import { StatusMessage } from '../components/StatusMessage';
 import { ChessClock } from '../components/game/ChessClock';
 import { PlayBoard } from '../components/game/PlayBoard';
@@ -214,8 +215,8 @@ export const GamePage = () => {
   const id = Number(useParams().id);
   const me = useMe();
   const game = useLiveGame(id);
-  if (game.isLoading || !me.data) return <Skeleton height={320} />;
-  if (game.error || !game.data) return <ErrorAlert message="No encontramos esa partida" onRetry={() => void game.refetch()} />;
+  if (!game.data || isGone(game.error)) return <QueryPending query={game} what="la partida" notFound="No encontramos esa partida" height={320} />;
+  if (!me.data) return <QueryPending query={me} what="tu perfil" height={320} />;
   const g = game.data;
   const myId = me.data.profile.id;
   const myColor = colorOf(g, myId);

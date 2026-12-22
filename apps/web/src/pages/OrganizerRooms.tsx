@@ -1,10 +1,12 @@
 import { Suspense, lazy, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Badge, Button, Card, ErrorAlert, Skeleton } from '@chessquery/ui-lib';
+import { Badge, Button, Card, Skeleton } from '@chessquery/ui-lib';
 import { roomsApi } from '../api/rooms';
-import type { RoomBoard, RoomSummary, RoomView } from '../api/roomTypes';
+import type { RoomBoard, RoomView } from '../api/roomTypes';
+import { QueryPending, QueryState, isGone } from '../components/QueryState';
 import { StatusMessage } from '../components/StatusMessage';
+import { RoomList } from '../components/room/RoomList';
 import { BoardGrid } from '../components/room/BoardGrid';
 import { EMPTY_ROOM, RoomForm } from '../components/room/RoomForm';
 import { RoomQr } from '../components/room/RoomQr';
@@ -15,25 +17,6 @@ import { useConfirm } from '../components/useConfirm';
 
 // La pizarra trae chess.js: se carga recién al abrir una sala
 const PizarraEditor = lazy(() => import('../components/room/Pizarra').then((m) => ({ default: m.PizarraEditor })));
-
-export const RoomList = ({ items, base, empty }: { items?: RoomSummary[]; base: string; empty: string }) => {
-  if (!items) return <Skeleton height={80} />;
-  if (items.length === 0) return <p className="cq-muted">{empty}</p>;
-  return (
-    <ul className="cq-list cq-stagger">
-      {items.map((r) => (
-        <li key={r.id}>
-          <Link to={`${base}/${r.id}`}>{r.name}</Link>{' '}
-          <span className="cq-muted">
-            · {r.boardCount} tableros · {r.memberCount}/{r.maxPlayers} jugadores · {CATEGORY_LABEL[r.category]}
-            {r.code && r.status === 'OPEN' ? ` · código ${r.code}` : ''}
-          </span>{' '}
-          {r.status === 'CLOSED' && <Badge>Cerrada</Badge>}
-        </li>
-      ))}
-    </ul>
-  );
-};
 
 /** /club/salas: salas de juego del club (clases, prácticas) y creación de una nueva. */
 export const OrganizerRooms = () => {
@@ -57,7 +40,9 @@ export const OrganizerRooms = () => {
                   onSubmit={(req) => create.mutate(req)} />
       </Card>
       <Card header="Mis salas">
-        <RoomList items={mine.data?.organized} base="/club/salas" empty="Todavía no abres salas" />
+        <QueryState query={mine} what="tus salas" height={80}>
+          {(m) => <RoomList items={m.organized} base="/club/salas" empty="Todavía no abres salas" />}
+        </QueryState>
       </Card>
     </div>
   );
@@ -183,8 +168,7 @@ export const OrganizerRoom = () => {
     return () => window.removeEventListener('keydown', exit);
   }, [projector]);
 
-  if (room.isLoading) return <Skeleton height={320} />;
-  if (room.error || !room.data) return <ErrorAlert message="No encontramos esa sala" onRetry={() => void room.refetch()} />;
+  if (!room.data || isGone(room.error)) return <QueryPending query={room} what="la sala" notFound="No encontramos esa sala" height={320} />;
   const r = room.data;
   const open = r.status === 'OPEN';
   const boardActions = (b: RoomBoard) => (open ? <BoardActions room={r} board={b} run={(fn) => act.mutate(fn)} /> : null);

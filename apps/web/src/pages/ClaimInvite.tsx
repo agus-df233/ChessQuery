@@ -1,7 +1,8 @@
 import { Link, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Button, Card, ErrorAlert, Skeleton } from '@chessquery/ui-lib';
+import { Button, Card } from '@chessquery/ui-lib';
 import { claimApi } from '../api/users';
+import { QueryPending } from '../components/QueryState';
 import { StatusMessage } from '../components/StatusMessage';
 
 /**
@@ -14,8 +15,10 @@ export const ClaimInvite = () => {
   const preview = useQuery({ queryKey: ['claim-invite', token], queryFn: () => claimApi.preview(token), retry: false });
   const claim = useMutation({ mutationFn: () => claimApi.claim(token), onSuccess: () => void qc.invalidateQueries({ queryKey: ['me'] }) });
 
-  if (preview.isLoading) return <Skeleton height={160} />;
-  if (!preview.data) return <ErrorAlert message="Esta invitación no existe, ya se usó o venció: pídele una nueva a tu club" />;
+  if (!preview.data) {
+    return <QueryPending query={preview} what="la invitación" height={160}
+                         notFound="Esta invitación no existe, ya se usó o venció: pídele una nueva a tu club" />;
+  }
   const p = preview.data;
   return (
     <div className="cq-page">

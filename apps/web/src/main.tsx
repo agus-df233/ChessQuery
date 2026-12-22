@@ -9,6 +9,8 @@ import { oidcConfig } from './auth/oidc';
 import { TokenSync } from './auth/guards';
 import { SessionManager } from './auth/session';
 import { App } from './App';
+import { ErrorBoundary } from './components/ErrorBoundary';
+import { OfflineNotice } from './components/OfflineNotice';
 
 // Tema «Club» claro u oscuro, el que la persona eligió en este navegador (antes de pintar).
 aplicarTema(temaGuardado());
@@ -26,7 +28,8 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
           <SessionManager>
             <QueryClientProvider client={queryClient}>
               <BrowserRouter>
-                <App />
+                <OfflineNotice />
+                <ErrorBoundary><App /></ErrorBoundary>
               </BrowserRouter>
             </QueryClientProvider>
           </SessionManager>

@@ -5,6 +5,7 @@ import { Button, Card } from '@chessquery/ui-lib';
 import { tournamentsApi } from '../api/tournaments';
 import { organizationsApi } from '../api/users';
 import type { GameResult, RoundView, TournamentDetail, TournamentRequest } from '../api/tournamentTypes';
+import { LoadError, QueryState } from '../components/QueryState';
 import { StatusMessage } from '../components/StatusMessage';
 import { RESULT_OPTIONS } from '../components/tournament/labels';
 import { TournamentDetailView, tournamentKeys } from '../components/tournament/TournamentDetailView';
@@ -76,7 +77,9 @@ export const OrganizerTournaments = () => {
       <h1>Torneos del club</h1>
       <Card header="Nuevo torneo"><TournamentForm onCreated={(id) => navigate(`/club/torneos/${id}`)} /></Card>
       <Card header="Mis torneos">
-        <TournamentList items={mine.data?.organized} base="/club/torneos" empty="Todavía no creas torneos" />
+        <QueryState query={mine} what="los torneos del club" height={80}>
+          {(m) => <TournamentList items={m.organized} base="/club/torneos" empty="Todavía no creas torneos" />}
+        </QueryState>
       </Card>
     </div>
   );
@@ -116,6 +119,7 @@ const RegisterFromRoster = ({ d }: { d: TournamentDetail }) => {
   const available = (roster.data ?? []).filter((p) => p.active && !inTournament.has(p.id));
   const [picked, setPicked] = useState('');
   const bulk = useRegisterAll(d.tournament.id);
+  if (!roster.data) return <LoadError query={roster} what="el roster del club" />;
   return (
     <div className="cq-actions">
       <Field label="Inscribir del roster">

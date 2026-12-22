@@ -1,10 +1,11 @@
 import { FormEvent, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { Badge, Button, Card, EmptyState, ErrorAlert, Skeleton, Table, type TableColumn } from '@chessquery/ui-lib';
+import { Badge, Button, Card, EmptyState, Table, type TableColumn } from '@chessquery/ui-lib';
 import { usersApi } from '../api/users';
 import type { SearchResult } from '../api/types';
 import { displayName } from '../lib/ratings';
+import { QueryPending, QueryState } from '../components/QueryState';
 import { RatingsGrid } from '../components/RatingsGrid';
 import { RatingChart } from '../components/RatingChart';
 import { FriendButton } from '../components/FriendButton';
@@ -29,11 +30,12 @@ export const PlayerSearch = () => {
         <input className="cq-input" aria-label="Buscar jugador" placeholder="Nombre, RUT o FIDE id" value={input} onChange={(e) => setInput(e.target.value)} style={{ flex: 1, minWidth: 220 }} />
         <Button type="submit" disabled={input.trim().length < 2}>Buscar</Button>
       </form>
-      {results.isLoading && <Skeleton height={120} />}
-      {results.error && <ErrorAlert message="No se pudo buscar" onRetry={() => void results.refetch()} />}
-      {results.data && (results.data.length === 0
-        ? <EmptyState title="Sin resultados" description="Prueba con otro nombre o revisa el RUT." />
-        : <Card padded={false}><Table label="Resultados de la búsqueda" stackOnMobile columns={columns} rows={results.data} rowKey={(r) => r.id} /></Card>)}
+      {q && (
+        <QueryState query={results} what="los resultados" height={120}
+                    empty={<EmptyState title="Sin resultados" description="Prueba con otro nombre o revisa el RUT." />}>
+          {(rows) => <Card padded={false}><Table label="Resultados de la búsqueda" stackOnMobile columns={columns} rows={rows} rowKey={(r) => r.id} /></Card>}
+        </QueryState>
+      )}
     </div>
   );
 };
@@ -43,8 +45,7 @@ export const PlayerDetail = () => {
   const id = Number(useParams().id);
   const profile = useQuery({ queryKey: ['public-profile', id], queryFn: () => usersApi.publicProfile(id) });
   const history = useQuery({ queryKey: ['history', id], queryFn: () => usersApi.ratingHistory(id, 'NATIONAL', 12) });
-  if (profile.isLoading) return <Skeleton height={200} />;
-  if (profile.error || !profile.data) return <ErrorAlert message="Jugador no encontrado" />;
+  if (!profile.data) return <QueryPending query={profile} what="la ficha" notFound="No encontramos a ese jugador" />;
   const p = profile.data;
   return (
     <div className="cq-page">
@@ -61,7 +62,7 @@ export const PlayerDetail = () => {
       </div>
       <Card header="Ratings"><RatingsGrid ratings={p.ratings} /></Card>
       <Card header="ELO nacional, últimos 12 meses">
-        {history.isLoading ? <Skeleton height={160} /> : <RatingChart points={history.data ?? []} label="ELO Nacional" />}
+        <QueryState query={history} what="el historial" height={160}>{(points) => <RatingChart points={points} label="ELO Nacional" />}</QueryState>
       </Card>
     </div>
   );

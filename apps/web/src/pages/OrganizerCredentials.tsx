@@ -1,7 +1,8 @@
 import { Link, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { Button, ErrorAlert, Skeleton } from '@chessquery/ui-lib';
+import { Button } from '@chessquery/ui-lib';
 import { publicTournamentsApi, tournamentsApi } from '../api/tournaments';
+import { QueryPending } from '../components/QueryState';
 import { QrCode } from '../components/QrCode';
 import { registrationsKey } from '../components/tournament/RegistrationsCard';
 
@@ -14,8 +15,8 @@ export const OrganizerCredentials = () => {
   const id = Number(useParams().id);
   const tournament = useQuery({ queryKey: ['tournament', id], queryFn: () => publicTournamentsApi.detail(id) });
   const list = useQuery({ queryKey: registrationsKey(id), queryFn: () => tournamentsApi.registrations(id) });
-  if (tournament.isLoading || list.isLoading) return <Skeleton height={320} />;
-  if (!tournament.data || !list.data) return <ErrorAlert message="No encontramos ese torneo" onRetry={() => void list.refetch()} />;
+  if (!tournament.data) return <QueryPending query={tournament} what="el torneo" notFound="No encontramos ese torneo" height={320} />;
+  if (!list.data) return <QueryPending query={list} what="las inscripciones" notFound="No diriges este torneo" height={320} />;
   const confirmed = list.data.filter((r) => r.status === 'CONFIRMED');
   return (
     <div className="cq-page">

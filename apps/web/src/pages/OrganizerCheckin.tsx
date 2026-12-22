@@ -1,9 +1,10 @@
 import { FormEvent, Suspense, lazy, useCallback, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { Badge, Button, Card, ErrorAlert, Skeleton } from '@chessquery/ui-lib';
+import { Badge, Button, Card, Skeleton } from '@chessquery/ui-lib';
 import { publicTournamentsApi, tournamentsApi } from '../api/tournaments';
 import type { CheckinResult, RegistrationView } from '../api/tournamentTypes';
+import { QueryPending } from '../components/QueryState';
 import { StatusMessage } from '../components/StatusMessage';
 import { registrationsKey, useRegistrationAction } from '../components/tournament/RegistrationsCard';
 import { Field } from '../components/Field';
@@ -33,8 +34,8 @@ export const OrganizerCheckin = () => {
     (r.checkedInAt ? tournamentsApi.undoCheckin(id, r.playerId) : tournamentsApi.checkinManually(id, r.playerId)));
   const onCode = useCallback((value: string) => scan.mutate(value, { onSuccess: (r) => setLast(r as CheckinResult) }), [scan.mutate]); // mutate es estable entre renders
 
-  if (tournament.isLoading || list.isLoading) return <Skeleton height={320} />;
-  if (!tournament.data || !list.data) return <ErrorAlert message="No encontramos ese torneo" onRetry={() => void list.refetch()} />;
+  if (!tournament.data) return <QueryPending query={tournament} what="el torneo" notFound="No encontramos ese torneo" height={320} />;
+  if (!list.data) return <QueryPending query={list} what="las inscripciones" notFound="No diriges este torneo" height={320} />;
   const confirmed = list.data.filter((r) => r.status === 'CONFIRMED');
   const done = confirmed.filter((r) => r.checkedInAt).length;
   const shown = confirmed.filter((r) => r.name.toLowerCase().includes(filter.trim().toLowerCase()));

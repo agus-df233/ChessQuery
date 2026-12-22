@@ -1,12 +1,13 @@
 import { ChangeEvent, FormEvent, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Badge, Button, Card, ErrorAlert, Skeleton, Table, type TableColumn, FileInput, Modal, useToast } from '@chessquery/ui-lib';
+import { Badge, Button, Card, Table, type TableColumn, FileInput, Modal, useToast } from '@chessquery/ui-lib';
 import { useMe } from '../api/hooks';
 import { claimUrl, organizationsApi } from '../api/users';
 import { tournamentsApi } from '../api/tournaments';
 import type { ImportReport, InviteView, Organization, OrganizationRequest, Profile, RosterCreateRequest } from '../api/types';
 import { parseRosterCsv, type RosterCsvRow } from '../lib/rosterCsv';
+import { QueryPending } from '../components/QueryState';
 import { StatusMessage } from '../components/StatusMessage';
 import { QrCode } from '../components/QrCode';
 import { useConfirm } from '../components/useConfirm';
@@ -256,10 +257,10 @@ export const ClubPanel = () => {
   const toast = useToast();
   const update = useMutation({ mutationFn: organizationsApi.update, onSuccess: () => { refresh(); toast.success('Datos del club guardados'); } });
 
-  if (org.isLoading || roster.isLoading) return <Skeleton height={200} />;
-  if (org.error || !org.data) return <ErrorAlert message="No pudimos cargar tu club" onRetry={() => void org.refetch()} />;
+  if (!org.data) return <QueryPending query={org} what="tu club" />;
+  if (!roster.data) return <QueryPending query={roster} what="el roster del club" />;
   const o = org.data;
-  const all = roster.data ?? [];
+  const all = roster.data;
   return (
     <div className="cq-page">
       <h1>{o.name}</h1>
@@ -280,6 +281,6 @@ export const ClubPanel = () => {
 /** Punto de entrada de /club: crea o administra según el estado del usuario. */
 export const Club = () => {
   const me = useMe();
-  if (me.isLoading) return <Skeleton height={200} />;
-  return me.data?.organizer ? <ClubPanel /> : <CreateClub />;
+  if (!me.data) return <QueryPending query={me} what="tu perfil" />; // sin saberlo, no se ofrece crear un club que quizás ya existe
+  return me.data.organizer ? <ClubPanel /> : <CreateClub />;
 };

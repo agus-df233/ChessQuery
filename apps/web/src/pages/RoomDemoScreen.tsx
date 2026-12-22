@@ -1,6 +1,6 @@
 import { useParams } from 'react-router-dom';
-import { ErrorAlert, Skeleton } from '@chessquery/ui-lib';
 import { joinUrl } from '../api/rooms';
+import { QueryPending, isGone } from '../components/QueryState';
 import { QrCode } from '../components/QrCode';
 import { PizarraView } from '../components/room/Pizarra';
 import { useLiveRoom } from '../components/room/useLiveRoom';
@@ -18,8 +18,7 @@ export const RoomDemoScreen = () => {
   const { mode, setMode } = useScreenMode();
   const idle = useIdle();
   useWakeLock();
-  if (room.isLoading) return <Skeleton height={400} />;
-  if (room.error || !room.data) return <ErrorAlert message="No encontramos esa sala" />;
+  if (!room.data || isGone(room.error)) return <QueryPending query={room} what="la sala" notFound="No encontramos esa sala" height={400} />;
   const r = room.data;
   const demo = r.demo?.visible ? r.demo : null;
   return (

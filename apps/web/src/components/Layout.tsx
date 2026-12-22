@@ -6,6 +6,7 @@ import type { Me } from '../api/types';
 import { useMe } from '../api/hooks';
 import { signOut } from '../auth/provider';
 import { useConfirm } from './useConfirm';
+import { ErrorBoundary } from './ErrorBoundary';
 
 type MenuEntry = [id: string, label: string, href: string, icon: string];
 
@@ -110,7 +111,7 @@ export const Layout = ({ children }: { children: ReactNode }) => {
     <Shell subtitle={inOrganizerMode ? 'Organizador' : 'Jugador'} items={items} tabs={tabs} user={shellUser(me.data)}
            switcher={organizer ? <ModeSwitch organizerActive={inOrganizerMode} /> : undefined}
            onLogout={() => void logout()}>
-      <div ref={page} className="cq-page-enter">{children}</div>
+      <div ref={page} className="cq-page-enter"><ErrorBoundary resetKey={pathname}>{children}</ErrorBoundary></div>
       {dialog}
     </Shell>
   );

@@ -1,10 +1,11 @@
 import { Link } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Button, Card, EmptyState, Skeleton } from '@chessquery/ui-lib';
+import { Button, Card, EmptyState } from '@chessquery/ui-lib';
 import { useMe } from '../api/hooks';
 import { gamesApi } from '../api/games';
 import type { GameView } from '../api/gameTypes';
 import { friendsApi } from '../api/users';
+import { LoadError, QueryPending } from '../components/QueryState';
 import { StatusMessage } from '../components/StatusMessage';
 import { ChallengeButton } from '../components/game/ChallengeButton';
 import { OpenChallengeCard } from '../components/game/OpenChallenge';
@@ -43,7 +44,7 @@ const Section = ({ title, games, me, empty, action }: {
 /** Desafiar a un amigo desde "Mis partidas". */
 const ChallengeFriends = () => {
   const friends = useQuery({ queryKey: ['friends'], queryFn: friendsApi.list });
-  if (!friends.data) return null;
+  if (!friends.data) return <LoadError query={friends} what="tus amigos" />;
   if (!friends.data.length) {
     return <Card header="Nueva partida"><EmptyState title="Agrega amigos para desafiarlos"
       action={<Link to="/app/jugadores"><Button size="sm">Buscar jugadores</Button></Link>} /></Card>;
@@ -72,7 +73,8 @@ export const Games = () => {
     onSuccess: () => void qc.invalidateQueries({ queryKey: ['my-games'] }),
   });
   const myId = me.data?.profile.id;
-  if (!mine.data || myId === undefined) return <Skeleton height={200} />;
+  if (!mine.data) return <QueryPending query={mine} what="tus partidas" />;
+  if (myId === undefined) return <QueryPending query={me} what="tu perfil" />;
   const m = mine.data;
   return (
     <div className="cq-page">

@@ -1,7 +1,8 @@
 import { Link, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { Badge, Card, EmptyState, Skeleton } from '@chessquery/ui-lib';
+import { Badge, Card, EmptyState } from '@chessquery/ui-lib';
 import { publicTournamentsApi } from '../api/tournaments';
+import { QueryState } from '../components/QueryState';
 import { QrCode } from '../components/QrCode';
 import { FollowPlayer } from '../components/tournament/FollowPlayer';
 import type { FederationTournament, TournamentDetail, TournamentView } from '../api/tournamentTypes';
@@ -21,9 +22,8 @@ export const TournamentItem = ({ t, base, children }: { t: TournamentView; base:
 );
 
 export const TournamentList = ({ items, base, empty, action }: {
-  items: TournamentView[] | undefined; base: string; empty: string; action?: (t: TournamentView) => React.ReactNode;
+  items: TournamentView[]; base: string; empty: string; action?: (t: TournamentView) => React.ReactNode;
 }) => {
-  if (!items) return <Skeleton height={80} />;
   if (items.length === 0) return <EmptyState title={empty} />;
   return <ul className="cq-list cq-stagger">{items.map((t) => <TournamentItem key={t.id} t={t} base={base}>{action?.(t)}</TournamentItem>)}</ul>;
 };
@@ -36,11 +36,11 @@ export const FederationCalendar = () => {
   const calendar = useQuery({ queryKey: ['federation-calendar'], queryFn: publicTournamentsApi.calendar });
   return (
     <Card header="Calendario de la Federación">
-      {calendar.isLoading ? <Skeleton height={80} /> : (calendar.data ?? []).length === 0
-        ? <p className="cq-muted">Sin torneos federados próximos.</p>
-        : (
+      <QueryState query={calendar} what="el calendario de la Federación" height={80}
+                  empty={<p className="cq-muted">Sin torneos federados próximos.</p>}>
+        {(events) => (
           <ul className="cq-list cq-stagger">
-            {calendar.data!.map((f) => (
+            {events.map((f) => (
               <li key={f.federationTournamentId}>
                 <strong>{f.title}</strong>{' '}
                 {f.ratedFide && <Badge variant="gold">FIDE</Badge>}{' '}
@@ -50,6 +50,7 @@ export const FederationCalendar = () => {
             ))}
           </ul>
         )}
+      </QueryState>
     </Card>
   );
 };
@@ -61,7 +62,11 @@ export const PublicTournaments = () => {
     <main className="cq-page cq-public">
       <p><Link to="/">♔ ChessQuery</Link></p>
       <h1>Torneos</h1>
-      <Card header="Torneos de los clubes"><TournamentList items={list.data} base="/torneos" empty="Aún no hay torneos publicados" /></Card>
+      <Card header="Torneos de los clubes">
+        <QueryState query={list} what="los torneos" height={80}>
+          {(items) => <TournamentList items={items} base="/torneos" empty="Aún no hay torneos publicados" />}
+        </QueryState>
+      </Card>
       <FederationCalendar />
     </main>
   );

@@ -5,6 +5,7 @@ import { useMe } from '../api/hooks';
 import { publicTournamentsApi, tournamentsApi } from '../api/tournaments';
 import type { RegistrationView, RoundView, TournamentDetail, TournamentView } from '../api/tournamentTypes';
 import { QrCode } from '../components/QrCode';
+import { LoadError, QueryState, isGone } from '../components/QueryState';
 import { StatusMessage } from '../components/StatusMessage';
 import { TournamentDetailView, tournamentKeys, useTournament } from '../components/tournament/TournamentDetailView';
 import { FederationCalendar, TournamentList } from './PublicTournaments';
@@ -42,11 +43,15 @@ export const Tournaments = () => {
     <div className="cq-page">
       <h1>Torneos</h1>
       <Card header="Mis torneos">
-        <TournamentList items={mine.data?.registered} base="/app/torneos" empty="Aún no te inscribes en un torneo" />
+        <QueryState query={mine} what="tus torneos" height={80}>
+          {(m) => <TournamentList items={m.registered} base="/app/torneos" empty="Aún no te inscribes en un torneo" />}
+        </QueryState>
       </Card>
       <Card header="Inscripciones abiertas">
-        <TournamentList items={open.data} base="/app/torneos" empty="No hay torneos con inscripciones abiertas"
-                        action={(t) => <JoinButton t={t} registered={registeredIds.has(t.id)} />} />
+        <QueryState query={open} what="los torneos abiertos" height={80}>
+          {(items) => <TournamentList items={items} base="/app/torneos" empty="No hay torneos con inscripciones abiertas"
+                                      action={(t) => <JoinButton t={t} registered={registeredIds.has(t.id)} />} />}
+        </QueryState>
       </Card>
       <FederationCalendar />
     </div>
@@ -62,14 +67,11 @@ export const registrationMessage = (r: RegistrationView) => {
 };
 
 /** Mi inscripción: estado, mi QR para acreditarme el día del torneo y mi mesa en la ronda en curso. */
-const MyBoard = ({ d, playerId }: { d: TournamentDetail; playerId: number }) => {
+const MyRegistration = ({ d, r, playerId }: { d: TournamentDetail; r: RegistrationView; playerId: number }) => {
   const { rounds } = useTournament(d.tournament.id);
-  const mine = useQuery({ queryKey: ['my-registration', d.tournament.id], queryFn: () => tournamentsApi.myRegistration(d.tournament.id), retry: false });
-  if (mine.isLoading) return null;
-  if (!mine.data) return <JoinButton t={d.tournament} registered={false} />;
-  const r = mine.data;
-  const current = d.tournament.status === 'IN_PROGRESS' && r.status === 'CONFIRMED' ? rounds.data?.[rounds.data.length - 1] : undefined;
-  const showQr = d.tournament.status === 'OPEN' && d.tournament.checkinRequired && r.status === 'CONFIRMED';
+  const confirmed = r.status === 'CONFIRMED';
+  const current = d.tournament.status === 'IN_PROGRESS' && confirmed ? rounds.data?.[rounds.data.length - 1] : undefined;
+  const showQr = d.tournament.status === 'OPEN' && d.tournament.checkinRequired && confirmed;
   return (
     <Card>
       <p className="cq-ok" role="status">{current ? myPairing(current, playerId) : registrationMessage(r)}</p>
@@ -82,6 +84,13 @@ const MyBoard = ({ d, playerId }: { d: TournamentDetail; playerId: number }) => 
       <JoinButton t={d.tournament} registered />
     </Card>
   );
+};
+
+const MyBoard = ({ d, playerId }: { d: TournamentDetail; playerId: number }) => {
+  const mine = useQuery({ queryKey: ['my-registration', d.tournament.id], queryFn: () => tournamentsApi.myRegistration(d.tournament.id), retry: false });
+  if (mine.data) return <MyRegistration d={d} r={mine.data} playerId={playerId} />;
+  // 404 = no estoy inscrito. Cualquier otro error no autoriza a decirlo: se avisa en vez de ofrecer inscribirse
+  return isGone(mine.error) ? <JoinButton t={d.tournament} registered={false} /> : <LoadError query={mine} what="tu inscripción" />;
 };
 
 /** "Ronda 2 · mesa 3: juegas con blancas contra Luis Paz" (o "descansas", si te tocó bye). */

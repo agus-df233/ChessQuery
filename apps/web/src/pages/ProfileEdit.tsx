@@ -1,9 +1,10 @@
 import { FormEvent, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Button, Card, Skeleton } from '@chessquery/ui-lib';
+import { Button, Card } from '@chessquery/ui-lib';
 import { useMe } from '../api/hooks';
 import { usersApi } from '../api/users';
 import type { Profile, UpdateProfileRequest } from '../api/types';
+import { QueryPending } from '../components/QueryState';
 import { StatusMessage } from '../components/StatusMessage';
 import { Field } from '../components/Field';
 import { useDoneFlash } from '../lib/useDoneFlash';
@@ -84,7 +85,7 @@ export const ProfileEdit = () => {
   // ✓ en el botón tras cada guardado (submittedAt distingue un guardado del siguiente)
   const saved = useDoneFlash(save.isSuccess && save.submittedAt);
 
-  if (me.isLoading || !me.data) return <Skeleton height={200} />;
+  if (!me.data) return <QueryPending query={me} what="tu perfil" />;
   const profile = me.data.profile;
   const set: SetField = (k, v) => setChanges((c) => ({ ...c, [k]: v }));
   const onSubmit = (e: FormEvent) => { e.preventDefault(); save.mutate(); };

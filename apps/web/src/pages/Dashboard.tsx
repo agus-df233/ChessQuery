@@ -1,13 +1,14 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Button, Card, ErrorAlert, Skeleton } from '@chessquery/ui-lib';
+import { Button, Card } from '@chessquery/ui-lib';
 import { useMe } from '../api/hooks';
 import { usersApi } from '../api/users';
 import type { Profile, RatingType } from '../api/types';
 import { RATING_GROUPS, displayName } from '../lib/ratings';
 import { RatingsGrid } from '../components/RatingsGrid';
 import { RatingChart } from '../components/RatingChart';
+import { QueryPending, QueryState } from '../components/QueryState';
 import { StatusMessage } from '../components/StatusMessage';
 import { ClaimSuggestions, FederationCard } from '../components/FederationCard';
 import { WelcomeWizard } from '../components/welcome/WelcomeWizard';
@@ -72,7 +73,7 @@ const ProgressCard = () => {
         </select>
       </label>
     }>
-      {history.isLoading ? <Skeleton height={160} /> : <RatingChart points={history.data ?? []} label={label} />}
+      <QueryState query={history} what="tu progreso" height={160}>{(points) => <RatingChart points={points} label={label} />}</QueryState>
     </Card>
   );
 };
@@ -86,8 +87,7 @@ const WelcomeSlot = ({ profile }: { profile: Profile }) => {
 /** Inicio del jugador: quién soy, mis ratings, mi progreso y las cuentas externas vinculadas. */
 export const Dashboard = () => {
   const me = useMe();
-  if (me.isLoading) return <Skeleton height={120} />;
-  if (me.error || !me.data) return <ErrorAlert message="No pudimos cargar tu perfil" onRetry={() => void me.refetch()} />;
+  if (!me.data) return <QueryPending query={me} what="tu perfil" height={120} />;
   const p = me.data.profile;
   return (
     <div className="cq-page">

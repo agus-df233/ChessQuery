@@ -1,5 +1,5 @@
 import { Suspense, lazy } from 'react';
-import { Navigate, Route, Routes } from 'react-router-dom';
+import { Route, Routes } from 'react-router-dom';
 import { Skeleton } from '@chessquery/ui-lib';
 import { Layout } from './components/Layout';
 import { RequireAuth } from './auth/guards';
@@ -10,19 +10,22 @@ import { PlayerDetail, PlayerSearch } from './pages/Players';
 import { Ranking } from './pages/Ranking';
 import { PublicRanking } from './pages/PublicRanking';
 import { Friends } from './pages/Friends';
-import { Club } from './pages/Club';
 import { PublicTournamentDetail, PublicTournaments } from './pages/PublicTournaments';
 import { TournamentPage, Tournaments } from './pages/Tournaments';
 import { Games } from './pages/Games';
 import { GamePage } from './pages/GamePage';
-import { OrganizerTournament, OrganizerTournaments } from './pages/OrganizerTournaments';
-import { OrganizerRoom, OrganizerRooms } from './pages/OrganizerRooms';
 import { RoomPage, Rooms } from './pages/Rooms';
 import { OpenChallengePage } from './pages/OpenChallengePage';
 import { ClaimInvite } from './pages/ClaimInvite';
-import { OrganizerCheckin } from './pages/OrganizerCheckin';
+import { NotFound, PublicNotFound } from './pages/NotFound';
 
-// Pizarra en el proyector: trae chess.js, así que se carga recién cuando se abre
+// Todo lo del organizador (/club/**) y lo que trae chess.js se descarga recién al abrirlo: el jugador no lo paga
+const Club = lazy(() => import('./pages/Club').then((m) => ({ default: m.Club })));
+const OrganizerTournaments = lazy(() => import('./pages/OrganizerTournaments').then((m) => ({ default: m.OrganizerTournaments })));
+const OrganizerTournament = lazy(() => import('./pages/OrganizerTournaments').then((m) => ({ default: m.OrganizerTournament })));
+const OrganizerRooms = lazy(() => import('./pages/OrganizerRooms').then((m) => ({ default: m.OrganizerRooms })));
+const OrganizerRoom = lazy(() => import('./pages/OrganizerRooms').then((m) => ({ default: m.OrganizerRoom })));
+const OrganizerCheckin = lazy(() => import('./pages/OrganizerCheckin').then((m) => ({ default: m.OrganizerCheckin })));
 const TournamentScreen = lazy(() => import('./pages/TournamentScreen').then((m) => ({ default: m.TournamentScreen })));
 const OrganizerCredentials = lazy(() => import('./pages/OrganizerCredentials').then((m) => ({ default: m.OrganizerCredentials })));
 const RoomDemoScreen = lazy(() => import('./pages/RoomDemoScreen').then((m) => ({ default: m.RoomDemoScreen })));
@@ -54,17 +57,17 @@ export const App = () => (
       <Route path="torneos/:id" element={<TournamentPage />} />
       <Route path="salas" element={<Rooms />} />
       <Route path="salas/:id" element={<RoomPage />} />
-      <Route path="*" element={<Navigate to="/app" replace />} />
+      <Route path="*" element={<NotFound />} />
     </Routes></Layout></RequireAuth>} />
-    <Route path="/club" element={<RequireAuth><Layout><Club /></Layout></RequireAuth>} />
-    <Route path="/club/torneos" element={<RequireAuth><Layout><OrganizerTournaments /></Layout></RequireAuth>} />
-    <Route path="/club/torneos/:id" element={<RequireAuth><Layout><OrganizerTournament /></Layout></RequireAuth>} />
+    <Route path="/club" element={<RequireAuth><Layout>{lazyPage(<Club />)}</Layout></RequireAuth>} />
+    <Route path="/club/torneos" element={<RequireAuth><Layout>{lazyPage(<OrganizerTournaments />)}</Layout></RequireAuth>} />
+    <Route path="/club/torneos/:id" element={<RequireAuth><Layout>{lazyPage(<OrganizerTournament />)}</Layout></RequireAuth>} />
     <Route path="/club/torneos/:id/rondas/:round/mesas/:board" element={<RequireAuth><Layout>{lazyPage(<ScoresheetPage />)}</Layout></RequireAuth>} />
-    <Route path="/club/torneos/:id/acreditacion" element={<RequireAuth><Layout><OrganizerCheckin /></Layout></RequireAuth>} />
+    <Route path="/club/torneos/:id/acreditacion" element={<RequireAuth><Layout>{lazyPage(<OrganizerCheckin />)}</Layout></RequireAuth>} />
     <Route path="/club/torneos/:id/credenciales" element={<RequireAuth><Layout>{lazyPage(<OrganizerCredentials />)}</Layout></RequireAuth>} />
-    <Route path="/club/salas" element={<RequireAuth><Layout><OrganizerRooms /></Layout></RequireAuth>} />
-    <Route path="/club/salas/:id" element={<RequireAuth><Layout><OrganizerRoom /></Layout></RequireAuth>} />
+    <Route path="/club/salas" element={<RequireAuth><Layout>{lazyPage(<OrganizerRooms />)}</Layout></RequireAuth>} />
+    <Route path="/club/salas/:id" element={<RequireAuth><Layout>{lazyPage(<OrganizerRoom />)}</Layout></RequireAuth>} />
     <Route path="/club/salas/:id/pizarra" element={<RequireAuth><Suspense fallback={<Skeleton height={400} />}><RoomDemoScreen /></Suspense></RequireAuth>} />
-    <Route path="*" element={<Navigate to="/" replace />} />
+    <Route path="*" element={<PublicNotFound />} />
   </Routes>
 );
